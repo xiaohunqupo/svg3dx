@@ -25,8 +25,8 @@ Existing parametric CAD formats (Revit families, Glodon component editors, vendo
 
 ## Core design
 
-- **SVG-compatible by construction.** 3D elements live in a custom namespace (`urn:s3dx:draft:0.1`). Standard SVG renderers ignore them and continue to render any 2D content. The extension attribute `svg3d="true"` on the root enables 3D semantics. 3D transforms use `s3dx:transform`, leaving SVG's `transform` alone.
-- **Parameters via CSS custom properties.** Declare as `--name`, reference as `var(--name)`, and use `calc(...)` for scalar math (e.g. `calc(var(--D) - 10)`). Document-wide defaults use `:root { --H: 100; }`; class rules can override. Loop injects `--loop-index` / `--loop-value`. **External params may only override direct `:root` literals** (no `var`/`calc`); class-scoped or derived values cannot be rewritten from outside. Attribute names use lowerCamelCase (`length`, `lengthVec`).
+- **SVG-compatible by construction.** 3D elements live in a custom namespace (`urn:s3dx:draft:0.2`; draft 0.1 remains readable). Standard SVG renderers ignore them and continue to render any 2D content. The extension attribute `svg3d="true"` on the root enables 3D semantics. 3D transforms use `s3dx:transform`, leaving SVG's `transform` alone.
+- **Parameters via CSS custom properties.** Declare as `--name`, reference as `var(--name)`, and use CSS Values math functions (`calc` / `min` / `sin`, e.g. `calc(var(--D) - 10)`, `sin(var(--A))`). Document-wide defaults use `:root { --H: 100; }`; class rules can override. Loop injects `--loop-index` / `--loop-value`. **External params may only override direct `:root` literals** (no `var` / math-function calls); class-scoped or derived values cannot be rewritten from outside. Attribute names use lowerCamelCase (`length`, `lengthVec`).
 - **Logic through structure, not syntax.** Conditions are dedicated elements (`s3dx:if` / `s3dx:if-not`, attribute `test`). Loops are dedicated elements (`s3dx:loop-points`, `s3dx:loop-range`). Boolean operations are elements (`s3dx:bool-union` / `subtract` / `intersect`) with closed, order-based scoping. `<g>` is for grouping, naming, and parameter scope only.
 - **Kernel-agnostic.** The format describes geometry operations; evaluation is delegated to a backend (Open CASCADE, Manifold, etc.). The spec does not prescribe numerical precision.
 - **Display configuration, not cameras.** `<s3dx:model>` declares render mode (`solid` / `wireframe` / `hidden-line`) and which geometry to show. Viewpoint and projection are left to the host.
@@ -68,6 +68,7 @@ svg3dx/
 - Metadata namespace registry: [`namespaces/registry.xml`](namespaces/registry.xml)
 - Positioning points + refs: [`draft-0.2-point-ref.svg3dx`](samples/draft-0.2-point-ref.svg3dx)
 - Animation: [`animate-param`](samples/draft-0.2-animate-param.svg3dx) / [`animate-transform`](samples/draft-0.2-animate-transform.svg3dx)
+- Math expressions: [`draft-0.2-math-expr.svg3dx`](samples/draft-0.2-math-expr.svg3dx) (`sin` / `cos` / `min` / `clamp`)
 - Full sample (0.1): [`samples/draft-0.1-example.svg3dx`](samples/draft-0.1-example.svg3dx)
 - Curves: [`line`](samples/draft-0.1-line.svg3dx) / [`arc`](samples/draft-0.1-arc.svg3dx) / [`path`](samples/draft-0.1-path.svg3dx) / [`curves`](samples/draft-0.1-curves.svg3dx)
 - Constructs: [`extrude`](samples/draft-0.1-extrude.svg3dx) / [`revolve`](samples/draft-0.1-revolve.svg3dx) / [`loft`](samples/draft-0.1-loft.svg3dx) / [`sweep`](samples/draft-0.1-sweep.svg3dx) / [`pipe`](samples/draft-0.1-pipe.svg3dx)

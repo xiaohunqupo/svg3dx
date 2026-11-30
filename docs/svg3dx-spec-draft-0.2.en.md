@@ -59,9 +59,10 @@ Parameters are CSS custom properties. Supported declaration sites (nearest decla
 
 - Parameter references use standard CSS `var(--name)` (`<dashed-ident>`, same as SVG / CSS custom properties).
 - Declaration and reference are paired: declare `--D: 200`, reference `var(--D)` (the `--` inside the parentheses is required).
-- **Scalar arithmetic** uses standard CSS `calc(...)`; do not glue operators directly after `var()`:
-  - Correct: `calc(var(--D) - 10)`, `calc(var(--R) / 3)`
+- **Scalar arithmetic** in numeric / point and other geometry attributes must appear inside CSS Values math functions (`calc(...)`, `min(...)`, `sin(...)`, etc.); do not glue operators directly after `var()`:
+  - Correct: `calc(var(--D) - 10)`, `calc(var(--R) / 3)`, `calc(sin(var(--A)) * var(--R))`
   - Incorrect: `var(--D)-10`, `var(--R)/3`
+- Condition `test` allows a full comparison / logic expression (including infix arithmetic); see §2.6.
 - `[name]` and `var(name)` without `--` are not supported; implementations must treat such forms as syntax errors and warn.
 - Loop iteration variables are legal dashed-idents: `var(--loop-index)`, `var(--loop-value)`, etc. (see §6).
 
@@ -80,10 +81,10 @@ When `s3dx:loop-*` elements nest, inner iteration variables shadow outer ones.
 
 ### 2.4 Type parsing
 
-- Pure numeric string → number.
+- Pure numeric string → number (optional sign and scientific notation, e.g. `1e-3`, `-2.5E+1`).
 - Space-separated number sequence → vector.
 - `true` / `false` → boolean.
-- Otherwise → string.
+- Otherwise → string (including bare `pi`, `90deg`, and similar — these are **not** numeric literals; angle suffixes and numeric constants are in §2.6).
 - Type mismatch during expression evaluation (e.g. string used in numeric arithmetic) → evaluation error.
 
 ### 2.5 External parameters
@@ -102,7 +103,7 @@ When `s3dx:loop-*` elements nest, inner iteration variables shadow outer ones.
 - Allowed: `:root { --H: 100; --Label: tank; }`, external may pass `H` / `Label`.
 - Not allowed to override:
   - Parameters that appear only in class rules (e.g. `.tanks { --R: 50; }`)
-  - `:root` derived declarations containing `var(` / `calc(` (e.g. `--D: calc(var(--H) - 20)`)
+  - `:root` derived declarations containing `var(` or a math-function call (e.g. `--D: calc(var(--H) - 20)`, `--W: min(10, 20)`)
   - Custom properties on root-element or other inline `style` (public tunable parameters belong in `:root`)
 - For external keys outside the whitelist: implementations **must not apply** that key and must warn; they must not silently treat it as an arbitrary DOM parameter override.
 - Purpose: confine host-tunable entry points to values the document explicitly publishes as direct literals, so external params cannot rewrite internal derived quantities or local parameters and destabilize the model.
@@ -114,23 +115,94 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 | Layer | Form | Use |
 |---|---|---|
 | Parameter reference | `var(--name)` | Custom property / loop-injected variable |
-| Scalar arithmetic | `calc(...)` | `+ - * /` and parentheses; syntax aligned with CSS Values `calc()` |
+| Math functions | `calc(...)` etc. | CSS [Values Level 4](https://www.w3.org/TR/css-values-4/#math) math functions (below) |
 | Positioning-point reference | `ref(#id)` | Current coordinates of `<s3dx:point id="…">` (see §2.9) |
 | Comparison / logic | This format’s expressions | `=` `<` `>` `<=` `>=` `<>`, plus `and` `or` `not` (for `test` on `s3dx:if` / `s3dx:if-not`, etc.) |
 
-- In numeric attributes: literals, `var(--*)`, or `calc(...)`.
-- In **point** and **point-list** attributes: three-number literals, `var(--*)` (vector), embedded `calc(...)`, or `ref(#id)` (see §2.9).
-- In condition `test`: either side of a comparison may be a literal, `var(--*)`, or `calc(...)`, e.g. `test="var(--R) = 50"`, `test="calc(var(--R) / 2) &lt; 20"`. `ref(#id)` is not allowed in `test`.
-- `=` means equality comparison; there is no assignment.
+**Math functions** (may stand alone as an attribute value or nest inside another math function; names are ASCII case-insensitive):
+
+| Category | Functions |
+|---|---|
+| Arithmetic | `calc()` (`+ - * /` and parentheses) |
+| Comparison | `min()`, `max()`, `clamp()` |
+| Stepped | `round()`, `mod()`, `rem()` |
+| Trigonometric | `sin()`, `cos()`, `tan()`, `asin()`, `acos()`, `atan()`, `atan2()` |
+| Exponential | `pow()`, `sqrt()`, `hypot()`, `log()`, `exp()` |
+| Sign-related | `abs()`, `sign()` |
+
+**Common function semantics** (summary aligned with [CSS Values Level 4](https://www.w3.org/TR/css-values-4/#math); unlisted details follow that spec, except this format’s angle rule below):
+
+| Function | Notes |
+|---|---|
+| `min` / `max` / `hypot` | At least one argument; variadic. |
+| `clamp(MIN, VAL, MAX)` | Equivalent to `max(MIN, min(VAL, MAX))` (CSS argument order). |
+| `round([strategy,] value [, step])` | Optional strategy: `nearest` (default; ties toward +∞), `up`, `down`, `to-zero`; step defaults to `1`. Examples: `round(2.5)` → `3`, `round(down, 2.9)` → `2`, `round(nearest, 5, 10)` → `10`. |
+| `mod(A, B)` | Remainder has the sign of **B** (CSS `mod`); `B = 0` → evaluation error. |
+| `rem(A, B)` | Remainder has the sign of **A** (like JS `%`); `B = 0` → evaluation error. |
+| `log(X)` / `log(X, base)` | One argument is the natural logarithm; two arguments use the second as base. `X ≤ 0`, base `≤ 0`, or base `= 1` → evaluation error. |
+| `pow(A, B)` / `exp(X)` / `sqrt(X)` | `sqrt` requires `X ≥ 0`; a non-finite result → evaluation error. |
+| `abs` / `sign` | `sign` returns `1` / `-1` / `0` for positive / negative / zero. |
+
+**Numeric constants** (aligned with CSS Values Level 4 [`<calc-keyword>`](https://www.w3.org/TR/css-values-4/#calc-keywords); type is number):
+
+| Constant | Meaning |
+|---|---|
+| `e` | Base of the natural logarithm, approximately `2.7182818284590452354` |
+| `pi` | Ratio of a circle’s circumference to its diameter, approximately `3.1415926535897932` |
+| `infinity` | Positive infinity |
+| `-infinity` | Negative infinity |
+| `NaN` | Not-a-Number |
+
+- Constant names are ASCII case-insensitive (`pi` / `Pi`, `e` / `E`, `infinity` / `Infinity`, `NaN` / `nan` are all accepted).
+- **Where they appear**: only inside a math expression or a comparison / logic expression (math-function arguments, inside `calc(...)`, or condition `test`, etc.). Examples: `calc(pi * var(--R))`, `calc(2 * pi * var(--R))`, `min(pi, e, 5)`, `test="pi &gt; 3"`.
+- A bare constant is **not** a numeric attribute literal: without parentheses the value is parsed per §2.4, so `diameter="pi"` / `angle="pi"` is not a number. Write `diameter="calc(pi)"`, or nest the constant in another math function.
+
+**Trigonometric functions and angles** (this format’s angle type is unitless **degrees**):
+
+| Functions | Arguments | Return |
+|---|---|---|
+| `sin()` / `cos()` / `tan()` | **degrees** (a unitless number is degrees; a unit suffix is converted to degrees first) | dimensionless number |
+| `asin()` / `acos()` / `atan()` / `atan2()` | dimensionless numbers (`atan2(y, x)` argument order matches CSS / JS) | **degrees** |
+
+- Usual forms (degrees): `sin(90)`, `sin(90deg)`, `cos(var(--A))` (where `--A` holds degrees).
+- **Radians**: use the numeric-literal suffix `rad` (immediately after the number, no space). The evaluator converts that literal to degrees, then uses it in arithmetic or trig. Examples: `sin(1rad)`, `sin(1.5708rad)`. For `π/2` radians (a right angle) write `sin(calc(pi / 2 * 1rad))` or simply `sin(90)` — **not** `sin(calc(pi / 2))` (unitless `pi/2` is about `1.57` **degrees**).
+- If a variable holds a radian measure (unitless), convert to degrees before trig: `sin(calc(var(--thetaRad) * 180 / pi))`, or equivalently `sin(calc(var(--thetaRad) * 1rad))` (`1rad` becomes `180/pi` degrees, then multiplies the radian quantity).
+- Inverse trig returns degrees; convert to radians when needed: `calc(asin(0.5) * pi / 180)`.
+- Angle unit suffixes (only on a **numeric literal inside an expression**, not after `pi` / `var(...)` / a function call): `deg`, `rad`, `grad`, `turn`. Suffixed literals evaluate to **degrees**.
+- **Angles on geometry attributes** (e.g. `angle`, `rotate`): write a unitless degree literal (`angle="90"`). `angle="90deg"` is not a legal numeric literal per §2.4; to use a unit form, wrap an expression such as `angle="calc(90deg)"` or `angle="calc(0.25turn)"`.
+- **Difference from CSS**: in CSS Values, a unitless trig argument is **radians**; in this format it is **degrees**. Radians require a `rad` suffix or an explicit conversion as above.
+
+**Where expressions may be written**
+
+| Slot | Allowed forms |
+|---|---|
+| Numeric attributes | Unitless number literal, `var(--*)`, or a **whole** math function (including unary minus, e.g. `-sin(90)`, `calc(...)`) |
+| Point / point-list attributes | Three-number literal, `var(--*)` (vector), embedded math / `var`, or `ref(#id)` (see §2.9) |
+| Condition `test` | Full comparison / logic expression: either side may be a literal, `var(--*)`, math function, or numeric constant, and may use infix `+ - * /` directly (no need to wrap in `calc`). Examples: `test="var(--R) = 50"`, `test="var(--R) / 2 &lt; 20"`, `test="pi &gt; 3"`. **`ref(#id)` is not allowed** |
+
+- Inside `calc()`, only arithmetic (`+ - * /`, parentheses, nested math functions and constants) — no comparisons or `and` / `or` / `not`; leave those for `test` or an outer expression.
+- Inside `calc()`, prefer spaces around `+` / `-` as in CSS (e.g. `calc(var(--D) - 10)`); implementations do not require the spaces.
+
+**Comparison and logic** (mainly for `test`)
+
+- Comparison: `=` `<` `>` `<=` `>=` `<>`. `=` means equality; there is no assignment.
+- Logic: `and`, `or`, `not` (keywords, ASCII case-insensitive).
+- **Precedence** (low → high): `or` → `and` → `not` → comparison → `+` `-` → `*` `/` → unary `+` `-` → primary (literal / `var` / call / parentheses).
+- Numeric `=` / `<>` use absolute tolerance **`1e-9`** (`|a − b| < 1e-9` counts as equal); `<` `>` `<=` `>=` use ordinary floating-point order.
+- Any comparison involving `NaN` is false (including `NaN = NaN`); `infinity` participates as floating-point infinity.
+- Comparison operands must be usable as numbers (booleans coerce as `true → 1`, `false → 0` in comparisons); `and` / `or` / `not` operands must be usable as booleans (a number is true when non-zero). Using a vector or string in comparison / logic → evaluation error.
 - In XML attributes, `<` and `&` must be escaped as `&lt;` and `&amp;`.
-- Inside `calc()`, prefer spaces around `+` / `-` as in CSS (e.g. `calc(var(--D) - 10)`).
-- Evaluation failure (syntax error, undefined parameter, type mismatch, invalid `ref`) → skip the failing element’s subtree + warning.
+
+**Domain errors and non-finite results**
+
+- The following are evaluation errors (skip the failing element’s subtree + warning): syntax error, undefined parameter, type mismatch, invalid `ref`, division by zero, `mod`/`rem` with zero divisor, domain violations such as `sqrt`/`log`/`asin`/`acos`, and a math function that yields a non-finite result (e.g. `tan(90)`, `pow`/`exp` overflow).
+- Authors may write the `infinity` / `-infinity` / `NaN` constants; if a math function **computes** a non-finite result, treat it as an error per the previous bullet — do not silently accept overflow as a successful geometry value.
 
 ### 2.7 Alignment with CSS / SVG
 
-- **`var()` / `calc()` themselves are CSS standards**. In SVG user agents that support CSS, when used on **CSS properties** (`<style>`, element `style="..."`) they follow CSS cascade and computation.
-- This format additionally specifies that in **svg3dx-evaluated attribute values** (e.g. numeric attributes, `test`, `s3dx:transform`) authors may also write `var(--*)` / `calc(...)` / (in point attributes) `ref(#id)`, parsed by the **svg3dx evaluator**. This does **not** require browsers to substitute variables on **non-CSS XML attributes**.
-- Therefore: 2D styling goes through CSS; 3D parameters / expressions go through the svg3dx evaluator — aligned syntax, different host responsibilities.
+- **`var()` and CSS Values math functions themselves are CSS standards**. In SVG user agents that support CSS, when used on **CSS properties** (`<style>`, element `style="..."`) they follow CSS cascade and computation.
+- This format additionally specifies that in **svg3dx-evaluated attribute values** (e.g. numeric attributes, `test`, `s3dx:transform`) authors may also write `var(--*)` / math functions / (in point attributes) `ref(#id)`, parsed by the **svg3dx evaluator**. This does **not** require browsers to substitute variables on **non-CSS XML attributes**.
+- Therefore: 2D styling goes through CSS; 3D parameters / expressions go through the svg3dx evaluator — function set aligned with CSS Values Level 4, different host responsibilities; unitless angles as degrees are in §2.6.
 - Custom property names must be legal CSS `<dashed-ident>` (e.g. `--D`, `--loop-value`); names containing `.` such as `--loop.value` are **not** allowed.
 - A `var(--*)` value may be multiple space-separated tokens (CSS allows multi-token substitution); this format uses that for vector embedding (see §2.8).
 
@@ -140,14 +212,14 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 - Example: `s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 var(--loop-value))"` with `--loop-value: 100 200 300` is equivalent to `matrix(1 0 0 0 1 0 0 0 1 100 200 300)`.
 - The normative 3D matrix form uses **space separation** (see §3.4) so vectors embed directly.
 - To access components individually, use separate custom properties: `var(--loop-value-x)`, `var(--loop-value-y)`, `var(--loop-value-z)` (injected when a loop expands; see §6).
-- Operate on components with `calc`, e.g. `calc(var(--loop-value-x) * 50)`.
+- Operate on components with math functions, e.g. `calc(var(--loop-value-x) * 50)`, `calc(sin(var(--A)) * var(--R))`.
 - Vector sequences in the `points` attribute, and each `ref(#id)`, expand by the same rules (`ref(#id)` expands to three numbers).
 
 ### 2.9 Positioning-point reference `ref(#id)`
 
 - Syntax: `ref(#id)`, where `id` is the `id` of a document `<s3dx:point>` (fragment only; not an external IRI).
 - Scope: whole value of a **point**-typed attribute, or one token standing for a single point inside a **point list** (may mix with literal points).
-- No parallel `*-ref` attributes; literals, `var`/`calc`, and `ref` share the same attribute slot and are distinguished by syntax.
+- No parallel `*-ref` attributes; literals, `var` / math functions, and `ref` share the same attribute slot and are distinguished by syntax.
 - **Live binding**: persist `ref(#id)` in the file; official optimize **must not** inline `ref(#id)` to numbers.
 - **Each evaluation** derives coordinates (not a write-time snapshot):
   1. \(P_{\mathrm{world}} = M_{\mathrm{ancestors}}(\mathrm{point})\cdot M_{\mathrm{point}}\cdot \mathrm{at}\)
@@ -155,7 +227,7 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
   - \(M\) is the accumulated `s3dx:transform` chain on that node and its 3D assembly ancestors (see §3.1); `at` is the positioning point’s local coordinates.
 - The target must be `s3dx:point`; missing id, wrong type, or non-invertible transform → warn and skip the consuming primitive (same as attribute evaluation failure).
 - Resolution uses the original positioning-point element with that `id`; it does not resolve synthetic path ids from `<s3dx:use>` instantiation.
-- The `at` attribute of `<s3dx:point>` must not itself be `ref(#id)` (this draft allows only literals / `var` / `calc`).
+- The `at` attribute of `<s3dx:point>` must not itself be `ref(#id)` (this draft allows only literals / `var` / math functions).
 
 ```xml
 <s3dx:point id="A" at="0 0 0"/>
@@ -227,7 +299,7 @@ A referable spatial anchor in the namespace: appears in the node tree; evaluatio
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `id` | conditional | string | — | Unique in the document; required when targeted by `ref(#id)` |
-| `at` | no | point | `0 0 0` | Local coordinates; literals / `var` / `calc` only — not `ref(#id)` |
+| `at` | no | point | `0 0 0` | Local coordinates; literals / `var` / math functions only — not `ref(#id)` |
 
 Common optional attributes: `s3dx:transform`, `class`, and host-drawing `fill` / `opacity` (drawable shared set).
 
@@ -848,7 +920,7 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
   - `s3dx:transform="translate(100 200 300) rotate(0 45 0) scale(1 1 1)"`
   - `s3dx:transform="rotate(90 90 0)"` equals `matrix(0 0 -1 1 0 0 0 -1 0 0 0 0)`; local `+X (1 0 0)` lands on `(0 0 -1)`.
   - `s3dx:transform="translate(var(--x) 0 calc(var(--h) / 2))"`
-- Values may contain `var(--*)` / `calc(...)` (parsed by the svg3dx evaluator) on matrix components or TRS function components.
+- Values may contain `var(--*)` / math functions (parsed by the svg3dx evaluator) on matrix components or TRS function components.
 - Both forms are valid persistence syntax and evaluate equivalently. Representing the same affine transform in the other form is not necessarily unique or lossless (shear, non-unique Euler angles, expression structure, floating-point precision, etc.).
 - Scope: 3D-related SVG host elements (e.g. `<g>`) and `s3dx:*` elements (including `<s3dx:use>`, `<s3dx:model>`, primitives on loop/boolean containers, etc.).
 - The unprefixed SVG attribute `transform` is always interpreted with **SVG / CSS 2D** semantics (typically 6-number `matrix`, etc.) and does **not** carry this format’s 3D transform.
@@ -911,7 +983,7 @@ Conditionals are independent control-flow elements, alongside booleans and loops
 
 ### 6.3 `s3dx:loop-range`
 
-- Attributes `start`, `end`, `step` (optional, default 1); support literals / `var(--*)` / `calc(...)`; evaluate to numbers.
+- Attributes `start`, `end`, `step` (optional, default 1); support literals / `var(--*)` / math functions; evaluate to numbers.
 - Iterate a numeric sequence inclusive of `start`, exclusive of `end`.
 - Each iteration injects:
   - `--loop-index`: integer from 0
@@ -1195,6 +1267,7 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-point-ref.svg3dx](../samples/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` shared endpoints |
 | [draft-0.2-animate-param.svg3dx](../samples/draft-0.2-animate-param.svg3dx) | `s3dx:animate` driving `--H` |
 | [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` rotating a mechanism arm |
+| [draft-0.2-math-expr.svg3dx](../samples/draft-0.2-math-expr.svg3dx) | Math functions: `sin` / `cos` bolt circle, `min` / `clamp` |
 | [draft-0.1-example.svg3dx](../samples/draft-0.1-example.svg3dx) | (0.1 stable sample) Parameters, booleans, conditionals, `loop-*`, multi-model, 2D annotation |
 | [draft-0.1-line.svg3dx](../samples/draft-0.1-line.svg3dx) | `s3dx:line` |
 | [draft-0.1-arc.svg3dx](../samples/draft-0.1-arc.svg3dx) | `s3dx:arc` (angle params / endpoints) |
@@ -1261,7 +1334,8 @@ Survey scope: STEP ISO 10303-42, IFC 4.x, SolidWorks, AVEVA PDMS/E3D, Smart 3D (
    - Primitive `<s3dx:point>` (positioning point, attribute `at`)
    - Live reference `ref(#id)` in point / point-list attributes (see §2.9)
    - Animation subset `<s3dx:animate>` / `<s3dx:animateTransform>` (see §10)
+   - CSS Values Level 4 math functions (`min` / `sin` / `clamp`, etc.; see §2.6); draft 0.1 had only `calc` arithmetic
 3. **Files without those constructs**: changing the URI alone yields a conforming 0.2 document; geometry evaluation matches 0.1.
 4. **Implementation duty**: evaluators must accept both `urn:s3dx:draft:0.1` and `urn:s3dx:draft:0.2`. If a 0.1-URI document uses `point` / `ref(#id)`, evaluate and warn that the 0.2 URI is preferred.
 5. **Official optimize**: must not inline `ref(#id)` to numeric literals; must keep animation elements intact.
-6. **`<s3dx:exp>`**: 0.2 does not use this element. Write expressions on primitive attributes (literals, `var(--*)`, `calc(...)`). Because draft 0.1 was never formally released, implementations reading a 0.1 file must ignore `<s3dx:exp>` nodes.
+6. **`<s3dx:exp>`**: 0.2 does not use this element. Write expressions on primitive attributes (literals, `var(--*)`, math functions). Because draft 0.1 was never formally released, implementations reading a 0.1 file must ignore `<s3dx:exp>` nodes.

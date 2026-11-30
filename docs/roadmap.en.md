@@ -45,6 +45,7 @@ Each trial ships with a sample and a removal condition written down first. A tri
 
 - Positioning point `point` and live `ref(#id)`
 - Animation subset `animate` / `animateTransform` (`from` / `to`)
+- CSS Values Level 4 math functions (`min` / `max` / `clamp` / `sin` / `cos`, etc.; unitless angles as degrees)
 
 ### Still to try
 
@@ -55,6 +56,7 @@ Each trial ships with a sample and a removal condition written down first. A tri
 | Sweep start orientation `refDir`; whether an open revolve is capped | Whether construction results diverge across implementations |
 | Fillet or chamfer, one of the two first | Whether a modifier belongs in the core, or booleans / `gltf` remain the approximation |
 | One more pass of a vendor profile through the existing registry | Whether a foreign namespace can carry enterprise fields. The field tables themselves wait until 0.3 |
+| Math functions in real recipes | Whether unitless-as-degrees is enough; any gaps beyond `atan2` |
 
 Textures and full PBR, cameras, IFC export, and the permanent namespace URI are outside this round of trials. They do not change how a recipe is written.
 
