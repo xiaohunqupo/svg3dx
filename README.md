@@ -54,8 +54,8 @@ svg3dx/
 │   ├── svg3dx/svg3dx.draft.0.1.xml
 │   └── acme/acme.equipment.1.0.xml
 ├── samples/
-│   ├── draft-0.1/          # stable-track samples (+ assets/)
-│   └── draft-0.2/          # trial-track samples
+│   ├── draft-0.1/          # stable-track samples
+│   └── draft-0.2/          # trial-track samples (+ assets/)
 ├── LICENSE-MIT             # MIT (choose either)
 ├── LICENSE-MulanPSL-2.0    # 木兰宽松许可证第2版
 ├── README.md

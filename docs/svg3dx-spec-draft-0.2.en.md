@@ -808,6 +808,7 @@ svg3dx documents are self-describing **parametric assembly recipes**: constructo
 Constraints and resolution:
 
 - **Authoring recommendation**: relative paths in the same delivery tree as the document (same directory or a subdirectory such as `assets/…`).
+- **Relative-path boundary (normative)**: After resolving a relative `href` against the **document base URL**, the result **MUST NOT** escape the document directory (the directory containing that `.svg3dx` file is the delivery root). Paths that begin with `../`, or that point outside that directory after removing redundant `.` / `..` segments, are **unsupported** in this draft (hosts MUST refuse the fetch or treat it as load failure). `..` segments **inside** the document directory are allowed when normalization still stays under that directory—for example `assets/../assets2/model.glb` → `assets2/model.glb`. Entry paths inside a `.svg3dxz` package MUST NOT contain `..` (normalize to a `..`-free package-relative path before writing).
 - **Absolute / remote** `https://…` IRIs are syntactically allowed; whether the host fetches them (CORS, offline, sandbox) is host-defined. Core compliance requires resolving and loading **relative** same-tree references against the document base.
 - **Required media**: `.glb`. Implementations **should** also support `.gltf` plus buffers/textures referenced relatively from that `.gltf` URL (glTF’s own rules).
 - Load failure (missing, CORS, corrupt) → skip that `s3dx:gltf` instance + warning.

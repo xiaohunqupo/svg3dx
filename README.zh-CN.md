@@ -54,8 +54,8 @@ svg3dx/
 │   ├── svg3dx/svg3dx.draft.0.1.xml
 │   └── acme/acme.equipment.1.0.xml
 ├── samples/
-│   ├── draft-0.1/          # 稳定轨样例（含 assets/）
-│   └── draft-0.2/          # 试水轨样例
+│   ├── draft-0.1/          # 稳定轨样例
+│   └── draft-0.2/          # 试水轨样例（含 assets/）
 ├── LICENSE-MIT             # MIT（任选其一）
 ├── LICENSE-MulanPSL-2.0    # 木兰宽松许可证第2版
 ├── README.md
