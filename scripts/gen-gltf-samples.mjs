@@ -10,10 +10,30 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const assetsDir = path.join(__dirname, "..", "samples", "assets");
+const samplesRoot = path.join(__dirname, "..", "samples");
+/** Authoritative delivery tree for current draft; mirrored into draft-0.1. */
+const assetsDir = path.join(samplesRoot, "draft-0.2", "assets");
+const mirrorDirs = [path.join(samplesRoot, "draft-0.1", "assets")];
 const BUNNY_SRC = path.join(assetsDir, "_bunny_src.glb");
 const BUNNY_URL =
   "https://raw.githubusercontent.com/N8python/goodGodRays/master/bunny.glb";
+
+function mirrorPublishedAssets() {
+  for (const destDir of mirrorDirs) {
+    fs.mkdirSync(destDir, { recursive: true });
+    for (const name of [
+      "quad.glb",
+      "bunny.glb",
+      "bunny-lod0.glb",
+      "ATTRIBUTION.md",
+    ]) {
+      const src = path.join(assetsDir, name);
+      if (!fs.existsSync(src)) continue;
+      fs.copyFileSync(src, path.join(destDir, name));
+      console.log("mirrored", name, "→", destDir);
+    }
+  }
+}
 
 /** Axis-aligned box centered at origin, size [sx,sy,sz] in glTF Y-up. */
 function boxGeometry(sx, sy, sz) {
@@ -487,4 +507,5 @@ node scripts/gen-gltf-samples.mjs
 `
 );
 
+mirrorPublishedAssets();
 console.log("done");
