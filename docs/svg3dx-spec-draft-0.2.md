@@ -10,23 +10,24 @@
 - 草案 **0.1**（`urn:s3dx:draft:0.1`）为**稳定轨**：现有样例与宿主可继续使用；实现须兼读 0.1 与 0.2。从 0.1 升级见文末**迁移**章。
 - 项目/格式名：`svg3dx`。命名空间前缀：`s3dx`。Logo 标识为 `s3dx`，全称标题为 `svg 3dx`。
 - 本草案文件不保证在正式版中可解析。实现应按 URI 识别三维命名空间，不依赖前缀字面量（推荐前缀 `s3dx`）。
-- 文件扩展名使用 `.svg`，通过根属性 `svg3d="true"` 区分三维内容。正式版可考虑 `.svg3dx`【待定】。
+- 文件扩展名使用 `.svg`，通过根上绑定的三维命名空间（见 §1.1）区分三维内容。正式版可考虑 `.svg3dx`【待定】。
 - **双语与名词**：规范同时维护中文版与英文版；文件内属性名 / 元素名 / 材质关键词为英文标识符，中文版正文使用官方中文名（见名词表）。
 
 ## 1. 文档模型
 
-### 1.1 根元素与开关
+### 1.1 根元素与启用条件
 
-- 根元素为 SVG `<svg>`，可包含本格式定义的扩展属性 `svg3d`（无命名空间前缀，挂在 SVG 根上）。
-- `svg3d="true"` 启用三维语义；缺省或 `svg3d="false"` 时，所有 `s3dx:*` 元素及其子树按 SVG 未知命名空间元素处理：保留在 DOM 中，不参与求值，不渲染，不影响二维内容。
-- `svg3d` 是总开关，优先级高于命名空间：`false` 时即使命名空间正确也忽略。
-- 属性名为 `svg3d`。语义是“本 SVG 是否包含三维内容”，与项目名解耦。标准 SVG 用户代理会忽略未知属性，不影响二维渲染。
+- 根元素为 SVG `<svg>`。
+- **启用条件**：根上绑定本版三维命名空间 URI `urn:s3dx:draft:0.2` 时，启用三维语义并求值该命名空间下的元素。
+- 未绑定该 URI 时，文档按普通 SVG 处理：即使出现前缀形似 `s3dx:*` 的未知命名空间元素，也不参与本格式求值，不渲染为三维内容，不影响二维内容。
+- 不设单独的根布尔开关属性；启用与版本均由命名空间 URI 表达。标准 SVG 用户代理忽略未知命名空间，二维渲染不受影响。
+- 实现兼读草案 0.1 时，同样以根上绑定的 `urn:s3dx:draft:0.1` 为启用条件；旧根属性 `svg3d` 一律忽略。
 
 ### 1.2 命名空间
 
 - 三维元素使用命名空间 `urn:s3dx:draft:0.2`，推荐前缀 `s3dx`。
 - 三维**元素**进命名空间：核心图元见 3.2（`point`、`box`、`cylinder`、`sphere`、`cone`、`torus`、`wedge`、`pyramid`、`prism`、`sector-cylinder`、`line`、`arc`、`path`、`extrude`、`revolve`、`loft`、`sweep`、`pipe`、`gltf`）；子元 `<s3dx:section>`（以及作为轨迹容器时的 `<s3dx:path>`）；以及 `<s3dx:if>`、`<s3dx:if-not>`、`<s3dx:loop-points>`、`<s3dx:loop-range>`、`<s3dx:bool-union>`、`<s3dx:bool-subtract>`、`<s3dx:bool-intersect>`、`<s3dx:use>`、`<s3dx:model>`、`<s3dx:materials>`、`<s3dx:material>`、`<s3dx:animate>`、`<s3dx:animateTransform>`。可机读元素/属性目录见 [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)，并在 [`namespaces/registry.xml`](../namespaces/registry.xml) 登记；**求值与语义仍以本文为准**。
-- **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、`svg3d`、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` 以及动画元素上的 `fill`（见第 10 节）等。
+- **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` 以及动画元素上的 `fill`（见第 10 节）等。
 - **带命名空间的属性**：三维变换使用 `s3dx:transform`（见 3.4），**不**占用 SVG 标准的 `transform` 表现属性，以免与二维 6 数 `matrix` 冲突。
 - 标准 SVG 解析器对未知命名空间元素的处理：包含在 DOM 中，不渲染，不进一步处理。本格式依赖此行为实现二维兼容。
 - **外挂命名空间与元数据（强制）**：实现解析时须将外国命名空间元素/属性完整纳入 DOM；官方往返与 optimize 须原样保留这些节点。几何求值范围仅包含本规范定义的 `s3dx` 语义与 SVG 分组/样式作用域（见第 12 节）；外国命名空间与标准 SVG [`<metadata>`](https://www.w3.org/TR/SVG11/metadata.html) 子树留在 DOM 中供宿主/领域工具读取（见第 9 节）。动画元素保留在 DOM 中，由实现动画时钟的宿主解释（见第 10 节）。
@@ -251,7 +252,7 @@
 
 ### 3.2 图元属性表（草案 0.2）
 
-属性名与 [`samples/draft-0.1-example.svg3dx`](../samples/draft-0.1-example.svg3dx) 对齐；几何语义对齐 AutoCAD 实体图元、Open CASCADE 构造算子（`MakePrism` / `MakeRevol` / `ThruSections`）、以及由 `s3dx:gltf` 引用的 glTF 2.0 资产。
+属性名与 [`samples/draft-0.2/draft-0.2-example.svg3dx`](../samples/draft-0.2/draft-0.2-example.svg3dx) 对齐；几何语义对齐 AutoCAD 实体图元、Open CASCADE 构造算子（`MakePrism` / `MakeRevol` / `ThruSections`）、以及由 `s3dx:gltf` 引用的 glTF 2.0 资产。
 
 **属性命名**：图元属性名采用 SVG 常见的 **lowerCamelCase**（全小写开头，如 `length`、`lengthVec`、`bottomCenterPt`）。元素名保持小写；多词时用连字符（如 `sector-cylinder`、`if-not`、`loop-points`、`bool-union`）。XML 属性名大小写敏感；实现不得把 `Length` 当作 `length` 的别名。
 
@@ -1132,7 +1133,7 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 
 ### 9.4 示例
 
-壳体圆柱 + 侧面管嘴、就地 `<metadata>` 与厂商命名空间的完整示例：[draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx)。
+壳体圆柱 + 侧面管嘴、就地 `<metadata>` 与厂商命名空间的完整示例：[draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx)。
 
 ## 10. 动画（SMIL 形子集）
 
@@ -1193,7 +1194,7 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 - 未实现动画时钟的宿主：忽略动画元素，按静态文档求值；**不**自动应用 `from`。若需静态预览姿态，作者须把静止值写进参数声明或 `s3dx:transform`。
 
 ```xml
-<svg svg3d="true" xmlns="http://www.w3.org/2000/svg"
+<svg xmlns="http://www.w3.org/2000/svg"
      xmlns:s3dx="urn:s3dx:draft:0.2">
   <style>:root { --H: 100; }</style>
   <s3dx:animate attributeName="--H" from="80" to="160"
@@ -1264,25 +1265,25 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 
 | 文件 | 内容 |
 |---|---|
-| [draft-0.2-point-ref.svg3dx](../samples/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` 共享端点 |
-| [draft-0.2-animate-param.svg3dx](../samples/draft-0.2-animate-param.svg3dx) | `s3dx:animate` 驱动 `--H` |
-| [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` 旋转机构臂 |
-| [draft-0.2-math-expr.svg3dx](../samples/draft-0.2-math-expr.svg3dx) | 数学函数：`sin` / `cos` 圆周阵列，`min` / `clamp` |
-| [draft-0.1-example.svg3dx](../samples/draft-0.1-example.svg3dx) | （0.1 稳定样例）参数、布尔、条件、`loop-*`、多模型、二维标注 |
-| [draft-0.1-line.svg3dx](../samples/draft-0.1-line.svg3dx) | `s3dx:line` |
-| [draft-0.1-arc.svg3dx](../samples/draft-0.1-arc.svg3dx) | `s3dx:arc`（角参数 / 起终点） |
-| [draft-0.1-path.svg3dx](../samples/draft-0.1-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
-| [draft-0.1-curves.svg3dx](../samples/draft-0.1-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
-| [draft-0.1-extrude.svg3dx](../samples/draft-0.1-extrude.svg3dx) / [revolve](../samples/draft-0.1-revolve.svg3dx) / [loft](../samples/draft-0.1-loft.svg3dx) / [sweep](../samples/draft-0.1-sweep.svg3dx) / [pipe](../samples/draft-0.1-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |
-| [draft-0.1-materials.svg3dx](../samples/draft-0.1-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
-| [draft-0.1-materials-custom.svg3dx](../samples/draft-0.1-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
-| [draft-0.1-color.svg3dx](../samples/draft-0.1-color.svg3dx) | 图元 `fill` 颜色（属性 / CSS） |
-| [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + 厂商 NS：壳体圆柱与侧面管嘴 |
-| [draft-0.1-gltf.svg3dx](../samples/draft-0.1-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
-| [draft-0.1-gltf-if.svg3dx](../samples/draft-0.1-gltf-if.svg3dx) | `if` + Bunny LOD 变体（`--LOD`） |
-| [draft-0.1-gltf.svg3dxz](../samples/draft-0.1-gltf.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + `assets/bunny.glb` |
-| [draft-0.1-gltf-if.svg3dxz](../samples/draft-0.1-gltf-if.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + Bunny LOD `.glb` |
-| 其余 `draft-0.1-*.svg3dx` | 基本体、条件与循环 |
+| [draft-0.2-point-ref.svg3dx](../samples/draft-0.2/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` 共享端点 |
+| [draft-0.2-animate-param.svg3dx](../samples/draft-0.2/draft-0.2-animate-param.svg3dx) | `s3dx:animate` 驱动 `--H` |
+| [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` 旋转机构臂 |
+| [draft-0.2-math-expr.svg3dx](../samples/draft-0.2/draft-0.2-math-expr.svg3dx) | 数学函数：`sin` / `cos` 圆周阵列，`min` / `clamp` |
+| [draft-0.2-example.svg3dx](../samples/draft-0.2/draft-0.2-example.svg3dx) | 参数、布尔、条件、`loop-*`、多模型、二维标注 |
+| [draft-0.2-line.svg3dx](../samples/draft-0.2/draft-0.2-line.svg3dx) | `s3dx:line` |
+| [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc`（角参数 / 起终点） |
+| [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
+| [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
+| [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |
+| [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
+| [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
+| [draft-0.2-color.svg3dx](../samples/draft-0.2/draft-0.2-color.svg3dx) | 图元 `fill` 颜色（属性 / CSS） |
+| [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + 厂商 NS：壳体圆柱与侧面管嘴 |
+| [draft-0.2-gltf.svg3dx](../samples/draft-0.2/draft-0.2-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
+| [draft-0.2-gltf-if.svg3dx](../samples/draft-0.2/draft-0.2-gltf-if.svg3dx) | `if` + Bunny LOD 变体（`--LOD`） |
+| [draft-0.2-gltf.svg3dxz](../samples/draft-0.2/draft-0.2-gltf.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + `assets/bunny.glb` |
+| [draft-0.2-gltf-if.svg3dxz](../samples/draft-0.2/draft-0.2-gltf-if.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + Bunny LOD `.glb` |
+| 其余 `draft-0.2-*.svg3dx` | 基本体、条件与循环 |
 
 ### 13.3 领域扩展（非核心，不要求实现）
 
@@ -1340,3 +1341,4 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 4. **实现义务**：求值器须兼读 `urn:s3dx:draft:0.1` 与 `urn:s3dx:draft:0.2`。若 0.1 URI 文档中出现 `point` / `ref(#id)`，实现须求值并警告宜改用 0.2 URI。
 5. **官方 optimize**：不得将 `ref(#id)` 内联为数字字面量；须原样保留动画元素。
 6. **`<s3dx:exp>`**：0.2 不使用该元素。表达式直接写在图元属性上（字面量、`var(--*)`、数学函数）。因为 0.1 是草案，未正式发行，所以读取 0.1 文件时应忽略 `<s3dx:exp>` 节点。
+7. **根属性 `svg3d`**：0.2 不再使用。三维语义由根上绑定的已知 `urn:s3dx:draft:*` 命名空间启用（兼读 0.1 时亦同）。从 0.1 升级时删除根上的 `svg3d`；读入时若仍带该属性，实现须忽略。

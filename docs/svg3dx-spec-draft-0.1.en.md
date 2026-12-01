@@ -153,7 +153,7 @@ Layered convention (stay close to CSS; comparison / logic are filled in by this 
 
 ### 3.2 Primitive attribute tables (draft 0.1)
 
-Attribute names align with [`samples/draft-0.1-example.svg3dx`](../samples/draft-0.1-example.svg3dx); geometry semantics align with AutoCAD solid primitives, Open CASCADE constructors (`MakePrism` / `MakeRevol` / `ThruSections`), and glTF 2.0 assets referenced by `s3dx:gltf`.
+Attribute names align with [`samples/draft-0.1/draft-0.1-example.svg3dx`](../samples/draft-0.1/draft-0.1-example.svg3dx); geometry semantics align with AutoCAD solid primitives, Open CASCADE constructors (`MakePrism` / `MakeRevol` / `ThruSections`), and glTF 2.0 assets referenced by `s3dx:gltf`.
 
 **Attribute naming**: Primitive attribute names use SVG-common **lowerCamelCase** (leading lowercase, e.g. `length`, `lengthVec`, `bottomCenterPt`). Element names stay lowercase; multi-word names use hyphens (`sector-cylinder`, `if-not`, `loop-points`, `bool-union`). XML attribute names are case-sensitive; implementations must not treat `Length` as an alias of `length`.
 
@@ -1007,7 +1007,7 @@ Authors associate metadata with objects using one or more of the SVG mechanisms 
 
 ### 9.4 Sample
 
-Shell cylinder + side nozzle with in-place `<metadata>` and a vendor namespace: [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx).
+Shell cylinder + side nozzle with in-place `<metadata>` and a vendor namespace: [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1/draft-0.1-metadata-oem-nozzle.svg3dx).
 
 ## 10. `<s3dx:use>`
 
@@ -1069,20 +1069,20 @@ Key point: geometry evaluates once and is shared across models. The evaluation s
 
 | File | Content |
 |---|---|
-| [draft-0.1-example.svg3dx](../samples/draft-0.1-example.svg3dx) | Parameters, booleans, conditionals, `loop-*`, multi-model, 2D annotation |
-| [draft-0.1-line.svg3dx](../samples/draft-0.1-line.svg3dx) | `s3dx:line` |
-| [draft-0.1-arc.svg3dx](../samples/draft-0.1-arc.svg3dx) | `s3dx:arc` (angle params / endpoints) |
-| [draft-0.1-path.svg3dx](../samples/draft-0.1-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
-| [draft-0.1-curves.svg3dx](../samples/draft-0.1-curves.svg3dx) | Curves + `pipe` along a curve |
-| [draft-0.1-extrude.svg3dx](../samples/draft-0.1-extrude.svg3dx) / [revolve](../samples/draft-0.1-revolve.svg3dx) / [loft](../samples/draft-0.1-loft.svg3dx) / [sweep](../samples/draft-0.1-sweep.svg3dx) / [pipe](../samples/draft-0.1-pipe.svg3dx) | `section` + pose / composite trajectory |
-| [draft-0.1-materials.svg3dx](../samples/draft-0.1-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
-| [draft-0.1-materials-custom.svg3dx](../samples/draft-0.1-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
-| [draft-0.1-color.svg3dx](../samples/draft-0.1-color.svg3dx) | Element `fill` color (attribute / CSS) |
-| [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + vendor NS: shell cylinder and side nozzle |
-| [draft-0.1-gltf.svg3dx](../samples/draft-0.1-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
-| [draft-0.1-gltf-if.svg3dx](../samples/draft-0.1-gltf-if.svg3dx) | `if` + Bunny LOD variants (`--LOD`) |
-| [draft-0.1-gltf.svg3dxz](../samples/draft-0.1-gltf.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + `assets/bunny.glb` |
-| [draft-0.1-gltf-if.svg3dxz](../samples/draft-0.1-gltf-if.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + Bunny LOD `.glb`s |
+| [draft-0.1-example.svg3dx](../samples/draft-0.1/draft-0.1-example.svg3dx) | Parameters, booleans, conditionals, `loop-*`, multi-model, 2D annotation |
+| [draft-0.1-line.svg3dx](../samples/draft-0.1/draft-0.1-line.svg3dx) | `s3dx:line` |
+| [draft-0.1-arc.svg3dx](../samples/draft-0.1/draft-0.1-arc.svg3dx) | `s3dx:arc` (angle params / endpoints) |
+| [draft-0.1-path.svg3dx](../samples/draft-0.1/draft-0.1-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
+| [draft-0.1-curves.svg3dx](../samples/draft-0.1/draft-0.1-curves.svg3dx) | Curves + `pipe` along a curve |
+| [draft-0.1-extrude.svg3dx](../samples/draft-0.1/draft-0.1-extrude.svg3dx) / [revolve](../samples/draft-0.1/draft-0.1-revolve.svg3dx) / [loft](../samples/draft-0.1/draft-0.1-loft.svg3dx) / [sweep](../samples/draft-0.1/draft-0.1-sweep.svg3dx) / [pipe](../samples/draft-0.1/draft-0.1-pipe.svg3dx) | `section` + pose / composite trajectory |
+| [draft-0.1-materials.svg3dx](../samples/draft-0.1/draft-0.1-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
+| [draft-0.1-materials-custom.svg3dx](../samples/draft-0.1/draft-0.1-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
+| [draft-0.1-color.svg3dx](../samples/draft-0.1/draft-0.1-color.svg3dx) | Element `fill` color (attribute / CSS) |
+| [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1/draft-0.1-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + vendor NS: shell cylinder and side nozzle |
+| [draft-0.1-gltf.svg3dx](../samples/draft-0.1/draft-0.1-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
+| [draft-0.1-gltf-if.svg3dx](../samples/draft-0.1/draft-0.1-gltf-if.svg3dx) | `if` + Bunny LOD variants (`--LOD`) |
+| [draft-0.1-gltf.svg3dxz](../samples/draft-0.1/draft-0.1-gltf.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + `assets/bunny.glb` |
+| [draft-0.1-gltf-if.svg3dxz](../samples/draft-0.1/draft-0.1-gltf-if.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + Bunny LOD `.glb`s |
 | Other `draft-0.1-*.svg3dx` | Basic solids, conditionals and loops |
 
 ### 12.3 Domain extensions (non-core; not required)

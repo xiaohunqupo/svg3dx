@@ -59,7 +59,6 @@
 | `mode` | 模式 | mode |
 | `test` | 条件 | test |
 | `active` | 激活 | active |
-| `svg3d` | 三维开关 | svg3d |
 | `fill` | 填充 | fill |
 | `attributeName` | 参数 | attributeName |
 | `dur` | 时长 | dur |

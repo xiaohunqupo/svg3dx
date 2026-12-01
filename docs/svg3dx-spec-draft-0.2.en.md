@@ -10,23 +10,24 @@
 - Draft **0.1** (`urn:s3dx:draft:0.1`) is the **stable** track: existing samples and hosts may keep using it; implementations must accept both 0.1 and 0.2. Migration from 0.1 is in the **Migration** chapter at the end of this document.
 - Format name: `svg3dx`. Recommended namespace prefix: `s3dx`. Logo mark: `s3dx`; full title: `svg 3dx`.
 - This draft file is not guaranteed to parse in a formal release. Implementations must recognize the 3D namespace by URI, not by the prefix literal (recommended prefix `s3dx`).
-- The file extension is `.svg`, with root attribute `svg3d="true"` marking 3D content. A dedicated `.svg3dx` extension is under consideration for a formal release.
+- The file extension is `.svg`, with 3D content marked by binding the 3D namespace on the root (see §1.1). A dedicated `.svg3dx` extension is under consideration for a formal release.
 - **Bilingual editions**: Chinese and English are maintained in parallel. XML element names, attribute names, and material keywords are English identifiers in both editions; the Chinese edition uses the official Chinese nouns from the vocabulary.
 
 ## 1. Document model
 
-### 1.1 Root element and switch
+### 1.1 Root element and enablement
 
-- Root element is SVG `<svg>`, with optional extension attribute `svg3d` (no namespace prefix) on the root.
-- `svg3d="true"` enables 3D semantics; absent or `svg3d="false"` means all `s3dx:*` elements and their subtrees are treated as unknown-namespace SVG: kept in the DOM, not evaluated, not rendered, and do not affect 2D content.
-- `svg3d` is a global switch and outranks the namespace: when `false`, ignore 3D content even if the namespace is correct.
-- The attribute name is `svg3d`. It means “this SVG contains 3D content,” decoupled from the project name. Standard SVG user agents ignore unknown attributes and are unaffected for 2D rendering.
+- Root element is SVG `<svg>`.
+- **Enablement**: when the root binds this edition’s 3D namespace URI `urn:s3dx:draft:0.2`, 3D semantics are enabled and elements in that namespace are evaluated.
+- When that URI is not bound, the document is ordinary SVG: even elements whose prefix looks like `s3dx:*` in an unknown namespace are not evaluated by this format, are not rendered as 3D, and do not affect 2D content.
+- There is no separate root boolean switch; enablement and version are both expressed by the namespace URI. Standard SVG user agents ignore unknown namespaces and are unaffected for 2D rendering.
+- When an implementation also reads draft 0.1, enablement is likewise the root binding of `urn:s3dx:draft:0.1`; any legacy root `svg3d` attribute is ignored.
 
 ### 1.2 Namespace
 
 - 3D elements use namespace `urn:s3dx:draft:0.2`, recommended prefix `s3dx`.
 - 3D **elements** enter the namespace: core primitives are listed in §3.2 (`point`, `box`, `cylinder`, `sphere`, `cone`, `torus`, `wedge`, `pyramid`, `prism`, `sector-cylinder`, `line`, `arc`, `path`, `extrude`, `revolve`, `loft`, `sweep`, `pipe`, `gltf`); child `<s3dx:section>` (and `<s3dx:path>` when used as a trajectory container); plus `<s3dx:if>`, `<s3dx:if-not>`, `<s3dx:loop-points>`, `<s3dx:loop-range>`, `<s3dx:bool-union>`, `<s3dx:bool-subtract>`, `<s3dx:bool-intersect>`, `<s3dx:use>`, `<s3dx:model>`, `<s3dx:materials>`, `<s3dx:material>`, `<s3dx:animate>`, `<s3dx:animateTransform>`. A machine-readable element/attribute catalog is [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml), registered in [`namespaces/registry.xml`](../namespaces/registry.xml); **evaluation and semantics remain defined by this document**.
-- **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, `svg3d`, appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` plus `fill` on animation elements (§10).
+- **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` plus `fill` on animation elements (§10).
 - **Namespaced attributes**: 3D transform uses `s3dx:transform` (see §3.4), **not** the SVG presentation attribute `transform`, to avoid clashing with the 2D 6-number `matrix`.
 - Standard SVG parsers keep unknown-namespace elements in the DOM without rendering or further processing. This format relies on that behavior for 2D compatibility.
 - **Foreign namespaces and metadata (mandatory)**: When parsing, implementations must place foreign-namespace elements/attributes fully into the DOM; official round-trips and optimize must keep those nodes intact. Geometry evaluation covers only this format’s `s3dx` semantics plus SVG grouping/style scope (see §12); foreign namespaces and the standard SVG [`<metadata>`](https://www.w3.org/TR/SVG11/metadata.html) subtree remain in the DOM for hosts and domain tools (see §9). Animation elements remain in the DOM and are interpreted by hosts that implement an animation clock (see §10).
@@ -251,7 +252,7 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 
 ### 3.2 Primitive attribute tables (draft 0.2)
 
-Attribute names align with [`samples/draft-0.1-example.svg3dx`](../samples/draft-0.1-example.svg3dx); geometry semantics align with AutoCAD solid primitives, Open CASCADE constructors (`MakePrism` / `MakeRevol` / `ThruSections`), and glTF 2.0 assets referenced by `s3dx:gltf`.
+Attribute names align with [`samples/draft-0.2/draft-0.2-example.svg3dx`](../samples/draft-0.2/draft-0.2-example.svg3dx); geometry semantics align with AutoCAD solid primitives, Open CASCADE constructors (`MakePrism` / `MakeRevol` / `ThruSections`), and glTF 2.0 assets referenced by `s3dx:gltf`.
 
 **Attribute naming**: Primitive attribute names use SVG-common **lowerCamelCase** (leading lowercase, e.g. `length`, `lengthVec`, `bottomCenterPt`). Element names stay lowercase; multi-word names use hyphens (`sector-cylinder`, `if-not`, `loop-points`, `bool-union`). XML attribute names are case-sensitive; implementations must not treat `Length` as an alias of `length`.
 
@@ -1132,7 +1133,7 @@ Authors associate metadata with objects using one or more of the SVG mechanisms 
 
 ### 9.4 Sample
 
-Shell cylinder + side nozzle with in-place `<metadata>` and a vendor namespace: [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx).
+Shell cylinder + side nozzle with in-place `<metadata>` and a vendor namespace: [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx).
 
 ## 10. Animation (SMIL-shaped subset)
 
@@ -1193,7 +1194,7 @@ Interpolation: within the active interval, obtain normalized time \(t \in [0,1]\
 - Hosts that do not implement an animation clock: ignore animation elements and evaluate the static document; do **not** auto-apply `from`. For a static preview pose, authors must write the rest value into parameter declarations or `s3dx:transform`.
 
 ```xml
-<svg svg3d="true" xmlns="http://www.w3.org/2000/svg"
+<svg xmlns="http://www.w3.org/2000/svg"
      xmlns:s3dx="urn:s3dx:draft:0.2">
   <style>:root { --H: 100; }</style>
   <s3dx:animate attributeName="--H" from="80" to="160"
@@ -1264,25 +1265,25 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 
 | File | Content |
 |---|---|
-| [draft-0.2-point-ref.svg3dx](../samples/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` shared endpoints |
-| [draft-0.2-animate-param.svg3dx](../samples/draft-0.2-animate-param.svg3dx) | `s3dx:animate` driving `--H` |
-| [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` rotating a mechanism arm |
-| [draft-0.2-math-expr.svg3dx](../samples/draft-0.2-math-expr.svg3dx) | Math functions: `sin` / `cos` bolt circle, `min` / `clamp` |
-| [draft-0.1-example.svg3dx](../samples/draft-0.1-example.svg3dx) | (0.1 stable sample) Parameters, booleans, conditionals, `loop-*`, multi-model, 2D annotation |
-| [draft-0.1-line.svg3dx](../samples/draft-0.1-line.svg3dx) | `s3dx:line` |
-| [draft-0.1-arc.svg3dx](../samples/draft-0.1-arc.svg3dx) | `s3dx:arc` (angle params / endpoints) |
-| [draft-0.1-path.svg3dx](../samples/draft-0.1-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
-| [draft-0.1-curves.svg3dx](../samples/draft-0.1-curves.svg3dx) | Curves + `pipe` along a curve |
-| [draft-0.1-extrude.svg3dx](../samples/draft-0.1-extrude.svg3dx) / [revolve](../samples/draft-0.1-revolve.svg3dx) / [loft](../samples/draft-0.1-loft.svg3dx) / [sweep](../samples/draft-0.1-sweep.svg3dx) / [pipe](../samples/draft-0.1-pipe.svg3dx) | `section` + pose / composite trajectory |
-| [draft-0.1-materials.svg3dx](../samples/draft-0.1-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
-| [draft-0.1-materials-custom.svg3dx](../samples/draft-0.1-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
-| [draft-0.1-color.svg3dx](../samples/draft-0.1-color.svg3dx) | Element `fill` color (attribute / CSS) |
-| [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + vendor NS: shell cylinder and side nozzle |
-| [draft-0.1-gltf.svg3dx](../samples/draft-0.1-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
-| [draft-0.1-gltf-if.svg3dx](../samples/draft-0.1-gltf-if.svg3dx) | `if` + Bunny LOD variants (`--LOD`) |
-| [draft-0.1-gltf.svg3dxz](../samples/draft-0.1-gltf.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + `assets/bunny.glb` |
-| [draft-0.1-gltf-if.svg3dxz](../samples/draft-0.1-gltf-if.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + Bunny LOD `.glb`s |
-| Other `draft-0.1-*.svg3dx` | Basic solids, conditionals and loops |
+| [draft-0.2-point-ref.svg3dx](../samples/draft-0.2/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` shared endpoints |
+| [draft-0.2-animate-param.svg3dx](../samples/draft-0.2/draft-0.2-animate-param.svg3dx) | `s3dx:animate` driving `--H` |
+| [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` rotating a mechanism arm |
+| [draft-0.2-math-expr.svg3dx](../samples/draft-0.2/draft-0.2-math-expr.svg3dx) | Math functions: `sin` / `cos` bolt circle, `min` / `clamp` |
+| [draft-0.2-example.svg3dx](../samples/draft-0.2/draft-0.2-example.svg3dx) | Parameters, booleans, conditionals, `loop-*`, multi-model, 2D annotation |
+| [draft-0.2-line.svg3dx](../samples/draft-0.2/draft-0.2-line.svg3dx) | `s3dx:line` |
+| [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc` (angle params / endpoints) |
+| [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
+| [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | Curves + `pipe` along a curve |
+| [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + pose / composite trajectory |
+| [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
+| [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
+| [draft-0.2-color.svg3dx](../samples/draft-0.2/draft-0.2-color.svg3dx) | Element `fill` color (attribute / CSS) |
+| [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + vendor NS: shell cylinder and side nozzle |
+| [draft-0.2-gltf.svg3dx](../samples/draft-0.2/draft-0.2-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
+| [draft-0.2-gltf-if.svg3dx](../samples/draft-0.2/draft-0.2-gltf-if.svg3dx) | `if` + Bunny LOD variants (`--LOD`) |
+| [draft-0.2-gltf.svg3dxz](../samples/draft-0.2/draft-0.2-gltf.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + `assets/bunny.glb` |
+| [draft-0.2-gltf-if.svg3dxz](../samples/draft-0.2/draft-0.2-gltf-if.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + Bunny LOD `.glb`s |
+| Other `draft-0.2-*.svg3dx` | Basic solids, conditionals and loops |
 
 ### 13.3 Domain extensions (non-core; not required)
 
@@ -1339,3 +1340,4 @@ Survey scope: STEP ISO 10303-42, IFC 4.x, SolidWorks, AVEVA PDMS/E3D, Smart 3D (
 4. **Implementation duty**: evaluators must accept both `urn:s3dx:draft:0.1` and `urn:s3dx:draft:0.2`. If a 0.1-URI document uses `point` / `ref(#id)`, evaluate and warn that the 0.2 URI is preferred.
 5. **Official optimize**: must not inline `ref(#id)` to numeric literals; must keep animation elements intact.
 6. **`<s3dx:exp>`**: 0.2 does not use this element. Write expressions on primitive attributes (literals, `var(--*)`, math functions). Because draft 0.1 was never formally released, implementations reading a 0.1 file must ignore `<s3dx:exp>` nodes.
+7. **Root attribute `svg3d`**: 0.2 does not use it. 3D semantics are enabled by binding a known `urn:s3dx:draft:*` namespace on the root (same rule when also reading 0.1). When upgrading from 0.1, remove root `svg3d`; if a document still carries the attribute, implementations must ignore it.

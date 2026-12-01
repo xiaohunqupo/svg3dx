@@ -25,7 +25,7 @@
 
 ## 核心设计
 
-- **天生兼容 SVG。** 三维元素位于自定义命名空间（`urn:s3dx:draft:0.2`；0.1 稳定轨仍可读）。标准 SVG 渲染器会忽略它们，并继续渲染二维内容。根元素上的扩展属性 `svg3d="true"` 开关启用三维语义。三维变换写在 `s3dx:transform` 上，不占用 SVG 的 `transform`。
+- **天生兼容 SVG。** 三维元素位于自定义命名空间（`urn:s3dx:draft:0.2`；0.1 稳定轨仍可读）。标准 SVG 渲染器会忽略它们，并继续渲染二维内容。根上绑定该命名空间即启用三维语义。三维变换写在 `s3dx:transform` 上，不占用 SVG 的 `transform`。
 - **用 CSS 自定义属性承载参数。** 声明写 `--name`，引用写 `var(--name)`，标量运算用 CSS Values 数学函数（`calc` / `min` / `sin` 等，如 `calc(var(--D) - 10)`、`sin(var(--A))`）。文档级默认用 `:root { --H: 100; }`，类规则可覆盖。循环注入 `--loop-index` / `--loop-value`。**外部传参只能覆盖 `:root` 中的直接字面量**（不含 `var` / 数学函数调用），类规则与派生量不可被外部改写。图元属性名采用 lowerCamelCase（如 `length`、`lengthVec`）。
 - **用结构表达逻辑，而非塞进语法。** 条件是独立元素（`s3dx:if` / `s3dx:if-not`，属性 `test`）；循环是独立元素（`s3dx:loop-points`、`s3dx:loop-range`）；布尔运算是元素（`s3dx:bool-union` / `subtract` / `intersect`），作用域封闭、按文档顺序求值。`<g>` 只做分组、命名与参数作用域。
 - **与几何内核解耦。** 格式只描述几何操作；求值交给后端（Open CASCADE、Manifold 等）。规范不规定数值精度。
@@ -53,7 +53,9 @@ svg3dx/
 │   ├── svg3dx/svg3dx.draft.0.2.xml
 │   ├── svg3dx/svg3dx.draft.0.1.xml
 │   └── acme/acme.equipment.1.0.xml
-├── samples/                # draft-0.1-*（稳定）与 draft-0.2-*（试水）
+├── samples/
+│   ├── draft-0.1/          # 稳定轨样例（含 assets/）
+│   └── draft-0.2/          # 试水轨样例
 ├── LICENSE-MIT             # MIT（任选其一）
 ├── LICENSE-MulanPSL-2.0    # 木兰宽松许可证第2版
 ├── README.md
@@ -66,13 +68,13 @@ svg3dx/
 - 格式规范（草案 0.2）：[`docs/svg3dx-spec-draft-0.2.md`](docs/svg3dx-spec-draft-0.2.md)
 - 格式规范（草案 0.1 稳定）：[`docs/svg3dx-spec-draft-0.1.md`](docs/svg3dx-spec-draft-0.1.md)
 - 元数据命名空间注册表：[`namespaces/registry.xml`](namespaces/registry.xml)
-- 定位点与引用：[`draft-0.2-point-ref.svg3dx`](samples/draft-0.2-point-ref.svg3dx)
-- 动画：[`animate-param`](samples/draft-0.2-animate-param.svg3dx) / [`animate-transform`](samples/draft-0.2-animate-transform.svg3dx)
-- 数学表达式：[`draft-0.2-math-expr.svg3dx`](samples/draft-0.2-math-expr.svg3dx)（`sin` / `cos` / `min` / `clamp`）
-- 综合示例（0.1）：[`samples/draft-0.1-example.svg3dx`](samples/draft-0.1-example.svg3dx)
-- 曲线图元：[`line`](samples/draft-0.1-line.svg3dx) / [`arc`](samples/draft-0.1-arc.svg3dx) / [`path`](samples/draft-0.1-path.svg3dx) / [`curves`](samples/draft-0.1-curves.svg3dx)
-- 构造体：[`extrude`](samples/draft-0.1-extrude.svg3dx) / [`revolve`](samples/draft-0.1-revolve.svg3dx) / [`loft`](samples/draft-0.1-loft.svg3dx) / [`sweep`](samples/draft-0.1-sweep.svg3dx) / [`pipe`](samples/draft-0.1-pipe.svg3dx)
-- 元数据（SVG `<metadata>` + 厂商 NS）：[`metadata-oem-nozzle`](samples/draft-0.1-metadata-oem-nozzle.svg3dx)
+- 定位点与引用：[`draft-0.2-point-ref.svg3dx`](samples/draft-0.2/draft-0.2-point-ref.svg3dx)
+- 动画：[`animate-param`](samples/draft-0.2/draft-0.2-animate-param.svg3dx) / [`animate-transform`](samples/draft-0.2/draft-0.2-animate-transform.svg3dx)
+- 数学表达式：[`draft-0.2-math-expr.svg3dx`](samples/draft-0.2/draft-0.2-math-expr.svg3dx)（`sin` / `cos` / `min` / `clamp`）
+- 综合示例：[`draft-0.2-example.svg3dx`](samples/draft-0.2/draft-0.2-example.svg3dx)
+- 曲线图元：[`line`](samples/draft-0.2/draft-0.2-line.svg3dx) / [`arc`](samples/draft-0.2/draft-0.2-arc.svg3dx) / [`path`](samples/draft-0.2/draft-0.2-path.svg3dx) / [`curves`](samples/draft-0.2/draft-0.2-curves.svg3dx)
+- 构造体：[`extrude`](samples/draft-0.2/draft-0.2-extrude.svg3dx) / [`revolve`](samples/draft-0.2/draft-0.2-revolve.svg3dx) / [`loft`](samples/draft-0.2/draft-0.2-loft.svg3dx) / [`sweep`](samples/draft-0.2/draft-0.2-sweep.svg3dx) / [`pipe`](samples/draft-0.2/draft-0.2-pipe.svg3dx)
+- 元数据（SVG `<metadata>` + 厂商 NS）：[`metadata-oem-nozzle`](samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx)
 
 ## 目标
 

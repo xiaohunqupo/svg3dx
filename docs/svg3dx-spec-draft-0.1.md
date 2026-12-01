@@ -153,7 +153,7 @@
 
 ### 3.2 图元属性表（草案 0.1）
 
-属性名与 [`samples/draft-0.1-example.svg3dx`](../samples/draft-0.1-example.svg3dx) 对齐；几何语义对齐 AutoCAD 实体图元、Open CASCADE 构造算子（`MakePrism` / `MakeRevol` / `ThruSections`）、以及由 `s3dx:gltf` 引用的 glTF 2.0 资产。
+属性名与 [`samples/draft-0.1/draft-0.1-example.svg3dx`](../samples/draft-0.1/draft-0.1-example.svg3dx) 对齐；几何语义对齐 AutoCAD 实体图元、Open CASCADE 构造算子（`MakePrism` / `MakeRevol` / `ThruSections`）、以及由 `s3dx:gltf` 引用的 glTF 2.0 资产。
 
 **属性命名**：图元属性名采用 SVG 常见的 **lowerCamelCase**（全小写开头，如 `length`、`lengthVec`、`bottomCenterPt`）。元素名保持小写；多词时用连字符（如 `sector-cylinder`、`if-not`、`loop-points`、`bool-union`）。XML 属性名大小写敏感；实现不得把 `Length` 当作 `length` 的别名。
 
@@ -1007,7 +1007,7 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 
 ### 9.4 示例
 
-壳体圆柱 + 侧面管嘴、就地 `<metadata>` 与厂商命名空间的完整示例：[draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx)。
+壳体圆柱 + 侧面管嘴、就地 `<metadata>` 与厂商命名空间的完整示例：[draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1/draft-0.1-metadata-oem-nozzle.svg3dx)。
 
 ## 10. `<s3dx:use>`
 
@@ -1069,20 +1069,20 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 
 | 文件 | 内容 |
 |---|---|
-| [draft-0.1-example.svg3dx](../samples/draft-0.1-example.svg3dx) | 参数、布尔、条件、`loop-*`、多模型、二维标注 |
-| [draft-0.1-line.svg3dx](../samples/draft-0.1-line.svg3dx) | `s3dx:line` |
-| [draft-0.1-arc.svg3dx](../samples/draft-0.1-arc.svg3dx) | `s3dx:arc`（角参数 / 起终点） |
-| [draft-0.1-path.svg3dx](../samples/draft-0.1-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
-| [draft-0.1-curves.svg3dx](../samples/draft-0.1-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
-| [draft-0.1-extrude.svg3dx](../samples/draft-0.1-extrude.svg3dx) / [revolve](../samples/draft-0.1-revolve.svg3dx) / [loft](../samples/draft-0.1-loft.svg3dx) / [sweep](../samples/draft-0.1-sweep.svg3dx) / [pipe](../samples/draft-0.1-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |
-| [draft-0.1-materials.svg3dx](../samples/draft-0.1-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
-| [draft-0.1-materials-custom.svg3dx](../samples/draft-0.1-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
-| [draft-0.1-color.svg3dx](../samples/draft-0.1-color.svg3dx) | 图元 `fill` 颜色（属性 / CSS） |
-| [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + 厂商 NS：壳体圆柱与侧面管嘴 |
-| [draft-0.1-gltf.svg3dx](../samples/draft-0.1-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
-| [draft-0.1-gltf-if.svg3dx](../samples/draft-0.1-gltf-if.svg3dx) | `if` + Bunny LOD 变体（`--LOD`） |
-| [draft-0.1-gltf.svg3dxz](../samples/draft-0.1-gltf.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + `assets/bunny.glb` |
-| [draft-0.1-gltf-if.svg3dxz](../samples/draft-0.1-gltf-if.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + Bunny LOD `.glb` |
+| [draft-0.1-example.svg3dx](../samples/draft-0.1/draft-0.1-example.svg3dx) | 参数、布尔、条件、`loop-*`、多模型、二维标注 |
+| [draft-0.1-line.svg3dx](../samples/draft-0.1/draft-0.1-line.svg3dx) | `s3dx:line` |
+| [draft-0.1-arc.svg3dx](../samples/draft-0.1/draft-0.1-arc.svg3dx) | `s3dx:arc`（角参数 / 起终点） |
+| [draft-0.1-path.svg3dx](../samples/draft-0.1/draft-0.1-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
+| [draft-0.1-curves.svg3dx](../samples/draft-0.1/draft-0.1-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
+| [draft-0.1-extrude.svg3dx](../samples/draft-0.1/draft-0.1-extrude.svg3dx) / [revolve](../samples/draft-0.1/draft-0.1-revolve.svg3dx) / [loft](../samples/draft-0.1/draft-0.1-loft.svg3dx) / [sweep](../samples/draft-0.1/draft-0.1-sweep.svg3dx) / [pipe](../samples/draft-0.1/draft-0.1-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |
+| [draft-0.1-materials.svg3dx](../samples/draft-0.1/draft-0.1-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
+| [draft-0.1-materials-custom.svg3dx](../samples/draft-0.1/draft-0.1-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
+| [draft-0.1-color.svg3dx](../samples/draft-0.1/draft-0.1-color.svg3dx) | 图元 `fill` 颜色（属性 / CSS） |
+| [draft-0.1-metadata-oem-nozzle.svg3dx](../samples/draft-0.1/draft-0.1-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + 厂商 NS：壳体圆柱与侧面管嘴 |
+| [draft-0.1-gltf.svg3dx](../samples/draft-0.1/draft-0.1-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
+| [draft-0.1-gltf-if.svg3dx](../samples/draft-0.1/draft-0.1-gltf-if.svg3dx) | `if` + Bunny LOD 变体（`--LOD`） |
+| [draft-0.1-gltf.svg3dxz](../samples/draft-0.1/draft-0.1-gltf.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + `assets/bunny.glb` |
+| [draft-0.1-gltf-if.svg3dxz](../samples/draft-0.1/draft-0.1-gltf-if.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + Bunny LOD `.glb` |
 | 其余 `draft-0.1-*.svg3dx` | 基本体、条件与循环 |
 
 ### 12.3 领域扩展（非核心，不要求实现）
