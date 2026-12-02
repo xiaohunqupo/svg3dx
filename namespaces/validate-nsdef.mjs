@@ -16,6 +16,7 @@ import { DOMParser } from "@xmldom/xmldom";
 
 const NSDEF_NS = "urn:s3dx:nsdef:0.1";
 const SVG_NS = "http://www.w3.org/2000/svg";
+const S3DX_DRAFT_02 = "urn:s3dx:draft:0.2";
 const KNOWN_TYPES = new Set([
   "string",
   "number",
@@ -35,6 +36,7 @@ const KEYWORDS = new Set([
   "none",
   "*",
 ]);
+const MODEL_MODES = new Set(["solid", "wireframe", "hidden-line"]);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -182,6 +184,7 @@ export function validateNsdef(xml, opts = {}) {
 
   const prefixMap = new Map([
     ["svg", SVG_NS],
+    ["s3dx", S3DX_DRAFT_02],
     [prefix, nsUri],
   ]);
 
@@ -278,6 +281,55 @@ export function validateNsdef(xml, opts = {}) {
           path: filePath,
         });
       }
+      if (a.defaultValue != null && a.defaultValue !== "") {
+        if (a.type === "enum") {
+          if (!a.enumValues?.includes(a.defaultValue)) {
+            issues.push({
+              severity: "error",
+              message: `element "${el.name}" attr "${a.name}": default "${a.defaultValue}" not in enum`,
+              path: filePath,
+            });
+          }
+        } else if (a.type === "boolean") {
+          if (!/^(true|false|1|0)$/i.test(a.defaultValue)) {
+            issues.push({
+              severity: "error",
+              message: `element "${el.name}" attr "${a.name}": boolean default must be true/false (or 1/0)`,
+              path: filePath,
+            });
+          }
+        }
+      }
+      if (a.enumDisplays?.length) {
+        if (a.type !== "enum") {
+          issues.push({
+            severity: "error",
+            message: `element "${el.name}" attr "${a.name}": enum-display only valid for type=enum`,
+            path: filePath,
+          });
+        } else if (a.enumDisplays.length !== (a.enumValues?.length ?? 0)) {
+          issues.push({
+            severity: "error",
+            message: `element "${el.name}" attr "${a.name}": enum-display length must match enum`,
+            path: filePath,
+          });
+        }
+      }
+      if (a.enumDisplaysZh?.length) {
+        if (a.type !== "enum") {
+          issues.push({
+            severity: "error",
+            message: `element "${el.name}" attr "${a.name}": enum-display-zh only valid for type=enum`,
+            path: filePath,
+          });
+        } else if (a.enumDisplaysZh.length !== (a.enumValues?.length ?? 0)) {
+          issues.push({
+            severity: "error",
+            message: `element "${el.name}" attr "${a.name}": enum-display-zh length must match enum`,
+            path: filePath,
+          });
+        }
+      }
       // Prefixed attr names (e.g. s3dx:transform)
       if (a.name.includes(":")) {
         const p = a.name.split(":")[0];
@@ -320,6 +372,82 @@ export function validateNsdef(xml, opts = {}) {
       }
     }
   }
+
+  // Structure contracts (template / require / allow)
+  /** @type {object[]} */
+  const templates = [];
+  const templateNames = new Set();
+  for (const tplEl of children(root, "template")) {
+    const name = attr(tplEl, "name");
+    if (!name) {
+      issues.push({
+        severity: "error",
+        message: "template/@name required",
+        path: filePath,
+      });
+      continue;
+    }
+    if (templateNames.has(name)) {
+      issues.push({
+        severity: "error",
+        message: `duplicate template "${name}"`,
+        path: filePath,
+      });
+    }
+    templateNames.add(name);
+    const requires = [];
+    for (const reqEl of children(tplEl, "require")) {
+      requires.push(
+        parseRequire(
+          reqEl,
+          `template "${name}"`,
+          prefix,
+          prefixMap,
+          elements,
+          issues,
+          filePath
+        )
+      );
+    }
+    if (requires.length === 0) {
+      issues.push({
+        severity: "warning",
+        message: `template "${name}" has no <require>`,
+        path: filePath,
+      });
+    }
+    templates.push({
+      name,
+      title: attr(tplEl, "title") || undefined,
+      titleZh: attr(tplEl, "title-zh") || undefined,
+      requires,
+    });
+  }
+
+  // Cross-check model <use href="#id"> against require/@id somewhere in this file.
+  const requiredIds = new Set();
+  const collectIds = (reqs) => {
+    for (const r of reqs) {
+      if (r.id) requiredIds.add(r.id);
+      collectIds(r.children ?? []);
+    }
+  };
+  for (const tpl of templates) collectIds(tpl.requires);
+  const checkUses = (reqs, tplName) => {
+    for (const r of reqs) {
+      for (const target of r.uses ?? []) {
+        if (!requiredIds.has(target)) {
+          issues.push({
+            severity: "warning",
+            message: `template "${tplName}": use "#${target}" has no matching require/@id in this nsdef`,
+            path: filePath,
+          });
+        }
+      }
+      checkUses(r.children ?? [], tplName);
+    }
+  };
+  for (const tpl of templates) checkUses(tpl.requires, tpl.name);
 
   // Catalog pairing (core 0.2)
   if (opts.catalog && nsUri === opts.catalog.uri) {
@@ -380,8 +508,317 @@ export function validateNsdef(xml, opts = {}) {
       parentSets: Object.fromEntries(parentSets),
       elements: Object.fromEntries(elements),
       shared: Object.fromEntries(shared),
+      templates,
     },
   };
+}
+
+/**
+ * @param {Element} el
+ * @param {string} ctx
+ * @param {string} prefix
+ * @param {Map<string, string>} prefixMap
+ * @param {Map<string, object>} elements
+ * @param {Issue[]} issues
+ * @param {string} filePath
+ */
+function parseRequire(el, ctx, prefix, prefixMap, elements, issues, filePath) {
+  const kind = attr(el, "kind");
+  const id = attr(el, "id") || undefined;
+  const idPattern = attr(el, "id-pattern") || undefined;
+  const role = attr(el, "role") || undefined;
+  const host = attr(el, "host") || undefined;
+  const mode = attr(el, "mode") || undefined;
+  const active = attr(el, "active") || undefined;
+  const minRaw = attr(el, "min");
+  const maxRaw = attr(el, "max");
+
+  if (!kind) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: require/@kind required`,
+      path: filePath,
+    });
+  } else {
+    checkKindToken(kind, ctx, prefixMap, issues, filePath);
+  }
+
+  if (id && idPattern) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: require cannot combine @id and @id-pattern`,
+      path: filePath,
+    });
+  }
+  if (!id && !idPattern && !role) {
+    issues.push({
+      severity: "warning",
+      message: `${ctx}: require has neither @id, @id-pattern, nor @role`,
+      path: filePath,
+    });
+  }
+  if (idPattern && !isValidIdPattern(idPattern)) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: invalid id-pattern "${idPattern}" (use * as wildcard)`,
+      path: filePath,
+    });
+  }
+
+  if (host) {
+    checkKindToken(host, `${ctx} host`, prefixMap, issues, filePath);
+  }
+
+  const isModel = kind === "s3dx:model" || kind === "model";
+  if (mode) {
+    if (!isModel) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: @mode only allowed on s3dx:model`,
+        path: filePath,
+      });
+    } else if (!MODEL_MODES.has(mode)) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: unknown model mode "${mode}"`,
+        path: filePath,
+      });
+    }
+  }
+  if (active) {
+    if (!isModel) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: @active only allowed on s3dx:model`,
+        path: filePath,
+      });
+    } else if (!/^(true|false|1|0)$/i.test(active)) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: @active must be true/false (or 1/0)`,
+        path: filePath,
+      });
+    }
+  }
+
+  let min = 1;
+  if (minRaw !== "") {
+    const n = Number(minRaw);
+    if (!Number.isInteger(n) || n < 0) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: require/@min must be a non-negative integer`,
+        path: filePath,
+      });
+    } else {
+      min = n;
+    }
+  }
+  /** @type {number | null} */
+  let max = null;
+  if (maxRaw !== "" && maxRaw !== "*") {
+    const n = Number(maxRaw);
+    if (!Number.isInteger(n) || n < 0) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: require/@max must be a non-negative integer or *`,
+        path: filePath,
+      });
+    } else {
+      max = n;
+    }
+  }
+  if (max != null && max < min) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: require/@max (${max}) < @min (${min})`,
+      path: filePath,
+    });
+  }
+
+  /** @type {string[]} */
+  const uses = [];
+  for (const useEl of children(el, "use")) {
+    const href = attr(useEl, "href");
+    if (!href) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: use/@href required`,
+        path: filePath,
+      });
+      continue;
+    }
+    if (!href.startsWith("#") || href.length < 2) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: use/@href must be "#id"`,
+        path: filePath,
+      });
+      continue;
+    }
+    uses.push(href.slice(1));
+  }
+  if (uses.length && !isModel) {
+    issues.push({
+      severity: "warning",
+      message: `${ctx}: <use> is intended under s3dx:model`,
+      path: filePath,
+    });
+  }
+
+  /** @type {{ metadata?: string[]; geometry?: string[] }[]} */
+  const allow = [];
+  for (const allowEl of children(el, "allow")) {
+    const metadata = splitTokens(attr(allowEl, "metadata"));
+    const geometry = splitTokens(attr(allowEl, "geometry"));
+    if (!metadata.length && !geometry.length) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: allow needs @metadata and/or @geometry`,
+        path: filePath,
+      });
+      continue;
+    }
+    for (const tok of metadata) {
+      checkMetadataAllow(tok, ctx, prefix, elements, issues, filePath);
+    }
+    for (const tok of geometry) {
+      checkGeometryAllow(tok, ctx, prefixMap, issues, filePath);
+    }
+    allow.push({
+      ...(metadata.length ? { metadata } : {}),
+      ...(geometry.length ? { geometry } : {}),
+    });
+  }
+
+  const nested = [];
+  for (const child of children(el, "require")) {
+    nested.push(
+      parseRequire(child, ctx, prefix, prefixMap, elements, issues, filePath)
+    );
+  }
+
+  return {
+    kind,
+    id,
+    idPattern,
+    role,
+    host,
+    mode,
+    active,
+    min,
+    max,
+    uses,
+    allow,
+    children: nested,
+  };
+}
+
+/**
+ * @param {string} kind
+ * @param {string} ctx
+ * @param {Map<string, string>} prefixMap
+ * @param {Issue[]} issues
+ * @param {string} filePath
+ */
+function checkKindToken(kind, ctx, prefixMap, issues, filePath) {
+  if (KEYWORDS.has(kind) && kind !== "svg") return;
+  if (kind.includes(":")) {
+    const p = kind.split(":")[0];
+    if (!prefixMap.has(p)) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: unknown prefix in kind "${kind}"`,
+        path: filePath,
+      });
+    }
+    return;
+  }
+  // bare local names are not structure kinds — prefer svg:/s3dx:
+  issues.push({
+    severity: "warning",
+    message: `${ctx}: prefer prefixed kind (got "${kind}")`,
+    path: filePath,
+  });
+}
+
+/**
+ * @param {string} tok
+ * @param {string} ctx
+ * @param {string} prefix
+ * @param {Map<string, object>} elements
+ * @param {Issue[]} issues
+ * @param {string} filePath
+ */
+function checkMetadataAllow(tok, ctx, prefix, elements, issues, filePath) {
+  if (tok.includes(":")) {
+    const [p, local] = tok.split(":", 2);
+    if (p !== prefix) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: allow metadata "${tok}" must use this nsdef prefix "${prefix}" or be unprefixed`,
+        path: filePath,
+      });
+      return;
+    }
+    if (!elements.has(local)) {
+      issues.push({
+        severity: "error",
+        message: `${ctx}: allow metadata "${tok}" unknown element`,
+        path: filePath,
+      });
+    }
+    return;
+  }
+  if (!elements.has(tok)) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: allow metadata "${tok}" unknown element`,
+      path: filePath,
+    });
+  }
+}
+
+/**
+ * Geometry allowlist: core/SVG tokens only (no vendor-evaluated geometry).
+ * @param {string} tok
+ * @param {string} ctx
+ * @param {Map<string, string>} prefixMap
+ * @param {Issue[]} issues
+ * @param {string} filePath
+ */
+function checkGeometryAllow(tok, ctx, prefixMap, issues, filePath) {
+  if (!tok.includes(":")) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: allow geometry "${tok}" must be prefixed (s3dx:* or svg:*)`,
+      path: filePath,
+    });
+    return;
+  }
+  const p = tok.split(":")[0];
+  if (p !== "s3dx" && p !== "svg") {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: allow geometry "${tok}" must be s3dx:* or svg:* (no vendor geometry kinds)`,
+      path: filePath,
+    });
+    return;
+  }
+  if (!prefixMap.has(p)) {
+    issues.push({
+      severity: "error",
+      message: `${ctx}: unknown prefix in geometry "${tok}"`,
+      path: filePath,
+    });
+  }
+}
+
+/** @param {string} pattern */
+function isValidIdPattern(pattern) {
+  if (!pattern) return false;
+  // Only * as wildcard; rest must be id-safe-ish
+  return /^[A-Za-z0-9_.:\-]*\*?[A-Za-z0-9_.:\-]*$/.test(pattern);
 }
 
 function isAnimationElement(name) {
@@ -454,6 +891,8 @@ function parseAttrs(el, issues, filePath, ctx) {
     const type = attr(a, "type") || "string";
     const use = attr(a, "use") || "optional";
     const enumValues = splitTokens(attr(a, "enum"));
+    const enumDisplays = splitTokens(attr(a, "enum-display"));
+    const enumDisplaysZh = splitTokens(attr(a, "enum-display-zh"));
     if (!name) {
       issues.push({
         severity: "error",
@@ -462,13 +901,21 @@ function parseAttrs(el, issues, filePath, ctx) {
       });
       continue;
     }
+    const defaultValue = attr(a, "default") || undefined;
+    const description = attr(a, "description") || undefined;
+    const descriptionZh = attr(a, "description-zh") || undefined;
     out.push({
       name,
       type,
       use,
       enumValues,
-      title: attr(a, "title"),
-      titleZh: attr(a, "title-zh"),
+      enumDisplays: enumDisplays.length ? enumDisplays : undefined,
+      enumDisplaysZh: enumDisplaysZh.length ? enumDisplaysZh : undefined,
+      defaultValue,
+      title: attr(a, "title") || undefined,
+      titleZh: attr(a, "title-zh") || undefined,
+      description,
+      descriptionZh,
     });
   }
   return out;

@@ -37,6 +37,9 @@
           title="Model" title-zh="型号"/>
     <attr name="manufacturer" type="string" use="optional"
           title="Manufacturer" title-zh="制造厂"/>
+    <attr name="designPressure" type="number" use="optional"
+          title="Design pressure" title-zh="设计压力"
+          description="May use var(--*) / calc(...); host resolves, geometry eval does not"/>
   </element>
 
   <element name="nozzle"
@@ -51,6 +54,9 @@
           title="Rating" title-zh="压力等级"/>
     <attr name="facing" type="enum" use="optional"
           enum="RF FF RTJ"
+          enum-display="Raised-face Flat-face Ring-joint"
+          enum-display-zh="凸面 平面 环连接面"
+          default="RF"
           title="Facing" title-zh="密封面"/>
     <attr name="endType" type="string" use="optional"
           title="End type" title-zh="端部型式"/>
@@ -58,6 +64,9 @@
           title="Service" title-zh="介质用途"/>
     <attr name="orientation" type="string" use="optional"
           title="Orientation" title-zh="方位"/>
+    <attr name="projection" type="number" use="optional"
+          title="Projection" title-zh="伸出长度"
+          description="May use var(--*) / calc(...); host resolves, geometry eval does not"/>
   </element>
 
   <element name="note"
@@ -65,5 +74,26 @@
            mount="host-metadata document-metadata"
            children="none"
            content="text"/>
+
+  <!-- Structure contracts: required models/groups + metadata/geometry allowlists.
+       Hosts scaffold/validate; geometry eval ignores these. -->
+  <template name="views" title="Display models" title-zh="显示模型">
+    <require kind="s3dx:model" id="solid-view" mode="solid" active="true">
+      <use href="#vessel-vd1200"/>
+    </require>
+  </template>
+
+  <template name="assembly" title="Vessel assembly" title-zh="设备装配">
+    <require kind="svg:g" id="vessel-vd1200" role="equipment-root" host="svg:defs">
+      <require kind="svg:g" id="shell" role="shell">
+        <allow metadata="equipment"/>
+        <allow geometry="s3dx:cylinder"/>
+      </require>
+      <require kind="svg:g" role="nozzle" id-pattern="nozzle-*" min="0">
+        <allow metadata="nozzle note"/>
+        <allow geometry="s3dx:cylinder"/>
+      </require>
+    </require>
+  </template>
 
 </nsdef>

@@ -94,6 +94,68 @@ Rules:
 
 Editors bind one control family per type (point picker, matrix12 / TRS UI, color, …) — not per primitive kind.
 
+Common `<attr>` fields: `name`, `type`, `use`, optional `title` / `title-zh`, `description` / `description-zh`, `default`, and for enums `enum` / `enum-display` / `enum-display-zh`.
+
+### `default`
+
+Optional `default="…"` on `<attr>` is the **suggested initial value** for scaffolding and placeholders. It is a literal string — same spelling as would appear in the document (including `enum` tokens or expression text for `number` / `point` / …).
+
+Rules:
+
+- If `type="enum"`, `default` must be one of the `enum` tokens.
+- If `type="boolean"`, `default` must be `true` / `false` (or `1` / `0`).
+- Omitting the attribute in a document remains valid when `use="optional"`.
+- Studio insert writes every attr that has `default` (required or optional); required attrs without `default` still get type-based stubs. Other hosts may treat `default` as placeholder-only.
+
+### Enum values and display labels
+
+`enum` holds the **stored** tokens (space-separated). Optional parallel labels for hosts/UI:
+
+| Attribute | Meaning |
+|-----------|---------|
+| `enum` | Canonical values written in the document |
+| `enum-display` | English labels, same token count as `enum` |
+| `enum-display-zh` | Chinese labels, same token count as `enum` |
+
+Authoritative example (`nozzle` / `facing`, including `default`): [`acme/acme.equipment.1.0.xml`](acme/acme.equipment.1.0.xml).
+
+Labels are space-separated like `enum` (no spaces inside a label; use hyphens if needed). Document persistence still uses the `enum` token (e.g. `facing="RF"`). If a display attr is present, its length must match `enum`.
+
+### Host expression evaluation (metadata)
+
+Geometry evaluation does **not** compute foreign-namespace / `<metadata>` attributes. Hosts that need a live numeric view call the implementation’s generic resolve API (e.g. session `resolveAttr`) with the document-root param scope. Whether to call it depends on nsdef `type`:
+
+| `type` | Host may resolve as §2.6 expression |
+|--------|--------------------------------------|
+| `number`, `point`, `vector`, `matrix12` | Yes (`var` / `calc` / math; `point` may use `ref(#id)`) |
+| `string`, `enum`, `boolean`, `path`, `href`, `color` | No — treat as literal (avoids parsing tags like `N1(calc)` as math) |
+
+The authored string stays in the DOM; resolution is a read-time view only.
+
+## Document structure contracts (`template`)
+
+Vendor tables may declare **structure contracts**: required core `s3dx:model` views, `svg:g` roles, and which metadata / geometry may appear under each group. This does **not** add vendor-evaluated geometry — only constrains how core + SVG nodes are arranged.
+
+Authoritative examples (`template` `views` + `assembly`): [`acme/acme.equipment.1.0.xml`](acme/acme.equipment.1.0.xml), aligned with [`samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx`](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx).
+
+| Construct | Meaning |
+|-----------|---------|
+| `template/@name` | Contract id (unique in the file) |
+| `require/@kind` | Node kind token (`s3dx:model`, `svg:g`, …) — same prefix rules as `mount` |
+| `require/@id` | Exact `id` (optional if `id-pattern` / repeating role) |
+| `require/@id-pattern` | Glob-like pattern (`nozzle-*`); single `*` = any non-empty run |
+| `require/@role` | Semantic role for hosts (menus, scaffolding) |
+| `require/@host` | Optional placement hint (`svg:defs`, `svg`, …) |
+| `require/@mode` / `@active` | Only for `s3dx:model` (`active` = `true`/`false`) |
+| `require/@min` / `@max` | Occurrence bounds (default `min=1`; `max` omit or `*` = unbounded) |
+| `use/@href` | Under `s3dx:model`: required `#id` instance targets (should match some `require/@id` in this file) |
+| `allow/@metadata` | Space-separated **local** metadata element names from this nsdef |
+| `allow/@geometry` | Space-separated core/SVG geometry tokens (`s3dx:cylinder`, …) |
+
+**`allow` semantics**: if a `require` has one or more `<allow>`, hosts should treat listed metadata/geometry as the permit set for that node’s direct content (nested `<require>` targets are separate). If there is **no** `<allow>`, this contract does not constrain that node’s direct children.
+
+Hosts may scaffold or check open documents against templates and drive insert menus by `role`. That document-side check is **host** work; `validate-nsdef` only checks the nsdef shape. Geometry evaluation ignores templates.
+
 ## Validation and registry submit
 
 ```bash
@@ -103,4 +165,4 @@ node namespaces/validate-nsdef.mjs
 
 Exit code ≠ 0 ⇒ illegal. The same `validateNsdef` / `validateNsdefFile` API is what a registry submit page or API must call before writing under `namespaces/<vendor>/` and updating `registry.xml`.
 
-Checks include: XML shape, resolvable prefixes, `mount`/`children` bilateral consistency, conditional-children legality, known `type` values, and (for core 0.2) pairing against `core-0.2-catalog.json`.
+Checks include: XML shape, resolvable prefixes, `mount`/`children` bilateral consistency, conditional-children legality, known `type` values, `default` / `enum-display*` legality, `template`/`require`/`allow` legality, and (for core 0.2) pairing against `core-0.2-catalog.json`.
