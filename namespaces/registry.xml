@@ -23,7 +23,8 @@
 
   <entry namespace="urn:acme:equipment:1.0"
          vendor="acme"
-         title="ACME equipment"
+         title="equipment"
+         title-zh="设备属性表"
          status="draft"
          spec="acme/acme.equipment.1.0.xml"
          prefix="acme"/>

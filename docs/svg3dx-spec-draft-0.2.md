@@ -1128,9 +1128,10 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 ### 9.3 厂商属性表与注册表
 
 - **引入属性表**：在根 `<svg>` 上声明 `xmlns:前缀="命名空间URI"`。可在文档级 `<metadata>` 中书写该命名空间约定的剖面声明元素（例如属性表文档路径、产品系列）。
-- **属性表存放**：厂商属性表以**可机读 XML 定义**放在 [`namespaces/`](../namespaces/) 下：目录名为厂商标识（如 `acme/`），文件名建议 `厂商.主题.版本.xml`（如 `acme.equipment.1.0.xml`）。定义文件声明该命名空间下的元素与属性（如 `acme:nozzle`、`tag`、`nominalSize`），供实现校验与宿主解析。
+- **属性表存放**：厂商属性表以**可机读 XML 定义（nsdef）**放在 [`namespaces/`](../namespaces/) 下：目录名为厂商标识（如 `acme/`），文件名建议 `厂商.主题.版本.xml`（如 `acme.equipment.1.0.xml`）。定义文件声明该命名空间下的元素与属性（如 `acme:nozzle`、`tag`、`nominalSize`），并须给出 **`mount` / `children` / `attr@type`**（含条件子节点时用 `<children when-attr when-value>`），字段约定见 [`namespaces/README.md`](../namespaces/README.md)。
 - **注册表（索引）**：[`namespaces/registry.xml`](../namespaces/registry.xml) 按 `namespace` URI 索引 `vendor`、`status`、`spec`（相对 `namespaces/` 的定义文件路径）、`prefix`、`title` 等，供发现与对接点名。
-- **核心实现**：几何求值须完整保留上述外挂节点；对外国命名空间元素按不透明子树处理即可。若某宿主需解释某一 URI 的字段语义，须按注册表所指向的属性表定义校验与读取元素/属性。
+- **注册校验**：经页面或接口提交的 nsdef 须先通过与本地 CLI 相同的校验（结构、前缀、`mount`∩`children`、条件子节点、已知 `type`）；通过后方可写入 `namespaces/<vendor>/` 并更新注册表。校验实现见 [`namespaces/validate-nsdef.mjs`](../namespaces/validate-nsdef.mjs)。
+- **核心实现**：几何求值须完整保留上述外挂节点；对外国命名空间元素按不透明子树处理即可。若某宿主需解释某一 URI 的字段语义，须按注册表所指向的属性表定义校验与读取元素/属性。编辑器探索轨以本版核心 nsdef（[`svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)）驱动加节点与属性面板；须与本文图元表对拍一致。
 
 ### 9.4 示例
 

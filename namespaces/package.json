@@ -1,0 +1,12 @@
+{
+  "name": "svg3dx-namespaces",
+  "private": true,
+  "type": "module",
+  "description": "nsdef validation for svg3dx registry / CLI",
+  "scripts": {
+    "validate": "node validate-nsdef.mjs"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.8"
+  }
+}

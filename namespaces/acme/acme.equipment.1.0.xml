@@ -2,17 +2,21 @@
 <!--
   Machine-readable property table for urn:acme:equipment:1.0
   Used inside SVG <metadata> after: xmlns:acme="urn:acme:equipment:1.0"
+  Field conventions: namespaces/README.md
 -->
 <nsdef xmlns="urn:s3dx:nsdef:0.1"
        uri="urn:acme:equipment:1.0"
        prefix="acme"
        version="1.0"
-       title="ACME equipment"
+       title="equipment"
+       title-zh="设备属性表"
        status="draft">
 
   <element name="profile"
            title="Profile"
            title-zh="剖面声明"
+           mount="document-metadata"
+           children="none"
            use="document">
     <attr name="version" type="string" use="required"
           title="Version" title-zh="版本"/>
@@ -24,7 +28,9 @@
   </element>
 
   <element name="equipment"
-           title="Equipment" title-zh="设备">
+           title="Equipment" title-zh="设备"
+           mount="host-metadata"
+           children="none">
     <attr name="tag" type="string" use="required"
           title="Tag" title-zh="位号"/>
     <attr name="model" type="string" use="optional"
@@ -34,7 +40,9 @@
   </element>
 
   <element name="nozzle"
-           title="Nozzle" title-zh="管嘴">
+           title="Nozzle" title-zh="管嘴"
+           mount="host-metadata"
+           children="none">
     <attr name="tag" type="string" use="required"
           title="Tag" title-zh="管嘴编号"/>
     <attr name="nominalSize" type="string" use="required"
@@ -54,6 +62,8 @@
 
   <element name="note"
            title="Note" title-zh="备注"
+           mount="host-metadata document-metadata"
+           children="none"
            content="text"/>
 
 </nsdef>
