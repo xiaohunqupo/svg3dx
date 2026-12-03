@@ -11,8 +11,7 @@
   <defs>
     <g id="main">
       <s3dx:wedge length="var(--length)" width="var(--width)" height="var(--height)"
-                  topLength="var(--topLength)"
-                  lengthVec="1 0 0" widthVec="0 1 0"/>
+                  topLength="var(--topLength)"/>
     </g>
   </defs>
 

@@ -13,7 +13,6 @@
     <g id="main">
       <s3dx:loop-range start="0" end="var(--count)" step="1">
         <s3dx:box length="var(--size)" width="var(--size)" height="var(--height)"
-                  lengthVec="1 0 0" widthVec="0 1 0"
                   s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--loop-value) * var(--spacing)) 0 0)"/>
       </s3dx:loop-range>
     </g>

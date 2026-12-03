@@ -10,9 +10,7 @@
 
   <defs>
     <g id="main">
-      <s3dx:sector-cylinder diameter="var(--diameter)" angle="var(--angle)"
-                        bottomCenterPt="0 0 0"
-                        topCenterPt="0 0 var(--height)"/>
+      <s3dx:sector-cylinder diameter="var(--diameter)" angle="var(--angle)" height="var(--height)"/>
     </g>
   </defs>
 

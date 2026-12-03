@@ -14,39 +14,31 @@
 
   <defs>
     <g id="c-default">
-      <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"/>
+      <s3dx:box length="55" width="55" height="55"/>
     </g>
     <g id="c-red" class="red">
-      <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"/>
+      <s3dx:box length="55" width="55" height="55"/>
     </g>
     <g id="c-green" class="green">
-      <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"/>
+      <s3dx:box length="55" width="55" height="55"/>
     </g>
     <g id="c-blue" class="blue">
-      <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"/>
+      <s3dx:box length="55" width="55" height="55"/>
     </g>
     <g id="c-yellow">
       <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="0.95 0.85 0.15 1"/>
     </g>
     <g id="c-cyan">
       <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="0.15 0.85 0.90 1"/>
     </g>
     <g id="c-magenta">
       <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="0.85 0.20 0.75 1"/>
     </g>
     <g id="c-translucent">
       <s3dx:box length="55" width="55" height="55"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="0.30 0.60 1.0 0.4"/>
     </g>
   </defs>

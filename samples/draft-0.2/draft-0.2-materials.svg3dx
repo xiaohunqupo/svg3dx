@@ -8,92 +8,81 @@
   <defs>
     <g id="box-default">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="default"/>
     </g>
     <g id="box-steel">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="steel"/>
     </g>
     <g id="box-stainless">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="stainless"/>
     </g>
     <g id="box-aluminum">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="aluminum"/>
     </g>
     <g id="box-copper">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="copper"/>
     </g>
     <g id="box-brass">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="brass"/>
     </g>
     <g id="box-plastic">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="plastic"/>
     </g>
     <g id="box-rubber">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="rubber"/>
     </g>
     <g id="box-concrete">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="concrete"/>
     </g>
     <g id="box-glass">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="glass"/>
     </g>
     <g id="box-wood">
       <s3dx:box length="50" width="50" height="50"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="wood"/>
     </g>
 
     <g id="sph-default">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="default"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="default"/>
     </g>
     <g id="sph-steel">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="steel"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="steel"/>
     </g>
     <g id="sph-stainless">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="stainless"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="stainless"/>
     </g>
     <g id="sph-aluminum">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="aluminum"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="aluminum"/>
     </g>
     <g id="sph-copper">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="copper"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="copper"/>
     </g>
     <g id="sph-brass">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="brass"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="brass"/>
     </g>
     <g id="sph-plastic">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="plastic"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="plastic"/>
     </g>
     <g id="sph-rubber">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="rubber"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="rubber"/>
     </g>
     <g id="sph-concrete">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="concrete"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="concrete"/>
     </g>
     <g id="sph-glass">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="glass"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="glass"/>
     </g>
     <g id="sph-wood">
-      <s3dx:sphere radius="25" center="0 0 25" fill="1 1 1 1" material="wood"/>
+      <s3dx:sphere radius="25" s3dx:transform="translate(0 0 25)" fill="1 1 1 1" material="wood"/>
     </g>
   </defs>
 

@@ -38,9 +38,7 @@
                           manufacturer="ACME"
                           designPressure="calc(var(--P) * 1)"/>
         </metadata>
-        <s3dx:cylinder diameter="1200"
-                       bottomCenterPt="0 0 0"
-                       topCenterPt="0 0 2000"/>
+        <s3dx:cylinder diameter="1200" height="2000"/>
       </g>
 
       <!-- Nozzle: small cylinder on the side (+X), mid-height.
@@ -58,9 +56,7 @@
                        projection="calc(var(--Lnoz) + 0)"/>
           <acme:note>Shop hydrotest with shell; do not blind independently.</acme:note>
         </metadata>
-        <s3dx:cylinder diameter="100"
-                       bottomCenterPt="0 0 0"
-                       topCenterPt="0 0 var(--Lnoz)"/>
+        <s3dx:cylinder diameter="100" height="var(--Lnoz)"/>
       </g>
     </g>
   </defs>

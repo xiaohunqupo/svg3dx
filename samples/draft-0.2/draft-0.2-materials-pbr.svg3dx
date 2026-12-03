@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2"
+     viewBox="0 0 240 80">
+  <style>
+    :root {
+      --gap: 50;
+    }
+  </style>
+
+  <s3dx:materials>
+    <s3dx:material id="clear-glass"
+                   color="0.95 0.98 1 1"
+                   metalness="0"
+                   roughness="0.05"
+                   transmission="1"
+                   ior="1.5"
+                   thickness="20"/>
+    <s3dx:material id="clearcoat-plastic"
+                   color="0.2 0.45 0.85 1"
+                   metalness="0"
+                   roughness="0.35"
+                   clearcoat="1"
+                   clearcoatRoughness="0.1"/>
+    <s3dx:material id="glow-panel"
+                   color="0.05 0.05 0.08 1"
+                   metalness="0"
+                   roughness="0.4"
+                   emissive="0.1 0.6 1.0"
+                   emissiveIntensity="2.5"/>
+  </s3dx:materials>
+
+  <defs>
+    <g id="row">
+      <s3dx:box length="30" width="30" height="30"
+                fill="1 1 1 1" material="url(#clear-glass)"
+                s3dx:transform="translate(-50 0 0)"/>
+      <s3dx:box length="30" width="30" height="30"
+                fill="1 1 1 1" material="url(#clearcoat-plastic)"/>
+      <s3dx:box length="30" width="30" height="30"
+                fill="1 1 1 1" material="url(#glow-panel)"
+                s3dx:transform="translate(50 0 0)"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="main" mode="solid" active="true">
+    <s3dx:use href="#row"/>
+  </s3dx:model>
+</svg>

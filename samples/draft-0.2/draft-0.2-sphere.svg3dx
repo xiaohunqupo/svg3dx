@@ -10,7 +10,7 @@
 
   <defs>
     <g id="main">
-      <s3dx:sphere radius="var(--radius)" center="0 0 0"/>
+      <s3dx:sphere radius="var(--radius)"/>
     </g>
   </defs>
 

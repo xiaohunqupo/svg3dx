@@ -22,17 +22,13 @@
     <g id="main">
       <!-- Hub: clamp squeezes hubH into [hubHMin, hubHMax]. -->
       <s3dx:cylinder
-          diameter="var(--hubD)"
-          bottomCenterPt="0 0 0"
-          topCenterPt="0 0 clamp(var(--hubHMin), var(--hubH), var(--hubHMax))"
+          diameter="var(--hubD)" height="clamp(var(--hubHMin), var(--hubH), var(--hubHMax))"
           fill="#5b8def"/>
 
       <!-- Bolt circle: post i at (R*cos(theta), 0, R*sin(theta)), theta = i*360/N. -->
       <s3dx:loop-range start="0" end="var(--N)" step="1">
         <s3dx:cylinder
-            diameter="min(var(--postD), 24)"
-            bottomCenterPt="0 0 0"
-            topCenterPt="0 0 var(--postH)"
+            diameter="min(var(--postD), 24)" height="var(--postH)"
             fill="#3d9a7a"
             s3dx:transform="translate(
               calc(var(--R) * cos(var(--loop-value) * 360 / var(--N)))

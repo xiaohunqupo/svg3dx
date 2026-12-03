@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2"
+     viewBox="0 0 220 80">
+  <!-- Remaining procedural fns + normalMap / emissiveMap / constant metalness. -->
+  <s3dx:textures>
+    <s3dx:texture id="grad" fn="gradient"
+                  axis="u" ease="smooth"
+                  colorA="0.15 0.35 0.85 1"
+                  colorB="0.95 0.75 0.2 1"
+                  resolution="256"/>
+    <s3dx:texture id="polka" fn="dots"
+                  scale="6" radius="0.32"
+                  colorA="0.85 0.2 0.25 1"
+                  colorB="0.92 0.92 0.9 1"
+                  resolution="256"/>
+    <s3dx:texture id="metal-mask" fn="constant" color="1 1 1 1"/>
+    <s3dx:texture id="bump-src" fn="noise"
+                  scale="5" octaves="3" persistence="0.55"
+                  seed="7" contrast="1.2" resolution="256"/>
+    <s3dx:texture id="bump-n" fn="normal-from-height"
+                  source="url(#bump-src)" strength="2.5"
+                  resolution="256" colorSpace="linear"/>
+    <s3dx:texture id="glow-mask" fn="stripes"
+                  scale="8" axis="v" duty="0.35"
+                  colorA="1 0.55 0.1 1"
+                  colorB="0 0 0 1"
+                  resolution="256"/>
+  </s3dx:textures>
+
+  <s3dx:materials>
+    <s3dx:material id="gradient-paint"
+                   color="1 1 1 1"
+                   metalness="0"
+                   roughness="0.45"
+                   colorMap="url(#grad)"/>
+    <s3dx:material id="dotted-plastic"
+                   color="1 1 1 1"
+                   metalness="0"
+                   roughness="0.5"
+                   colorMap="url(#polka)"/>
+    <s3dx:material id="masked-metal"
+                   color="0.72 0.72 0.74 1"
+                   metalness="0"
+                   roughness="0.3"
+                   metalnessMap="url(#metal-mask)"/>
+    <s3dx:material id="bumpy-steel"
+                   color="0.55 0.56 0.58 1"
+                   metalness="1"
+                   roughness="0.4"
+                   normalMap="url(#bump-n)"
+                   normalScale="1.2"/>
+    <s3dx:material id="stripe-glow"
+                   color="0.06 0.06 0.08 1"
+                   metalness="0"
+                   roughness="0.45"
+                   emissive="1 1 1"
+                   emissiveIntensity="2"
+                   emissiveMap="url(#glow-mask)"/>
+  </s3dx:materials>
+
+  <defs>
+    <g id="row">
+      <s3dx:box length="28" width="28" height="28"
+                fill="1 1 1 1" material="url(#gradient-paint)"
+                s3dx:transform="translate(-80 0 0)"/>
+      <s3dx:box length="28" width="28" height="28"
+                fill="1 1 1 1" material="url(#dotted-plastic)"
+                s3dx:transform="translate(-40 0 0)"/>
+      <s3dx:box length="28" width="28" height="28"
+                fill="1 1 1 1" material="url(#masked-metal)"/>
+      <s3dx:box length="28" width="28" height="28"
+                fill="1 1 1 1" material="url(#bumpy-steel)"
+                s3dx:transform="translate(40 0 0)"/>
+      <s3dx:box length="28" width="28" height="28"
+                fill="1 1 1 1" material="url(#stripe-glow)"
+                s3dx:transform="translate(80 0 0)"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="main" mode="solid" active="true">
+    <s3dx:use href="#row"/>
+  </s3dx:model>
+</svg>

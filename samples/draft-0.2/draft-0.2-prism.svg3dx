@@ -10,7 +10,7 @@
 
   <defs>
     <g id="main">
-      <s3dx:prism height="var(--height)" normal="0 0 1"
+      <s3dx:prism height="var(--height)"
                   points="0 0 0  100 0 0  120 60 0  50 100 0  0 60 0"/>
     </g>
   </defs>

@@ -12,12 +12,10 @@
   <defs>
     <g id="main">
       <s3dx:if test="var(--mode) = 1">
-        <s3dx:box length="var(--large)" width="var(--large)" height="var(--large)"
-                  lengthVec="1 0 0" widthVec="0 1 0"/>
+        <s3dx:box length="var(--large)" width="var(--large)" height="var(--large)"/>
       </s3dx:if>
       <s3dx:if-not test="var(--mode) = 1">
-        <s3dx:box length="var(--small)" width="var(--small)" height="var(--small)"
-                  lengthVec="1 0 0" widthVec="0 1 0"/>
+        <s3dx:box length="var(--small)" width="var(--small)" height="var(--small)"/>
       </s3dx:if-not>
     </g>
   </defs>

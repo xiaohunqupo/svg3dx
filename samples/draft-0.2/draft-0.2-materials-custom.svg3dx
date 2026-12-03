@@ -31,27 +31,22 @@
   <defs>
     <g id="tank">
       <s3dx:box length="60" width="60" height="60"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="url(#tank-paint)"/>
     </g>
     <g id="orange">
       <s3dx:box length="60" width="60" height="60"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="url(#safety-orange)"/>
     </g>
     <g id="blue">
       <s3dx:box length="60" width="60" height="60"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="url(#brushed-blue)"/>
     </g>
     <g id="frost">
       <s3dx:box length="60" width="60" height="60"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="url(#frosted-glass)"/>
     </g>
     <g id="black">
       <s3dx:box length="60" width="60" height="60"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="1 1 1 1" material="url(#matte-black)"/>
     </g>
   </defs>

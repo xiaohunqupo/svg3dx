@@ -11,7 +11,6 @@
     "pyramid",
     "prism",
     "sector-cylinder",
-    "point",
     "line",
     "arc",
     "path",
@@ -33,6 +32,8 @@
     "model",
     "materials",
     "material",
+    "textures",
+    "texture",
     "animate",
     "animateTransform"
   ],
@@ -47,11 +48,25 @@
     "sweep.innerCorner": ["round", "bevel", "miter"],
     "pipe.outerCorner": ["round", "bevel", "miter"],
     "pipe.innerCorner": ["round", "bevel", "miter"],
+    "texture.fn": [
+      "noise",
+      "checker",
+      "stripes",
+      "gradient",
+      "dots",
+      "normal-from-height",
+      "constant",
+      "image"
+    ],
+    "texture.wrap": ["repeat", "clamp", "mirror"],
+    "texture.colorSpace": ["srgb", "linear"],
+    "texture.axis": ["u", "v"],
+    "texture.ease": ["linear", "smooth"],
     "animate.fill": ["freeze", "remove"],
     "animate.calcMode": ["linear", "sine", "cosine", "tan", "cotan"],
     "animateTransform.fill": ["freeze", "remove"],
     "animateTransform.calcMode": ["linear", "sine", "cosine", "tan", "cotan"],
     "animateTransform.type": ["translate", "rotate", "scale"]
   },
-  "notes": "Keep in sync with docs/svg3dx-spec-draft-0.2.md §3 / §7 / §10 and svg3dx/svg3dx.draft.0.2.xml. Studio may offer extra mode values (e.g. lite-solid) as host overlay."
+  "notes": "Keep in sync with docs/svg3dx-spec-draft-0.2.md §3 / §7 / §8 / §10 and svg3dx/svg3dx.draft.0.2.xml. Studio may offer extra mode values (e.g. lite-solid) as host overlay."
 }

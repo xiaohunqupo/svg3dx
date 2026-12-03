@@ -9,7 +9,6 @@
 
 | 标识符 | 中文名 | English |
 |---|---|---|
-| `point` | 定位点 | Positioning point |
 | `line` | 直线 | Line |
 | `arc` | 圆弧 | Arc |
 | `path` | 路径 | Path |
@@ -40,6 +39,8 @@
 | `model` | 模型 | Model |
 | `material` | 材质 | Material |
 | `materials` | 材质集 | Materials |
+| `texture` | 贴图 | Texture |
+| `textures` | 贴图集 | Textures |
 | `animate` | 动画 | Animate |
 | `animateTransform` | 变换动画 | Animate transform |
 | `group` | 组 | Group |
@@ -70,6 +71,41 @@
 | `color` | 颜色 | color |
 | `metalness` | 金属度 | metalness |
 | `roughness` | 粗糙度 | roughness |
+| `emissive` | 自发光 | emissive |
+| `emissiveIntensity` | 自发光强度 | emissiveIntensity |
+| `ior` | 折射率 | ior |
+| `transmission` | 透射 | transmission |
+| `thickness` | 厚度 | thickness |
+| `clearcoat` | 清漆 | clearcoat |
+| `clearcoatRoughness` | 清漆粗糙度 | clearcoatRoughness |
+| `occlusion` | 遮蔽 | occlusion |
+| `normalScale` | 法线强度 | normalScale |
+| `colorMap` | 颜色贴图 | colorMap |
+| `metalnessMap` | 金属度贴图 | metalnessMap |
+| `roughnessMap` | 粗糙度贴图 | roughnessMap |
+| `emissiveMap` | 自发光贴图 | emissiveMap |
+| `normalMap` | 法线贴图 | normalMap |
+| `occlusionMap` | 遮蔽贴图 | occlusionMap |
+| `ormMap` | ORM贴图 | ormMap |
+| `fn` | 函数 | fn |
+| `resolution` | 分辨率 | resolution |
+| `wrap` | 环绕 | wrap |
+| `offset` | 偏移 | offset |
+| `rotation` | 旋转 | rotation |
+| `colorSpace` | 颜色空间 | colorSpace |
+| `scale` | 缩放 | scale |
+| `octaves` | 倍频 | octaves |
+| `persistence` | 持续度 | persistence |
+| `lacunarity` | 间隙度 | lacunarity |
+| `seed` | 种子 | seed |
+| `contrast` | 对比度 | contrast |
+| `colorA` | 颜色A | colorA |
+| `colorB` | 颜色B | colorB |
+| `axis` | 轴向 | axis |
+| `duty` | 占空比 | duty |
+| `ease` | 缓动 | ease |
+| `source` | 高度源 | source |
+| `strength` | 强度 | strength |
 | `s3dx:transform` | 变换 | transform |
 | `xdir` | X 轴方向 | xdir |
 | `ydir` | Y 轴方向 | ydir |
@@ -78,29 +114,20 @@
 | `length` | 长度 | length |
 | `width` | 宽度 | width |
 | `height` | 高度 | height |
-| `lengthVec` | 长度方向 | lengthVec |
-| `widthVec` | 宽度方向 | widthVec |
 | `diameter` | 直径 | diameter |
-| `bottomCenterPt` | 底面圆心 | bottomCenterPt |
-| `topCenterPt` | 顶面圆心 | topCenterPt |
 | `radius` | 半径 | radius |
-| `center` | 中心 | center |
 | `bottomDiameter` | 底面直径 | bottomDiameter |
 | `topDiameter` | 顶面直径 | topDiameter |
 | `diameter1` | 主直径 | diameter1 |
 | `diameter2` | 圆管直径 | diameter2 |
 | `angle` | 角度 | angle |
-| `torusCenterPt` | 环心 | torusCenterPt |
-| `normal` | 法向 | normal |
 | `topLength` | 顶边长度 | topLength |
 | `topWidth` | 顶边宽度 | topWidth |
 | `points` | 点列 | points |
-| `at` | 位置 | at |
 | `from` | 起点 | from |
 | `to` | 终点 | to |
-| `xDir` | X 方向 | xDir |
 | `startAngle` | 起始角 | startAngle |
-| `origin` | 原点 | origin |
+| `role` | 角色 | role |
 | `dir` | 方向 | dir |
 | `solid` | 实体 | solid |
 | `blend` | 混合 | blend |
@@ -122,7 +149,15 @@
 > **时间轴**：动画用 `begin`（开始时间）+ `dur`（单次时长），不是 `start` / `end`；`loop-range` 的 `start` / `end` 是数值区间，与动画时钟无关。  
 > **`type`**：在动画变换上取 `translate` / `rotate` / `scale`。
 
-## 2.1 `form` 枚举值 · Form enum values（§3.2）
+## 2.1 `role` 枚举值 · Role enum values（§4.1）
+
+| 标识符 | 中文名 | English |
+|---|---|---|
+| `locator` | 位姿插座 | Locator |
+
+> 核心仅保留 `locator`；其它 `role` 由厂商 `nsdef` 定义。
+
+## 2.2 `form` 枚举值 · Form enum values（§3.2）
 
 不同图元可用子集不同；相同语义共用同一标识符。
 
@@ -135,7 +170,7 @@
 | `inline` | 内联 | Inline | `pipe` 的 `form`（父上 `path=` 点列） |
 | `child` | 子路径 | Child path | `pipe` 的 `form`（子 `<s3dx:path>`） |
 
-## 2.2 转角枚举值 · Corner enum values（§3.2 `outerCorner` / `innerCorner`）
+## 2.3 转角枚举值 · Corner enum values（§3.2 `outerCorner` / `innerCorner`）
 
 对齐 SVG/CSS `stroke-linejoin` 的三种主流转角。
 
@@ -144,6 +179,29 @@
 | `round` | 圆角 | Round |
 | `bevel` | 斜切 | Bevel |
 | `miter` | 斜接 | Miter |
+
+## 2.4 贴图函数 · Texture `fn` values（§8.6）
+
+| 标识符 | 中文名 | English |
+|---|---|---|
+| `noise` | 噪声 | Noise |
+| `checker` | 棋盘 | Checker |
+| `stripes` | 条纹 | Stripes |
+| `gradient` | 渐变 | Gradient |
+| `dots` | 圆点 | Dots |
+| `normal-from-height` | 高度转法线 | Normal from height |
+| `constant` | 常量 | Constant |
+| `image` | 外部图像 | Image |
+
+## 2.5 贴图环绕 / 颜色空间 · Texture wrap / colorSpace
+
+| 标识符 | 中文名 | English |
+|---|---|---|
+| `repeat` | 重复 | Repeat |
+| `clamp` | 钳制 | Clamp |
+| `mirror` | 镜像 | Mirror |
+| `srgb` | sRGB | sRGB |
+| `linear` | 线性 | Linear |
 
 ## 3. 预制材质 · Built-in materials（§8.5）
 

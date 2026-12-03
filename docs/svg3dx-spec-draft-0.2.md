@@ -26,7 +26,7 @@
 ### 1.2 命名空间
 
 - 三维元素使用命名空间 `urn:s3dx:draft:0.2`，推荐前缀 `s3dx`。
-- 三维**元素**进命名空间：核心图元见 3.2（`point`、`box`、`cylinder`、`sphere`、`cone`、`torus`、`wedge`、`pyramid`、`prism`、`sector-cylinder`、`line`、`arc`、`path`、`extrude`、`revolve`、`loft`、`sweep`、`pipe`、`gltf`）；子元 `<s3dx:section>`（以及作为轨迹容器时的 `<s3dx:path>`）；以及 `<s3dx:if>`、`<s3dx:if-not>`、`<s3dx:loop-points>`、`<s3dx:loop-range>`、`<s3dx:bool-union>`、`<s3dx:bool-subtract>`、`<s3dx:bool-intersect>`、`<s3dx:use>`、`<s3dx:model>`、`<s3dx:materials>`、`<s3dx:material>`、`<s3dx:animate>`、`<s3dx:animateTransform>`。可机读元素/属性目录见 [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)，并在 [`namespaces/registry.xml`](../namespaces/registry.xml) 登记；**求值与语义仍以本文为准**。
+- 三维**元素**进命名空间：核心图元见 3.2（`box`、`cylinder`、`sphere`、`cone`、`torus`、`wedge`、`pyramid`、`prism`、`sector-cylinder`、`line`、`arc`、`path`、`extrude`、`revolve`、`loft`、`sweep`、`pipe`、`gltf`）；子元 `<s3dx:section>`（以及作为轨迹容器时的 `<s3dx:path>`）；以及 `<s3dx:if>`、`<s3dx:if-not>`、`<s3dx:loop-points>`、`<s3dx:loop-range>`、`<s3dx:bool-union>`、`<s3dx:bool-subtract>`、`<s3dx:bool-intersect>`、`<s3dx:use>`、`<s3dx:model>`、`<s3dx:materials>`、`<s3dx:material>`、`<s3dx:textures>`、`<s3dx:texture>`、`<s3dx:animate>`、`<s3dx:animateTransform>`。可机读元素/属性目录见 [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)，并在 [`namespaces/registry.xml`](../namespaces/registry.xml) 登记；**求值与语义仍以本文为准**。
 - **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` 以及动画元素上的 `fill`（见第 10 节）等。
 - **带命名空间的属性**：三维变换使用 `s3dx:transform`（见 3.4），**不**占用 SVG 标准的 `transform` 表现属性，以免与二维 6 数 `matrix` 冲突。
 - 标准 SVG 解析器对未知命名空间元素的处理：包含在 DOM 中，不渲染，不进一步处理。本格式依赖此行为实现二维兼容。
@@ -41,7 +41,7 @@
 ### 1.4 世界坐标系
 
 - **右手坐标系**；**`+Z` 为高度方向**。
-- **XY 平面**对应 SVG 二维绘图平面：截面内无前缀 SVG 几何（`path` / `circle` / …）以及缺省 `normal="0 0 1"` 的截面，都落在局部 XY。
+- **XY 平面**对应 SVG 二维绘图平面：`<s3dx:section>` 内无前缀 SVG 几何（`path` / `circle` / …）以及 `s3dx:arc` 的曲线，都落在各自局部 **XY**。
 - 水平布置、平面折线优先写在 XY；需要“立起来”时沿 `+Z` 升高。
 
 ## 2. 参数系统
@@ -109,15 +109,14 @@
 - 实现遇到白名单外的外部键：必须**不应用**该键，并产生警告；不得静默当作任意 DOM 参数覆盖。
 - 目的：把宿主可调入口收敛为文档显式公开的直接量，避免外部传参改写内部派生量或局部参数导致模型行为失控。
 
-### 2.6 表达式与 `calc()` / `ref()`
+### 2.6 表达式与 `calc()`
 
-分层约定（尽量贴近 CSS，比较/逻辑与定位点引用由本格式补齐）：
+分层约定（尽量贴近 CSS，比较/逻辑由本格式补齐）：
 
 | 层次 | 写法 | 用途 |
 |---|---|---|
 | 参数引用 | `var(--名字)` | 取自定义属性 / 循环注入变量 |
 | 数学函数 | `calc(...)` 等 | 对齐 [CSS Values Level 4](https://www.w3.org/TR/css-values-4/#math) 的数学函数（见下） |
-| 定位点引用 | `ref(#id)` | 取文档中 `<s3dx:point id="…">` 的当前坐标（见 2.9） |
 | 比较 / 逻辑 | 本格式表达式 | `=` `<` `>` `<=` `>=` `<>`，以及 `and` `or` `not`（用于 `s3dx:if` / `s3dx:if-not` 的 `test` 等） |
 
 **数学函数**（可单独作为属性值，也可嵌套在另一数学函数内；名称大小写不敏感）：
@@ -178,8 +177,8 @@
 | 槽位 | 允许写法 |
 |---|---|
 | 数值属性 | 无单位数字字面量、`var(--*)`、或**整段**为数学函数（含一元负号，如 `-sin(90)`、`calc(...)`） |
-| 点 / 点列属性 | 三数字面量、`var(--*)`（向量）、嵌入的数学函数 / `var`、或 `ref(#id)`（见 2.9） |
-| 条件 `test` | 完整比较 / 逻辑表达式：两侧可为字面量、`var(--*)`、数学函数或数值常量，并可直接写中缀 `+ - * /`（不必包在 `calc` 内）。例：`test="var(--R) = 50"`、`test="var(--R) / 2 &lt; 20"`、`test="pi &gt; 3"`。**不得**使用 `ref(#id)` |
+| 点 / 点列属性 | 三数字面量、`var(--*)`（向量）、或嵌入的数学函数 / `var` |
+| 条件 `test` | 完整比较 / 逻辑表达式：两侧可为字面量、`var(--*)`、数学函数或数值常量，并可直接写中缀 `+ - * /`（不必包在 `calc` 内）。例：`test="var(--R) = 50"`、`test="var(--R) / 2 &lt; 20"`、`test="pi &gt; 3"` |
 
 - `calc()` **内部**只做算术（`+ - * /`、括号、嵌套数学函数与常量），不写比较或 `and` / `or` / `not`；比较留给 `test` 或外层表达式。
 - `calc()` 内建议按 CSS 习惯在 `+` / `-` 两侧留空格（如 `calc(var(--D) - 10)`）；实现不强制空格。
@@ -196,13 +195,13 @@
 
 **定义域与非有限结果**
 
-- 下列情况为求值错误（跳过出错元素子树 + 警告）：语法错误、未定义参数、类型不匹配、无效 `ref`、除零、`mod`/`rem` 除数为零、`sqrt`/`log`/`asin`/`acos` 等定义域违规，以及数学函数结果为非有限（如 `tan(90)`、`pow`/`exp` 溢出）。
+- 下列情况为求值错误（跳过出错元素子树 + 警告）：语法错误、未定义参数、类型不匹配、除零、`mod`/`rem` 除数为零、`sqrt`/`log`/`asin`/`acos` 等定义域违规，以及数学函数结果为非有限（如 `tan(90)`、`pow`/`exp` 溢出）。
 - 作者可写 `infinity` / `-infinity` / `NaN` 常量；多数数学函数若**计算出**非有限结果仍按上条报错，不得把溢出默默当成成功值写回几何。
 
 ### 2.7 与 CSS / SVG 的对齐说明
 
 - **`var()` 与 CSS Values 数学函数本身是 CSS 标准**，在支持 CSS 的 SVG 用户代理中，用于 **CSS 属性**（`<style>`、元素 `style="..."`）时按 CSS 级联与计算。
-- 本格式另外规定：在 **svg3dx 求值的属性值**中（如数值属性、`test`、`s3dx:transform` 等）也可书写 `var(--*)` / 数学函数 /（点属性中的）`ref(#id)`，由 **svg3dx 求值器**解析。这不要求浏览器对**非 CSS 的 XML 属性**做变量替换。
+- 本格式另外规定：在 **svg3dx 求值的属性值**中（如数值属性、点属性、`test`、`s3dx:transform` 等）也可书写 `var(--*)` / 数学函数，由 **svg3dx 求值器**解析。这不要求浏览器对**非 CSS 的 XML 属性**做变量替换。
 - 因此：二维样式走 CSS；三维参数/表达式走 svg3dx 求值器——函数集对齐 CSS Values Level 4，宿主分工不同；角度无单位按度解释见 2.6。
 - 自定义属性名须为合法 CSS `<dashed-ident>`（如 `--D`、`--loop-value`）；**不得**使用 `--loop.value` 这类含 `.` 的名字。
 - 一个 `var(--*)` 的值可以是多个空格分隔的 token（CSS 允许多 token 替换）；本格式用此表达向量嵌入（见 2.8）。
@@ -214,28 +213,7 @@
 - 三维矩阵 **规范写法用空格分隔**（见 3.4），以便向量直接嵌入。
 - 如需单独访问分量，使用独立自定义属性：`var(--loop-value-x)`、`var(--loop-value-y)`、`var(--loop-value-z)`（由循环展开时注入，见第 6 节）。
 - 对分量做运算时用数学函数，例如 `calc(var(--loop-value-x) * 50)`、`calc(sin(var(--A)) * var(--R))`。
-- `points` 属性中的向量序列与 `ref(#id)` 按同样规则展开（每个 `ref(#id)` 展开为三个数字）。
-
-### 2.9 定位点引用 `ref(#id)`
-
-- 语法：`ref(#id)`，`id` 为文档内某个 `<s3dx:point>` 的 `id` 属性（仅片段引用；不得为外部 IRI）。
-- 适用范围：类型为**点**的属性整值，或**点列**中代替单个点的一个 token（可与字面量点混写）。
-- 不设并行的 `*-ref` 属性；字面量、`var` / 数学函数与 `ref` 写在同一属性槽，由语法区分。
-- **活绑定**：文件中持久化 `ref(#id)` 本身；官方 optimize **不得**把 `ref(#id)` 内联成数字。
-- **每次求值**推导坐标（不是写入时的快照）：
-  1. \(P_{\mathrm{world}} = M_{\mathrm{ancestors}}(\mathrm{point})\cdot M_{\mathrm{point}}\cdot \mathrm{at}\)
-  2. \(P_{\mathrm{local}} = \bigl(M_{\mathrm{ancestors}}(\mathrm{consumer})\cdot M_{\mathrm{consumer}}\bigr)^{-1}\cdot P_{\mathrm{world}}\)
-  - 其中 \(M\) 为该节点自身与祖先三维组装容器上的 `s3dx:transform` 累积（见 3.1）；`at` 为定位点局部坐标。
-- 目标须为 `s3dx:point`；找不到 id、类型不符、或变换不可逆 → 警告并跳过消费该属性的图元（与属性求值失败一致）。
-- 引用解析使用文档中带该 `id` 的原始定位点元素；不解析 `<s3dx:use>` 实例化产生的合成路径 id。
-- `<s3dx:point>` 的 `at` 属性本身不得再写 `ref(#id)`（本草案仅允许字面量 / `var` / 数学函数）。
-
-```xml
-<s3dx:point id="A" at="0 0 0"/>
-<s3dx:point id="B" at="100 0 0"/>
-<s3dx:line from="ref(#A)" to="ref(#B)"/>
-<s3dx:path form="polyline" points="ref(#A)  ref(#B)  100 0 100"/>
-```
+- `points` 属性中的向量序列按同样规则展开。
 
 ## 3. 三维图元
 
@@ -254,9 +232,9 @@
 
 属性名与 [`samples/draft-0.2/draft-0.2-example.svg3dx`](../samples/draft-0.2/draft-0.2-example.svg3dx) 对齐；几何语义对齐 AutoCAD 实体图元、Open CASCADE 构造算子（`MakePrism` / `MakeRevol` / `ThruSections`）、以及由 `s3dx:gltf` 引用的 glTF 2.0 资产。
 
-**属性命名**：图元属性名采用 SVG 常见的 **lowerCamelCase**（全小写开头，如 `length`、`lengthVec`、`bottomCenterPt`）。元素名保持小写；多词时用连字符（如 `sector-cylinder`、`if-not`、`loop-points`、`bool-union`）。XML 属性名大小写敏感；实现不得把 `Length` 当作 `length` 的别名。
+**属性命名**：图元属性名采用 SVG 常见的 **lowerCamelCase**（全小写开头，如 `length`、`diameter`、`height`）。元素名保持小写；多词时用连字符（如 `sector-cylinder`、`if-not`、`loop-points`、`bool-union`）。XML 属性名大小写敏感；实现不得把 `Length` 当作 `length` 的别名。
 
-**官方中文名**：下表「属性」列为保存用英文标识符；对应官方中文名（如 `length` → **长度**、`bottomCenterPt` → **底面圆心**）以 [官方名词表](./svg3dx-vocab-draft-0.2.md) 为准。图元标题括号内名称（如 `s3dx:box`（长方体））为该类型的官方中文名。
+**官方中文名**：下表「属性」列为保存用英文标识符；对应官方中文名（如 `length` → **长度**、`height` → **高度**）以 [官方名词表](./svg3dx-vocab-draft-0.2.md) 为准。图元标题括号内名称（如 `s3dx:box`（长方体））为该类型的官方中文名。
 
 #### 3.2.1 类型与通用约定
 
@@ -264,10 +242,10 @@
 |---|---|---|
 | 数字 | 标量长度/尺寸 | `100`、`var(--D)`、`calc(var(--D) - 10)` |
 | 布尔 | 真/假 | `true` / `false` |
-| 点 | 三维点 | `x y z`（三数，空格分隔）；或 `ref(#id)`（见 2.9） |
+| 点 | 三维点 | `x y z`（三数字面量）或 `var(--*)`（向量） |
 | 向量 | 三维方向或位移 | `x y z`；实现时应归一化方向向量（零向量为错误） |
 | 角度 | 度（°），逆时针为正 | `90`、`var(--A)`、`calc(var(--A) * 2)` |
-| 点列 | 点序列 | `x1 y1 z1 x2 y2 z2 …`（长度须为 3 的倍数）；序列中任一点可写为 `ref(#id)` |
+| 点列 | 点序列 | `x1 y1 z1 x2 y2 z2 …`（长度须为 3 的倍数） |
 | 向量列 | 向量序列 | 同点列（每向量 3 数） |
 | 数列 | 标量序列 | `u0 v0 u1 v1 …` |
 | IRI | 资源引用 | 与 SVG 外部资源相同的解析规则（相对**文档基 URL**） |
@@ -283,11 +261,17 @@
 - 图元主尺寸（边长、直径、高度、路径跨度等）宜取约 **`100`** 的量级（与文档用户单位一致），便于样例与互操作对齐。
 - 下表「默认」列：对**可选**属性表示省略时的求值默认；对**必选**属性给出的数表示**推荐默认**，文档仍应写出该属性。球体等以直径约 `100` 为参照时，半径推荐 `50`。
 
-**局部坐标系通则**：
+**局部坐标系通则（frame-first）**：
 
-- 图元属性在局部坐标中定义几何；再应用自身 `s3dx:transform`，再累积祖先三维组装容器上的 `s3dx:transform`（见 3.1）。
-- 对带 `lengthVec` / `widthVec` 的图元：高度方向为 `normalize(lengthVec × widthVec)`（右手系）。未给出时默认 `lengthVec="1 0 0"`、`widthVec="0 1 0"`，高度沿 `+Z`。
-- 对带底/顶中心的回转体：轴线为 `topCenterPt − bottomCenterPt`；长度为其模长。两端中心重合视为错误。
+- 图元属性在局部坐标中定义几何；姿态由图元自身与祖先组装容器上的 `s3dx:transform` 累积表达（见 3.1）。
+- **右手系**：`length` 沿 **+X**，`width` 沿 **+Y**，高度 / 轴线沿 **+Z**（§1.4）。
+- 长方体 / 楔体：底面落在局部 **XY**；局部原点为底面一角；`length`、`width`、`height` 分别沿 +X、+Y、+Z。
+- 棱锥 / 棱台：底面在 **XY**，局部原点为底面中心；高度沿 **+Z**。
+- 圆柱 / 圆锥 / 扇形柱：底面圆心在原点，轴线沿 **+Z**；`height` 为沿 +Z 的轴向尺寸。
+- 球体：球心在原点。
+- 圆环：环面落在局部 **XY**，环心在原点。
+- 棱柱：底面多边形顶点落在局部 **XY**（第三分量为 `0`），沿 **+Z** 挤出 `height`。
+- 扇形柱：**0°** 沿局部 **+X**；绕 **+Z** 按右手系自 0° 转到 `angle`。
 - 角度未给出时，闭合回转体按整圈 `360` 处理。
 - 长度类属性须为正；直径/半径须为正。`topDiameter="0"` 的圆锥退化为尖顶，允许。
 
@@ -295,63 +279,56 @@
 
 ##### `s3dx:box`（长方体）
 
-对齐 AutoCAD `BOX` 的长/宽/高语义；方向由向量给出以便任意姿态。
+对齐 AutoCAD `BOX` 的长/宽/高语义；方向固定为局部 +X / +Y / +Z。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `length` | 是 | 数字 | `100` | 沿 `lengthVec` 的边长 |
-| `width` | 是 | 数字 | `100` | 沿 `widthVec` 的边长 |
-| `height` | 是 | 数字 | `100` | 沿 `lengthVec × widthVec` 的边长 |
-| `lengthVec` | 否 | 向量 | `1 0 0` | 长度方向 |
-| `widthVec` | 否 | 向量 | `0 1 0` | 宽度方向（应与 lengthVec 不共线） |
+| `length` | 是 | 数字 | `100` | 沿 **+X** 的边长 |
+| `width` | 是 | 数字 | `100` | 沿 **+Y** 的边长 |
+| `height` | 是 | 数字 | `100` | 沿 **+Z** 的边长 |
 
-局部原点：底面一角；底面由 `lengthVec`/`widthVec` 张成，向高度方向挤出。
+局部原点：底面一角；底面在 **XY**，向 **+Z** 挤出。
 
 ##### `s3dx:cylinder`（圆柱）
 
-对齐“底面圆心 + 另一圆心 + 直径”写法（等同 AutoCAD 圆柱“另一圆心”与 OCC `MakeCylinder` 的轴段）。
+对齐 OCC `MakeCylinder`（轴 **+Z**，底在原点）。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
 | `diameter` | 是 | 数字 | `100` | 圆柱直径 |
-| `bottomCenterPt` | 是 | 点 | `0 0 0` | 底面圆心 |
-| `topCenterPt` | 是 | 点 | `0 0 100` | 顶面圆心 |
+| `height` | 是 | 数字 | `100` | 沿 **+Z** 的轴向高度 |
 
-端面垂直于轴线。扇形柱面见 `sector-cylinder`。
+端面垂直于 **+Z**。扇形柱面见 `sector-cylinder`。
 
 ##### `s3dx:sphere`（球体）
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `radius` | 是 | 数字 | `50` | 半径（直径约 `100` 量级） |
-| `center` | 是 | 点 | `0 0 0` | 球心 |
+| `radius` | 是 | 数字 | `50` | 半径（直径约 `100` 量级）；球心在原点 |
 
 ##### `s3dx:cone`（圆锥 / 圆台）
 
-对齐 OCC `MakeCone(r1,r2,h)`：两端直径可不等；`topDiameter=0` 为尖锥。偏心两端用 `loft` 表达，不单开图元。
+对齐 OCC `MakeCone(r1,r2,h)`：两端直径可不等；`topDiameter=0` 为尖锥。偏心两端用 `loft` 表达。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
 | `bottomDiameter` | 是 | 数字 | `100` | 底面直径 |
 | `topDiameter` | 是 | 数字 | `40` | 顶面直径；`0` 表示尖顶 |
-| `bottomCenterPt` | 是 | 点 | `0 0 0` | 底面圆心 |
-| `topCenterPt` | 是 | 点 | `0 0 100` | 顶面圆心 |
+| `height` | 是 | 数字 | `100` | 沿 **+Z** 的轴向高度 |
 
-两端须共轴（圆心连线为轴）。
+底面圆心在原点，轴线沿 **+Z**。
 
 ##### `s3dx:torus`（圆环）
 
-对齐 AutoCAD `TORUS` / OCC `MakeTorus`。
+对齐 AutoCAD `TORUS` / OCC `MakeTorus`；环面在局部 **XY**。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
 | `diameter1` | 是 | 数字 | `100` | 主直径 = 2 ×（环心到圆管中心） |
 | `diameter2` | 是 | 数字 | `25` | 圆管截面直径 |
 | `angle` | 否 | 角度 | `360` | 环向扫掠角；`<360` 为扇环 |
-| `torusCenterPt` | 是 | 点 | `0 0 0` | 环心 |
-| `normal` | 是 | 向量 | `0 0 1` | 环平面法向 |
 
-扫掠起始方位：实现可选固定启发式；正式版可增补 `refDir`【待定】。
+环心在原点；扫掠起始方位：实现可选固定启发式；正式版可增补 `refDir`【待定】。
 
 ##### `s3dx:wedge`（楔体）
 
@@ -359,73 +336,45 @@
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `length` | 是 | 数字 | `100` | 底面长度（楔形倾斜沿此方向） |
-| `width` | 是 | 数字 | `100` | 底面宽度 |
-| `height` | 是 | 数字 | `100` | 厚端高度 |
-| `lengthVec` | 否 | 向量 | `1 0 0` | 长度方向（指向薄端） |
-| `widthVec` | 否 | 向量 | `0 1 0` | 宽度方向 |
+| `length` | 是 | 数字 | `100` | 底面长度（楔形倾斜沿 **+X**） |
+| `width` | 是 | 数字 | `100` | 底面宽度（沿 **+Y**） |
+| `height` | 是 | 数字 | `100` | 厚端高度（沿 **+Z**） |
 | `topLength` | 否 | 数字 | `0` | 薄端顶边长度；`0` 为尖楔 |
 
 ##### `s3dx:prism`（棱柱）
 
-底面多边形沿法向直挤出（`extrude` 的矩形/多边形快捷形式）。
+底面多边形沿 **+Z** 直挤出。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `points` | 是 | 点列 | `0 0 0  100 0 0  100 100 0  0 100 0` | 底面多边形顶点，至少 3 点；顺序、不自交；首尾不必重复 |
-| `height` | 是 | 数字 | `100` | 挤出高度 |
-| `normal` | 否 | 向量 | 由底面三点按右手系推定 | 挤出方向 |
+| `points` | 是 | 点列 | `0 0 0  100 0 0  100 100 0  0 100 0` | 底面多边形顶点（局部 **XY**），至少 3 点；顺序、不自交 |
+| `height` | 是 | 数字 | `100` | 沿 **+Z** 的挤出高度 |
 
 ##### `s3dx:sector-cylinder`（扇形柱）
 
-对齐 OCC `MakeCylinder(r, h, angle)`。
+对齐 OCC `MakeCylinder(r, h, angle)`；轴 **+Z**，底在原点。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
 | `diameter` | 是 | 数字 | `100` | 直径 |
-| `bottomCenterPt` | 是 | 点 | `0 0 0` | 底面圆心 |
-| `topCenterPt` | 是 | 点 | `0 0 100` | 顶面圆心 |
-| `angle` | 否 | 角度 | `360` | 绕轴扫掠角（度）；`360` 等价于 `cylinder` |
+| `height` | 是 | 数字 | `100` | 沿 **+Z** 的轴向高度 |
+| `angle` | 否 | 角度 | `360` | 绕 **+Z** 的扫掠角（度）；`360` 等价于 `cylinder` |
 
-角参数约定（对齐 OCC `MakeCylinder`）：
-
-- 轴线：`bottomCenterPt` → `topCenterPt`。
-- **0°** 在垂直于轴线的平面内，取世界 **`+X` 投影到该平面**的方向（若轴线平行于 `+X`，则改用 `+Y` 投影）。
-- 扫掠绕轴线按**右手系**计量（自轴正向看为逆时针），自 0° 转到 `angle`。
+**0°** 沿局部 **+X**；绕 **+Z** 按右手系自 0° 转到 `angle`。
 
 ##### `s3dx:pyramid`（棱锥 / 棱台）
 
-对齐 IFC `IfcRectangularPyramid`、PDMS `PYRA`：矩形底 + 顶点（或顶面矩形）。
+对齐 IFC `IfcRectangularPyramid`、PDMS `PYRA`。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `length` | 是 | 数字 | `100` | 底面边长 |
-| `width` | 是 | 数字 | `100` | 底面边宽 |
-| `height` | 是 | 数字 | `100` | 底面到顶的高度 |
-| `lengthVec` | 否 | 向量 | `1 0 0` | 底面长度方向 |
-| `widthVec` | 否 | 向量 | `0 1 0` | 底面宽度方向 |
-| `topLength` | 否 | 数字 | `0` | 顶面边长；`0` 为尖顶棱锥 |
-| `topWidth` | 否 | 数字 | `topLength` | 顶面边宽；缺省与 `topLength` 相同 |
+| `length` | 是 | 数字 | `100` | 底面沿 **+X** 的边长 |
+| `width` | 是 | 数字 | `100` | 底面沿 **+Y** 的边宽 |
+| `height` | 是 | 数字 | `100` | 沿 **+Z** 的高度 |
+| `topLength` | 否 | 数字 | `0` | 顶面沿 **+X** 的边长；`0` 为尖顶棱锥 |
+| `topWidth` | 否 | 数字 | `topLength` | 顶面沿 **+Y** 的边宽 |
 
-局部原点：底面中心；高度沿 `lengthVec × widthVec`。
-
-#### 3.2.2 定位点
-
-##### `s3dx:point`（定位点）
-
-命名空间中的可引用空间锚点：出现在节点树中，求值发出定位点指令供宿主（尤其是编辑器）绘制标记；**不参与**布尔实体运算。其它图元的点属性可通过 `ref(#id)` 引用其当前坐标（见 2.9）。
-
-| 属性 | 必选 | 类型 | 默认 | 说明 |
-|---|---|---|---|---|
-| `id` | 条件 | 字符串 | — | 文档内唯一；被 `ref(#id)` 引用时必选 |
-| `at` | 否 | 点 | `0 0 0` | 局部坐标；仅字面量 / `var` / 数学函数，不得为 `ref(#id)` |
-
-通用可选属性：`s3dx:transform`、`class`、以及宿主绘制用的 `fill` / `opacity`（见通用 drawable）。
-
-```xml
-<s3dx:point id="A" at="0 0 0"/>
-<s3dx:point id="B" at="100 0 50" s3dx:transform="translate(0 20 0)"/>
-```
+局部原点：底面中心。
 
 #### 3.2.4 曲线图元（线 / 圆弧 / 复合路径）
 
@@ -454,36 +403,29 @@
 
 ##### `s3dx:arc`（三维圆弧段）
 
-圆弧位于以 `center` 为原点、`normal` 为法向的平面上；角参数自 `xDir`（投影到该平面）起，绕 `normal` 按右手系计量。
+圆弧落在图元局部 **XY** 平面；整体姿态由 `s3dx:transform` 表达。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `form` | 否 | 枚举 | 见推断 | 参数形式：`angles`（角参数）或 `ends`（起终点）；缺省由属性推断；写出与 optimize 输出宜写明 `form` |
-| `center` | 是 | 点 | `0 0 0` | 圆心 |
-| `normal` | 是 | 向量 | `0 0 1` | 圆弧平面法向 |
+| `form` | 否 | 枚举 | 见推断 | `angles`（角参数）或 `ends`（起终点） |
 | `radius` | 条件 | 数字 | `100` | 半径；`form="ends"` 时可省略并由弦长校核 |
-| `xDir` | 否 | 向量 | 见说明 | **`angles`**：角参数 0° 参考方向；缺省取平面内与世界轴尽量对齐的稳定方向 |
-| `startAngle` | 否 | 角度 | `0` | **`angles`**：起点角 |
-| `angle` | 条件 | 角度 | `90` | **`angles`**：扫掠角（可负，表示反向） |
-| `from` | 条件 | 点 | — | **`ends`**：弧起点（须在圆上，容差内）；作为 `path` 子段时可省略以接上一段终点 |
-| `to` | 条件 | 点 | — | **`ends`**：弧终点（须在圆上） |
+| `startAngle` | 否 | 角度 | `0` | **`angles`**：起点角；**0° = +X** |
+| `angle` | 条件 | 角度 | `90` | **`angles`**：扫掠角（可负） |
+| `from` | 条件 | 点 | — | **`ends`**：起点（局部 **XY**） |
+| `to` | 条件 | 点 | — | **`ends`**：终点（局部 **XY**） |
 
-**`form`（参数形式）**：两种写法互斥；实现须按 `form` 解释，并忽略（或优化时移除）另一形式的专属属性。缺省推断：同时有非空 `from` 与 `to` → `ends`，否则 → `angles`。
+**`form`**：两种写法互斥。缺省推断：同时有非空 `from` 与 `to` → `ends`，否则 → `angles`。
 
-1. **`form="angles"`**（圆心 + 半径 + 角）：`center` `normal` `radius` `startAngle` `angle`（可选 `xDir`）
-2. **`form="ends"`**（圆心 + 起终点）：`center` `normal` `from` `to`（可选 `radius`）；劣弧 / 优弧歧义时附加 `major="true"`【待定】消解，0.1 默认取 ≤180° 劣弧
+1. **`form="angles"`**：圆心在原点；平面 **XY**；`startAngle` / `angle` 自 **+X** 逆时针计量。
+2. **`form="ends"`**：`from` / `to` 写在局部 **XY**（`z` 分量宜为 `0`）；圆心由原点在平面内推断；劣弧 / 优弧歧义时附加 `major="true"`【待定】，默认 ≤180° 劣弧。
 
 ```xml
-<!-- 角参数写法 -->
-<s3dx:arc form="angles" center="0 0 0" normal="0 0 1" radius="100"
-          xDir="1 0 0" startAngle="0" angle="90"/>
+<s3dx:arc form="angles" radius="100" startAngle="0" angle="90"/>
 
-<!-- 起终点写法（90° 弯管常用） -->
-<s3dx:arc form="ends" center="100 0 50" normal="0 -1 0" radius="50"
-          from="100 0 0" to="150 0 50"/>
+<s3dx:arc form="ends" radius="50" from="100 0 0" to="150 50 0"/>
 ```
 
-约束：`radius > 0`；`|angle|` 为 0 视为退化（跳过 + 警告）；整圆可用 `angle="360"`（显示为闭曲线；作路径段时起终点重合）。
+约束：`radius > 0`；`|angle|` 为 0 视为退化（跳过 + 警告）；整圆可用 `angle="360"`。
 
 ##### `s3dx:path`（复合三维曲线 / 轨迹）
 
@@ -507,8 +449,8 @@
 <!-- 轨迹本身含圆弧段（曲线路径几何） -->
 <s3dx:path form="segments">
   <s3dx:line from="0 0 0" to="100 0 0"/>
-  <s3dx:arc form="ends" center="100 0 50" normal="0 -1 0" radius="50"
-            from="100 0 0" to="150 0 50"/>
+  <s3dx:arc form="ends" radius="50"
+            from="100 0 0" to="150 50 0"/>
   <s3dx:line from="150 0 50" to="150 0 100"/>
 </s3dx:path>
 
@@ -536,21 +478,18 @@
 
 | 角色 | 元素 | 内容 |
 |---|---|---|
-| 位姿 | `extrude` / `sweep` 的 `origin` / `normal` / `xDir`；`loft` / `revolve` 各 `section` 自带（`revolve` 还可用 section 的 `s3dx:transform` 做相对偏移）；旋转体整体位姿用父元素 `s3dx:transform` | 截面落在哪、朝哪 |
-| 二维轮廓 | `<s3dx:section>` 内的二维体元（可多个） | 截面局部 2D |
+| 位姿 | 构造父元素与 `<s3dx:section>` 上的 `s3dx:transform` | 截面落在哪、朝哪 |
+| 二维轮廓 | `<s3dx:section>` 内的二维体元（可多个） | 截面局部 **XY** 二维 |
 | 三维轨迹 | `<s3dx:path>`（`points` 或 `line`/`arc` 子段） | 中心线**路径几何**（线段 / 圆弧等组成轨迹本身） |
 | 扫掠体转角 | `sweep` / `pipe` 的外角 / 内角（`outerCorner` / `innerCorner` 及对应半径） | 轨迹折角处**外侧面 / 内侧面如何衔接**；求值时按属性自动生成 |
 
-截面局部坐标 → 父局部 / 世界坐标（`extrude` / `loft` / `sweep` / `revolve`）：
+截面局部 **XY** → 父局部坐标（`extrude` / `loft` / `sweep` / `revolve`）：
 
-- 局部 \(u\) 轴：将 `xDir` 投影到垂直于 `normal` 的平面并归一化（记为 \(\hat{X}\)）。
-- 局部 \(v\) 轴：\(\hat{Y} = \hat{N} \times \hat{X}\)（右手系；\(\hat{N}\) 为归一化 `normal`）。
-- 点映射：\(P = \mathrm{origin} + u\,\hat{X} + v\,\hat{Y}\)。
-- 缺省：`origin="0 0 0"`、`normal="0 0 1"`、`xDir="1 0 0"`。
-- 若 section 带 `s3dx:transform`：在上述点映射之后、相对**父构造体局部**再乘该变换（用于相对旋转体的偏移等）。
-- `revolve` 在未写 transform / pose 时另有缺省取向矩阵（见 `s3dx:revolve`），把 XY 映到体局部 XOZ。
+- 截面内二维坐标 \((u, v)\) 对应 \(P_{\mathrm{sec}} = (u, v, 0)\)。
+- 父局部点：\(P = T_{\mathrm{section}} \cdot P_{\mathrm{sec}}\)，其中 \(T_{\mathrm{section}}\) 为 `<s3dx:section>` 的 `s3dx:transform`（缺省为单位阵），再按 §3.1 与构造父元素及祖先变换链合成。
+- `revolve` 在 section 未写 `s3dx:transform` 时注入缺省取向矩阵（见 `s3dx:revolve`），把 XY 映到体局部 XOZ。
 
-`revolve` 约束：截面平面必须与旋转体局部 **+Z 平行**（变换后的截面法向 \(\hat{N}'\) 满足 \(\lvert \hat{N}' \cdot \hat{Z}\rvert \approx 0\)）；否则该 section **无效**，不生成几何。单位变换 + 缺省 XY = 垂直于体 Z → 无效。
+`revolve` 约束：变换后的截面平面必须与旋转体局部 **+Z 平行**；否则该 section **无效**。section 仅用单位变换时，缺省 XY 截面垂直于体 Z → 无效。
 
 ##### `<s3dx:section>`（截面，非独立图元）
 
@@ -558,10 +497,7 @@
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `origin` | 否 | 点 | 见说明 | 截面原点；`loft` / `revolve` 各截面可自带；`extrude` / `sweep` 缺省继承父元素位姿 |
-| `normal` | 否 | 向量 | 见说明 | 截面平面法向；`revolve` 下变换后须 ⊥ 体 Z |
-| `xDir` | 否 | 向量 | 见说明 | 截面局部 +X 参考方向 |
-| `s3dx:transform` | 否 | 12 数矩阵 | 单位 | 相对父构造体的附加变换（`revolve` 上常用于截面相对旋转体的偏移） |
+| `s3dx:transform` | 否 | 12 数矩阵 | 单位 | 截面位姿：二维轮廓在局部 **XY**，再乘本变换进入父构造体局部系 |
 
 草案 0.2 允许的子元素（至少一个；**仅二维体元**，布尔 / 逻辑 / 循环暂不支持）：
 
@@ -584,16 +520,13 @@
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `origin` | 否 | 点 | `0 0 0` | 截面原点 |
-| `normal` | 否 | 向量 | `0 0 1` | 截面法向；亦为缺省拉伸方向 |
-| `xDir` | 否 | 向量 | `1 0 0` | 截面局部 +X |
-| `dir` | 否 | 向量 | `normal` | 拉伸方向（可斜挤） |
 | `length` | 是 | 数字 | `100` | 拉伸长度 |
+| `dir` | 否 | 向量 | `0 0 1` | 拉伸方向（可斜挤）；缺省沿 **+Z** |
 
 子元素：恰好一个 `<s3dx:section>`（封闭轮廓生成实体）。
 
 ```xml
-<s3dx:extrude origin="0 0 0" normal="0 0 1" length="100">
+<s3dx:extrude length="100">
   <s3dx:section>
     <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z"/>
   </s3dx:section>
@@ -605,7 +538,7 @@
 对齐 STEP `revolved_area_solid` / OCC `MakeRevol` / AutoCAD `REVOLVE` / Blender Spin。
 
 - **旋转轴**：旋转体局部 **+Z**，过体原点；整体位姿只由父元素 `s3dx:transform`（及宿主变换链）给出。
-- **截面**：截面二维仍在 section 局部 **XY**；用 `origin` / `normal` / `xDir` 与 `s3dx:transform` 相对旋转体定位；求值得到体局部轮廓后再绕体 +Z 旋转。
+- **截面**：轮廓在 section 局部 **XY**；位姿由 section 的 `s3dx:transform` 表达；求值得到体局部轮廓后再绕体 +Z 旋转。
 - **有效性**：变换后的截面平面须与体 +Z **平行**；否则 section 无效，不生成几何。单位变换会把缺省 XY 截面留在与体 Z **垂直**的平面上，因而无效。
 - **缺省取向**（未写 pose、也未写 `s3dx:transform` 时）：注入  
   `s3dx:transform="matrix(1 0 0 0 0 1 0 -1 0 0 0 0)"`  
@@ -663,10 +596,10 @@
 
 ```xml
 <s3dx:loft solid="true" blend="linear">
-  <s3dx:section origin="0 0 0" normal="0 0 1">
+  <s3dx:section>
     <path d="M -50 -50 L 50 -50 L 50 50 L -50 50 Z"/>
   </s3dx:section>
-  <s3dx:section origin="0 0 100" normal="0 0 1">
+  <s3dx:section s3dx:transform="translate(0 0 100)">
     <circle cx="0" cy="0" r="40"/>
   </s3dx:section>
 </s3dx:loft>
@@ -858,22 +791,21 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 
 | 图元 | 必选 | 可选 / 子元素 |
 |---|---|---|
-| `point` | — | id（被 ref 时必选）, at |
-| `box` | length, width, height | lengthVec, widthVec |
-| `cylinder` | diameter, bottomCenterPt, topCenterPt | — |
-| `sphere` | radius, center | — |
-| `cone` | bottomDiameter, topDiameter, bottomCenterPt, topCenterPt | — |
-| `torus` | diameter1, diameter2, torusCenterPt, normal | angle |
-| `wedge` | length, width, height | lengthVec, widthVec, topLength |
-| `pyramid` | length, width, height | lengthVec, widthVec, topLength, topWidth |
-| `prism` | points, height | normal |
-| `sector-cylinder` | diameter, bottomCenterPt, topCenterPt | angle |
+| `box` | length, width, height | — |
+| `cylinder` | diameter, height | — |
+| `sphere` | radius | — |
+| `cone` | bottomDiameter, topDiameter, height | — |
+| `torus` | diameter1, diameter2 | angle |
+| `wedge` | length, width, height | topLength |
+| `pyramid` | length, width, height | topLength, topWidth |
+| `prism` | points, height | — |
+| `sector-cylinder` | diameter, height | angle |
 | `line` | to | from |
-| `arc` | center, normal | form=`angles`\|`ends`；angles：radius, xDir, startAngle, angle；ends：from, to（可选 radius） |
+| `arc` | form 决定一侧 | form=`angles`（radius, startAngle, angle）\|`ends`（from, to；可选 radius） |
 | `path` | form 决定一侧 | form=`polyline`（points）\|`segments`（子：`line` / `arc`） |
-| `extrude` | length | origin, normal, xDir, dir；恰好 1 × `<s3dx:section>` |
-| `revolve` | — | angle, solid；恰好 1 × `<s3dx:section>`（平面须 ∥ 体 +Z；位姿/偏移在 section；绕体 +Z 逆时针） |
-| `loft` | — | solid, blend；≥2 × `<s3dx:section>`（各位姿自带；无扫掠体转角） |
+| `extrude` | length | dir；恰好 1 × `<s3dx:section>` |
+| `revolve` | — | angle, solid；恰好 1 × `<s3dx:section>`（位姿在 section 的 transform / 缺省 XOZ；绕体 +Z 逆时针） |
+| `loft` | — | solid, blend；≥2 × `<s3dx:section>`（各 section 的 transform） |
 | `sweep` | — | orient, refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
 | `pipe` | radius + 轨迹 | form=`inline`\|`child`；innerRadius, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；path / `<s3dx:path>` |
 | `gltf` | href | （drawable：fill、material、opacity、s3dx:transform） |
@@ -916,7 +848,7 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
      - **合成（列向量）**：`M = T · R · S`（先缩放，再按上式旋转，再平移），与常见 3D 对象局部矩阵及变换手柄语义一致。
      - 不得与 `matrix(...)` **混写**于同一属性值；若混写，实现应警告并按**首个可识别形态**尝试解析，失败则视为单位变换。
 
-- **数的分隔**：规范写法为**空格分隔**（可含换行），与本格式点列 / 向量（如 `lengthVec="1 0 0"`）及 SVG 数字列表习惯一致，也便于 `var(--loop-value)` 这类向量直接嵌入分量。实现可将逗号视为与空格等价的可选分隔符（对齐 SVG `comma-wsp`），但文档与示例应写空格形式。
+- **数的分隔**：规范写法为**空格分隔**（可含换行），与本格式点列 / 向量（如 `dir="0 0 1"`）及 SVG 数字列表习惯一致，也便于 `var(--loop-value)` 这类向量直接嵌入分量。实现可将逗号视为与空格等价的可选分隔符（对齐 SVG `comma-wsp`），但文档与示例应写空格形式。
 - 示例：
   - `s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 100 200 300)"`
   - `s3dx:transform="translate(100 200 300) rotate(0 45 0) scale(1 1 1)"`
@@ -931,10 +863,11 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 
 ## 4. 组合与布尔
 
-### 4.1 `<g>` 的角色
+### 4.1 `<g>` 的角色与 `role`
 
 - `<g>` 承担分组、命名（`id`）、参数作用域（`class` / `style`）与 `s3dx:transform`。不承载条件判断，不承载布尔运算。
 - 子元素按文档顺序正常累积（等同并集），不改变几何累积语义。
+- 可选无前缀属性 **`role`**：标记组装语义。核心保留 **`role="locator"`** —— 位姿插座：参与与 `<g>` 相同的变换与参数作用域求值，**不**产出实体网格，供宿主对齐参考；其它 `role` 值留给厂商 `nsdef` 解释。
 
 ### 4.2 布尔元素
 
@@ -946,7 +879,7 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 - 空元素：整个元素跳过，不产生几何，不报错。
 - 单子元素：该子元素原样输出，不执行布尔运算。
 - 操作数可以是 `<s3dx:use>`，布尔作用于其引用的几何体集合，而非元素本身。
-- `<s3dx:point>` 不得作为布尔实体操作数；若出现则跳过该操作数并警告。
+- `role="locator"` 的 `<g>` 不得作为布尔实体操作数；若出现则跳过该操作数并警告。
 
 ## 5. 条件逻辑
 
@@ -1034,20 +967,36 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
                  color="0.2 0.45 0.85 1"
                  metalness="0"
                  roughness="0.55"/>
-  <s3dx:material id="frosted-glass"
-                 color="0.90 0.95 1.0 0.25"
+  <s3dx:material id="clear-glass"
+                 color="0.95 0.98 1 1"
                  metalness="0"
-                 roughness="0.05"/>
+                 roughness="0.05"
+                 transmission="1"
+                 ior="1.5"
+                 thickness="20"/>
 </s3dx:materials>
 ```
 
 - `<s3dx:materials>`：根 `<svg>` 的直接子元素；**仅**允许子元素 `<s3dx:material>`；不参与几何求值、布尔、循环。
 - 文档可含多个 `<s3dx:materials>`，按文档顺序合并；重复 `id`：警告，后者覆盖前者。
-- `<s3dx:material>`：`id` 必选（文档内唯一，合并后亦然）。属性：
-  - `color`：RGBA，建议分量 ∈ [0,1]（sRGB）；写 3 个数时 A 视为 `1`。不设独立 `opacity`。
+- `<s3dx:material>`：`id` 必选（文档内唯一，合并后亦然）。标量属性：
+  - `color`：RGBA，建议分量 ∈ [0,1]（sRGB）；写 3 个数时 A 视为 `1`。不设独立 `opacity`。默认 `1 1 1 1`。
   - `metalness`：默认 `0`。
   - `roughness`：默认 `0.5`。
-- 本草案不含贴图（baseColorTexture 等留待后续）。
+  - `emissive`：RGB（写 3 或 4 个数；A 忽略），默认 `0 0 0`。
+  - `emissiveIntensity`：默认 `1`。
+  - `ior`：折射率，默认 `1.5`（`transmission > 0` 时有意义）。
+  - `transmission`：∈ [0,1]，默认 `0`；大于 0 时宿主宜走物理透射路径。
+  - `thickness`：体积厚度提示（世界单位），默认 `0`。
+  - `clearcoat`：∈ [0,1]，默认 `0`。
+  - `clearcoatRoughness`：∈ [0,1]，默认 `0`。
+  - `occlusion`：环境光遮蔽强度 ∈ [0,1]，默认 `1`（1 = 无衰减）。
+  - `normalScale`：单个数或 `x y`，默认 `1`（等价 `1 1`）。
+- 贴图引用属性（可选；取值**仅** `url(#id)`，指向 `<s3dx:texture>`；裸名称非法 → 警告并视为无贴图）：
+  - `colorMap`、`metalnessMap`、`roughnessMap`、`emissiveMap`、`normalMap`、`occlusionMap`、`ormMap`。
+  - 实现宜支持上述通道。`clearcoatMap` / `clearcoatRoughnessMap` / `transmissionMap` 为本草案可选扩展。
+  - `ormMap`：R = occlusion、G = roughness、B = metalness。若与分通道同时存在，**分通道优先**，`ormMap` 只填充分通道未指定的槽。
+  - 单通道函数贴图（R=G=B）挂到 `roughnessMap` / `metalnessMap` / `occlusionMap` 时取 **R**。`ormMap` 与 glTF MR 打包图一致时按 R/G/B 分用。
 
 ### 8.2 图元色 `fill`
 
@@ -1075,15 +1024,21 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 ### 8.4 合成
 
 ```
-outRGB = fill.rgb * material.color.rgb
-outA   = fill.a   * material.color.a   [* opacity 若有]
+baseRGB = material.color.rgb * sampleRGB(colorMap)   // 无 map 时 sample = 1
+outRGB  = fill.rgb * baseRGB
+outA    = fill.a * material.color.a   [* opacity 若有]
+
+metalness' = material.metalness * sampleR(metalnessMap)
+roughness' = material.roughness * sampleR(roughnessMap)
+emissive'  = material.emissive.rgb * emissiveIntensity * sampleRGB(emissiveMap)
+occlusion' = material.occlusion * sampleR(occlusionMap)
 ```
 
-对 `s3dx:gltf`，外观以资产自带 PBR 材质为主；若宿主应用元素 `fill` / `material`，则对 base color（及存在的顶点色）再 `out *= fill × material`。半透明深度合成由宿主决定。
-
-布尔运算结果使用**布尔容器**自身解析到的 `fill` / `material`；子操作数各自外观不保留到结果上。
-
-曲线：主要使用合成后的 RGB；实现可忽略 metalness / roughness。
+- `transmission` / `ior` / `thickness` / `clearcoat` / `clearcoatRoughness` / `normalScale`：不与 `fill` 相乘，直接进入宿主物理材质。
+- UV：使用网格自带 UV；无 UV 时宿主可生成包围盒 UV，或跳过贴图并警告。
+- 对 `s3dx:gltf`，外观以资产自带 PBR 材质为主；若宿主应用元素 `fill` / `material`，则对 base color（及存在的顶点色）再 `out *= fill × material`。文档 `<s3dx:texture>` **不**叠进 glTF 资产材质。半透明深度合成由宿主决定。
+- 布尔运算结果使用**布尔容器**自身解析到的 `fill` / `material`；子操作数各自外观不保留到结果上。
+- 曲线：主要使用合成后的 RGB；实现可忽略 metalness / roughness 与贴图。
 
 ### 8.5 内置预设（参考外观）
 
@@ -1103,6 +1058,57 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 | `concrete` | 混凝土 | `0.55 0.55 0.52 1` | 0 | 0.90 |
 | `glass` | 玻璃 | `0.90 0.95 1.0 0.25` | 0 | 0.05 |
 | `wood` | 木材 | `0.55 0.35 0.18 1` | 0 | 0.75 |
+
+内置表未列出的标量与贴图通道使用 §8.1 默认值（无贴图）。`glass` 仍以低 alpha 近似半透明；需要物理透射时写文档材质并设 `transmission`。
+
+### 8.6 `<s3dx:textures>` / `<s3dx:texture>`
+
+贴图是文档级资源：材质通道与宿主后处理（如胶片噪声）均通过 `url(#id)` 引用。求值器只收集描述，**不**烘焙像素、**不**下载图像。
+
+```xml
+<s3dx:textures>
+  <s3dx:texture id="rust" fn="noise" scale="6" octaves="4" seed="2" resolution="256"/>
+  <s3dx:texture id="albedo-tex" fn="image" href="assets/tank-albedo.png"/>
+</s3dx:textures>
+```
+
+- `<s3dx:textures>`：根 `<svg>` 的直接子元素；**仅**允许子元素 `<s3dx:texture>`；不参与几何求值。
+- 文档可含多个 `<s3dx:textures>`，按文档顺序合并；重复 `id`：警告，后者覆盖前者。
+- 材质库与贴图库分表解析；`roughnessMap` 等只查贴图库，`material` 只查材质库。
+- `<s3dx:texture>` 公共属性：
+  - `id`：必选。
+  - `fn`：必选。取值：`noise`、`checker`、`stripes`、`gradient`、`dots`、`normal-from-height`、`constant`、`image`。
+  - `href`：**仅** `fn="image"` 时必选；其它 `fn` 若带 `href` → 警告并忽略。
+  - `resolution`：函数贴图烘焙边长，默认 `256`，实现宜钳制到 `[16, 2048]`；`fn="image"` 忽略（用源图尺寸）。
+  - `wrap`：`repeat`（默认）/ `clamp` / `mirror`。
+  - `offset`：`u v`，默认 `0 0`。
+  - `repeat`：`u v`，默认 `1 1`。
+  - `rotation`：度数，默认 `0`。
+  - `colorSpace`：`srgb` / `linear`。未写时：`fn="image"` 由宿主按使用通道决定（`colorMap` / `emissiveMap` → srgb；数据通道 → linear）；`normal-from-height` 默认 linear；其它程序化默认 srgb。
+
+#### 8.6.1 `fn="image"`（外部图像）
+
+- `href` 相对**文档基 URL** 解析；`.svg3dxz` 包内相对包根（与 §3.2.5 / §3.3 的 glTF 规则相同）。
+- 解析后**不得逃出**文档目录；以 `../` 逃逸 → 本草案不支持（拒绝或加载失败）。
+- **禁止** `data:` URI；**禁止**用子元素或文本节点把像素嵌入 `.svg3dx` 正文。往返与 optimize **不得**把外部图折进 XML。
+- 宜支持 PNG / JPEG / WebP；解码失败 → 警告，该贴图按失败处理（宿主可用 1×1 白回退）。
+- 材质通道写 `colorMap="url(#id)"` 等，**不**在 `<s3dx:material>` 上直接写图像 `href`。
+
+#### 8.6.2 程序化函数
+
+| `fn` | 主要参数（默认） | 说明 |
+|---|---|---|
+| `noise` | `scale=4`，`octaves=1`（1–8），`persistence=0.5`，`lacunarity=2`，`seed=0`，`contrast=1`，可选 `colorA`/`colorB` | 值噪声 / FBM；省略色则灰度写 RGB |
+| `checker` | `scale=4`，`colorA`/`colorB` | 棋盘 |
+| `stripes` | `scale=8`，`axis=u`，`duty=0.5`，`colorA`/`colorB` | 条纹 |
+| `gradient` | `axis=u`，`ease=linear`（`linear`\|`smooth`），`colorA`/`colorB` | 渐变 |
+| `dots` | `scale=8`，`radius=0.35`，`colorA`（点）/`colorB`（底） | 圆点阵 |
+| `normal-from-height` | `source=url(#id)` 或内联噪声参数，`strength=1` | 输出线性空间法线贴图 |
+| `constant` | `color=1 1 1 1` | 常量色 |
+
+- 未知 `fn`：警告；宿主宜回退为 1×1 白常量，避免整材质失败。
+- `fn="image"` 缺 `href`、空 `href` 或 `data:`：警告；贴图无效。
+- 本草案**不**定义 `fn="dof"`。景深依赖宿主深度缓冲与后处理；文档噪声贴图可供宿主作胶片颗粒 / 抖动源。
 
 ## 9. 元数据（遵循 SVG）
 
@@ -1262,14 +1268,14 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 3. 文件扩展名：文档用 `.svg3dx`；分发包用 `.svg3dxz`（ZIP，入口 `main.svg3dx`，见 §3.3）。
 4. 正式版命名空间 URI 的最终形式。
 5. 是否还需对任意向量参数提供分量拆分（循环向量为 `--loop-value-x` / `-y` / `-z`）【待定】。
-6. 贴图与更完整的 PBR 通道【待定】（材质基础见第 8 节）。
-7. 动画是否扩展为更完整的 SMIL 对齐（`values` / `keyTimes`、事件 `begin`、`animateMotion` 等）【待定】。
+6. 动画是否扩展为更完整的 SMIL 对齐（`values` / `keyTimes`、事件 `begin`、`animateMotion` 等）【待定】。
+7. 图片贴图是否允许嵌入（`data:` / 正文内联）——本草案明确禁止；若将来放开须单独修订。
 
 ### 13.2 示例
 
 | 文件 | 内容 |
 |---|---|
-| [draft-0.2-point-ref.svg3dx](../samples/draft-0.2/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` 共享端点 |
+| [draft-0.2-locator-groups.svg3dx](../samples/draft-0.2/draft-0.2-locator-groups.svg3dx) | `role="locator"` + `s3dx:transform` 定位子树 |
 | [draft-0.2-animate-param.svg3dx](../samples/draft-0.2/draft-0.2-animate-param.svg3dx) | `s3dx:animate` 驱动 `--H` |
 | [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` 旋转机构臂 |
 | [draft-0.2-math-expr.svg3dx](../samples/draft-0.2/draft-0.2-math-expr.svg3dx) | 数学函数：`sin` / `cos` 圆周阵列，`min` / `clamp` |
@@ -1281,6 +1287,10 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 | [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |
 | [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
 | [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
+| [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | 扩展 PBR 标量：透射玻璃、清漆、自发光 |
+| [draft-0.2-function-textures.svg3dx](../samples/draft-0.2/draft-0.2-function-textures.svg3dx) | 函数贴图：`noise` / `checker` / `stripes` → roughness / color |
+| [draft-0.2-texture-channels.svg3dx](../samples/draft-0.2/draft-0.2-texture-channels.svg3dx) | `gradient` / `dots` / `constant` / `normal-from-height`；`normalMap` / `emissiveMap` / `metalnessMap` |
+| [draft-0.2-materials-maps.svg3dxz](../samples/draft-0.2/draft-0.2-materials-maps.svg3dxz) | 外部图像贴图包：`colorMap` + `ormMap`（`main.svg3dx` + `assets/*.png`） |
 | [draft-0.2-color.svg3dx](../samples/draft-0.2/draft-0.2-color.svg3dx) | 图元 `fill` 颜色（属性 / CSS） |
 | [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + 厂商 NS：壳体圆柱与侧面管嘴 |
 | [draft-0.2-gltf.svg3dx](../samples/draft-0.2/draft-0.2-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
@@ -1313,7 +1323,7 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 |---|---|---|
 | 长方体 / 圆柱 / 圆锥 / 球 / 环 / 楔 | 是 | CSG 基本体；各系统均有 |
 | 棱锥 / 棱台 | 是（`pyramid`） | IFC Pyramid、PDMS PYRA |
-| 定位点 | 是（`point`） | 构造 / 编辑锚点；以 `ref(#id)` 共享 |
+| 位姿插座 | 是（`<g role="locator">`） | 组装位姿；不产生实体网格 |
 | 三维直线 / 圆弧 | 是（`line` / `arc`） | STEP trimmed circle、IFC TrimmedCurve / ArcIndex、OCC Edge |
 | 复合曲线 / 轨迹 | 是（`path`） | STEP composite_curve、IFC CompositeCurve / IndexedPolyCurve、OCC Wire |
 | 拉伸体 Extrude | 是 | STEP/IFC/SW/PDMS/Blender/Max |
@@ -1328,7 +1338,6 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 | Fillet / Chamfer / Shell | 否（待定） | 修饰特征；可用布尔或 `gltf` 近似 |
 | 变径拉伸体 Tapered extrude | 否（待定） | IFC 有子类型；可用 `loft` 近似 |
 | 设备短名 DISH/SNOU/RTOR/SLCY | 否 | 见 13.3，映射到构造算子 |
-| 定位点 / 命名构造点 | 是（`point` + `ref(#id)`） | 编辑与共享锚点；非造型实体 |
 | 参数 / 变换动画（SMIL 形子集） | 是（`animate` / `animateTransform`） | 见第 10 节；宿主时钟驱动 |
 
 ## 14. 迁移
@@ -1336,13 +1345,16 @@ outA   = fill.a   * material.color.a   [* opacity 若有]
 ### 14.1 从草案 0.1 到草案 0.2
 
 1. **命名空间 URI**：将 `xmlns:s3dx`（或等价绑定）从 `urn:s3dx:draft:0.1` 改为 `urn:s3dx:draft:0.2`。
-2. **可选采用的 0.2 能力**：
-   - 图元 `<s3dx:point>`（定位点，属性 `at`）
-   - 点 / 点列属性中的活引用 `ref(#id)`（见 2.9）
+2. **须重写的几何属性（frame-first）**：
+   - 移除 `lengthVec` / `widthVec`、回体的 `bottomCenterPt` / `topCenterPt`、球体的 `center`、圆环的 `torusCenterPt` / `normal`、棱柱的 `normal`、截面与子构造上的 `origin` / `normal` / `xDir`、圆弧的 `normal` / `xDir` 与角参数形式的 `center`；尺寸改用语义尺寸（`length`/`width`/`height`、`diameter`+`height`、`radius` 等），姿态改写在 `s3dx:transform` 上。
+   - 构造截面：二维轮廓在 `<s3dx:section>` 局部 **XY** 内书写；截面位姿仅用 `s3dx:transform`。
+3. **0.2 能力**（不含已撤掉的点引用）：
    - 动画子集 `<s3dx:animate>` / `<s3dx:animateTransform>`（见第 10 节）
    - CSS Values Level 4 数学函数（`min` / `sin` / `clamp` 等，见 2.6）；0.1 仅有 `calc` 四则运算
-3. **无上述写法的文件**：仅改 URI 即可成为合规 0.2 文档；几何求值结果与 0.1 一致。
-4. **实现义务**：求值器须兼读 `urn:s3dx:draft:0.1` 与 `urn:s3dx:draft:0.2`。若 0.1 URI 文档中出现 `point` / `ref(#id)`，实现须求值并警告宜改用 0.2 URI。
-5. **官方 optimize**：不得将 `ref(#id)` 内联为数字字面量；须原样保留动画元素。
-6. **`<s3dx:exp>`**：0.2 不使用该元素。表达式直接写在图元属性上（字面量、`var(--*)`、数学函数）。因为 0.1 是草案，未正式发行，所以读取 0.1 文件时应忽略 `<s3dx:exp>` 节点。
-7. **根属性 `svg3d`**：0.2 不再使用。三维语义由根上绑定的已知 `urn:s3dx:draft:*` 命名空间启用（兼读 0.1 时亦同）。从 0.1 升级时删除根上的 `svg3d`；读入时若仍带该属性，实现须忽略。
+   - 组装：`svg` `<g>` 可选 `role`；核心保留 `role="locator"`（位姿插座，与 `<g>` 同求值语义、无网格）
+4. **移除的 0.2 试水写法**：`<s3dx:point>` 与点属性中的 `ref(#id)` 不属于合规 0.2；读入时须忽略 / 警告，官方 optimize 应删除。
+5. **仅改 URI 不足**：0.1 文档仍带旧向量/点姿态属性时，升级须按本条第 2 点改写后方可求值。
+6. **实现义务**：求值器须兼读 `urn:s3dx:draft:0.1` 与 `urn:s3dx:draft:0.2`。0.1 URI 文档中带过时属性时，实现宜警告并提示按迁移改写。
+7. **`<s3dx:exp>`**：0.2 不使用该元素。表达式直接写在图元属性上（字面量、`var(--*)`、数学函数）。读取 0.1 文件时忽略 `<s3dx:exp>` 节点。
+8. **根属性 `svg3d`**：0.2 不使用。三维语义由根上绑定的 `urn:s3dx:draft:*` 命名空间启用。升级时删除根上的 `svg3d`；读入时若仍带该属性，实现须忽略。
+9. **官方 optimize**：须原样保留动画元素。

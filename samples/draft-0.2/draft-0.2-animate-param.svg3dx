@@ -18,7 +18,6 @@
   <defs>
     <g id="main">
       <s3dx:box length="var(--length)" width="var(--width)" height="var(--H)"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 fill="#6688aa"/>
     </g>
   </defs>

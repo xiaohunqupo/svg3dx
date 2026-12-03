@@ -68,7 +68,7 @@ svg3dx/
 - Format specification (draft 0.2): [`docs/svg3dx-spec-draft-0.2.md`](docs/svg3dx-spec-draft-0.2.md)
 - Format specification (draft 0.1 stable): [`docs/svg3dx-spec-draft-0.1.md`](docs/svg3dx-spec-draft-0.1.md)
 - Metadata namespace registry: [`namespaces/registry.xml`](namespaces/registry.xml)
-- Positioning points + refs: [`draft-0.2-point-ref.svg3dx`](samples/draft-0.2/draft-0.2-point-ref.svg3dx)
+- Locator groups: [`draft-0.2-locator-groups.svg3dx`](samples/draft-0.2/draft-0.2-locator-groups.svg3dx)
 - Animation: [`animate-param`](samples/draft-0.2/draft-0.2-animate-param.svg3dx) / [`animate-transform`](samples/draft-0.2/draft-0.2-animate-transform.svg3dx)
 - Math expressions: [`draft-0.2-math-expr.svg3dx`](samples/draft-0.2/draft-0.2-math-expr.svg3dx) (`sin` / `cos` / `min` / `clamp`)
 - Full sample: [`draft-0.2-example.svg3dx`](samples/draft-0.2/draft-0.2-example.svg3dx)

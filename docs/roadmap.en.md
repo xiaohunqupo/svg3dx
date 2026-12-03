@@ -126,6 +126,6 @@ Vendor profiles continue on their own URIs after 1.0. They are not tied to core 
 
 ## After 1.0
 
-The following are not prerequisites for 1.0: shell; textures and full PBR; animation capabilities the trials did not keep (event triggers, `animateMotion`, and the like); numeric agreement across kernels; IFC export. Fillet and chamfer follow the 0.2 trial outcome. What that trial does not keep stays out of 1.0.
+The following are not prerequisites for 1.0: shell; **full** textures and PBR (draft 0.2 trials extended scalars, function textures, and external image `href` with embedding forbidden; whether that survives into 1.0 follows the trial outcome); animation capabilities the trials did not keep (event triggers, `animateMotion`, and the like); numeric agreement across kernels; IFC export. Fillet and chamfer follow the 0.2 trial outcome. What that trial does not keep stays out of 1.0.
 
 Taking any of these up again requires new evidence from use.

@@ -11,9 +11,7 @@
   <defs>
     <g id="main">
       <s3dx:cone bottomDiameter="var(--bottomDiameter)"
-                 topDiameter="var(--topDiameter)"
-                 bottomCenterPt="0 0 0"
-                 topCenterPt="0 0 var(--height)"/>
+                 topDiameter="var(--topDiameter)" height="var(--height)"/>
     </g>
   </defs>
 

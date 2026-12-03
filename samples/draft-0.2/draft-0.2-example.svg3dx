@@ -17,39 +17,35 @@
     <!-- 窗组：三维图元组；三维变换用 s3dx:transform，不占 SVG transform -->
     <g id="group-windows1" class="windows"
        s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 100 200 300)">
-      <s3dx:box length="40"  width="20" height="400"
-                lengthVec="1 0 0" widthVec="0 1 0"/>
+      <s3dx:box length="40"  width="20" height="400"/>
       <s3dx:box length="120" width="20" height="40"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 40 0 0)"/>
       <s3dx:box length="120" width="20" height="40"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 40 0 360)"/>
       <s3dx:box length="40"  width="20" height="400"
-                lengthVec="1 0 0" widthVec="0 1 0"
                 s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 160 0 0)"/>
     </g>
 
     <!-- 罐组：参数覆盖 + 布尔减 + 条件 -->
     <g id="group-tanks1" class="tanks"
        s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 100 200 300)">
-      <s3dx:cylinder diameter="calc(var(--D) - 10)" bottomCenterPt="0 0 0" topCenterPt="0 0 100"/>
-      <s3dx:cylinder diameter="var(--D)" bottomCenterPt="0 0 0" topCenterPt="0 0 500"
+      <s3dx:cylinder diameter="calc(var(--D) - 10)" height="100"/>
+      <s3dx:cylinder diameter="var(--D)" height="500"
                      s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 0 0 100)"/>
 
       <!-- 布尔减：从大球中减去小球 -->
       <s3dx:bool-subtract>
-        <s3dx:sphere radius="var(--R)" center="100 200 300"/>
-        <s3dx:sphere radius="calc(var(--R) / 3)" center="100 200 300"/>
+        <s3dx:sphere radius="var(--R)"/>
+        <s3dx:sphere radius="calc(var(--R) / 3)"/>
       </s3dx:bool-subtract>
 
       <!-- 条件：R=50 时显示大球 -->
       <s3dx:if test="var(--R) = 50">
-        <s3dx:sphere radius="var(--R)" center="100 200 300"/>
+        <s3dx:sphere radius="var(--R)"/>
       </s3dx:if>
       <!-- 条件：R 小于 50 时显示小球 -->
       <s3dx:if test="var(--R) &lt; 50">
-        <s3dx:sphere radius="calc(var(--R) / 2)" center="100 200 300"/>
+        <s3dx:sphere radius="calc(var(--R) / 2)"/>
       </s3dx:if>
     </g>
 
@@ -65,21 +61,17 @@
     <g id="group-pillars">
       <s3dx:loop-range start="0" end="4" step="1">
         <s3dx:box length="20" width="20" height="200"
-                  lengthVec="1 0 0" widthVec="0 1 0"
                   s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--loop-value) * 50) 0 0)"/>
       </s3dx:loop-range>
     </g>
 
     <!-- 示例组：多种图元 -->
     <g id="group-3" class="example">
-      <s3dx:sphere radius="var(--R)" center="0 0 0"/>
-      <s3dx:torus diameter1="var(--D1)" diameter2="60" angle="var(--A)"
-                  torusCenterPt="0 0 0" normal="0 0 1"/>
-      <s3dx:box length="var(--W)" width="var(--W)" height="var(--H)"
-                lengthVec="1 0 0" widthVec="0 1 0"/>
-      <s3dx:cone bottomDiameter="var(--D1)" topDiameter="30"
-                 bottomCenterPt="0 0 0" topCenterPt="0 0 80"/>
-      <s3dx:extrude origin="0 0 0" normal="0 0 1" length="60">
+      <s3dx:sphere radius="var(--R)"/>
+      <s3dx:torus diameter1="var(--D1)" diameter2="60" angle="var(--A)"/>
+      <s3dx:box length="var(--W)" width="var(--W)" height="var(--H)"/>
+      <s3dx:cone bottomDiameter="var(--D1)" topDiameter="30" height="80"/>
+      <s3dx:extrude length="60">
         <s3dx:section>
           <path d="M 0 100 L 100 100 L 100 0 L 0 0 Z"/>
         </s3dx:section>

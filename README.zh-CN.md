@@ -68,7 +68,7 @@ svg3dx/
 - 格式规范（草案 0.2）：[`docs/svg3dx-spec-draft-0.2.md`](docs/svg3dx-spec-draft-0.2.md)
 - 格式规范（草案 0.1 稳定）：[`docs/svg3dx-spec-draft-0.1.md`](docs/svg3dx-spec-draft-0.1.md)
 - 元数据命名空间注册表：[`namespaces/registry.xml`](namespaces/registry.xml)
-- 定位点与引用：[`draft-0.2-point-ref.svg3dx`](samples/draft-0.2/draft-0.2-point-ref.svg3dx)
+- 定位组：`role="locator"` — [`draft-0.2-locator-groups.svg3dx`](samples/draft-0.2/draft-0.2-locator-groups.svg3dx)
 - 动画：[`animate-param`](samples/draft-0.2/draft-0.2-animate-param.svg3dx) / [`animate-transform`](samples/draft-0.2/draft-0.2-animate-transform.svg3dx)
 - 数学表达式：[`draft-0.2-math-expr.svg3dx`](samples/draft-0.2/draft-0.2-math-expr.svg3dx)（`sin` / `cos` / `min` / `clamp`）
 - 综合示例：[`draft-0.2-example.svg3dx`](samples/draft-0.2/draft-0.2-example.svg3dx)

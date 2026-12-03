@@ -26,7 +26,7 @@
 ### 1.2 Namespace
 
 - 3D elements use namespace `urn:s3dx:draft:0.2`, recommended prefix `s3dx`.
-- 3D **elements** enter the namespace: core primitives are listed in §3.2 (`point`, `box`, `cylinder`, `sphere`, `cone`, `torus`, `wedge`, `pyramid`, `prism`, `sector-cylinder`, `line`, `arc`, `path`, `extrude`, `revolve`, `loft`, `sweep`, `pipe`, `gltf`); child `<s3dx:section>` (and `<s3dx:path>` when used as a trajectory container); plus `<s3dx:if>`, `<s3dx:if-not>`, `<s3dx:loop-points>`, `<s3dx:loop-range>`, `<s3dx:bool-union>`, `<s3dx:bool-subtract>`, `<s3dx:bool-intersect>`, `<s3dx:use>`, `<s3dx:model>`, `<s3dx:materials>`, `<s3dx:material>`, `<s3dx:animate>`, `<s3dx:animateTransform>`. A machine-readable element/attribute catalog is [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml), registered in [`namespaces/registry.xml`](../namespaces/registry.xml); **evaluation and semantics remain defined by this document**.
+- 3D **elements** enter the namespace: core primitives are listed in §3.2 (`box`, `cylinder`, `sphere`, `cone`, `torus`, `wedge`, `pyramid`, `prism`, `sector-cylinder`, `line`, `arc`, `path`, `extrude`, `revolve`, `loft`, `sweep`, `pipe`, `gltf`); child `<s3dx:section>` (and `<s3dx:path>` when used as a trajectory container); plus `<s3dx:if>`, `<s3dx:if-not>`, `<s3dx:loop-points>`, `<s3dx:loop-range>`, `<s3dx:bool-union>`, `<s3dx:bool-subtract>`, `<s3dx:bool-intersect>`, `<s3dx:use>`, `<s3dx:model>`, `<s3dx:materials>`, `<s3dx:material>`, `<s3dx:textures>`, `<s3dx:texture>`, `<s3dx:animate>`, `<s3dx:animateTransform>`. A machine-readable element/attribute catalog is [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml), registered in [`namespaces/registry.xml`](../namespaces/registry.xml); **evaluation and semantics remain defined by this document**.
 - **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` plus `fill` on animation elements (§10).
 - **Namespaced attributes**: 3D transform uses `s3dx:transform` (see §3.4), **not** the SVG presentation attribute `transform`, to avoid clashing with the 2D 6-number `matrix`.
 - Standard SVG parsers keep unknown-namespace elements in the DOM without rendering or further processing. This format relies on that behavior for 2D compatibility.
@@ -41,7 +41,7 @@
 ### 1.4 World coordinate system
 
 - **Right-handed**; **`+Z` is the height direction**.
-- The **XY plane** corresponds to the SVG 2D drawing plane: unprefixed SVG geometry inside a section (`path` / `circle` / …) and sections with default `normal="0 0 1"` lie in local XY.
+- The **XY plane** corresponds to the SVG 2D drawing plane: unprefixed SVG geometry inside `<s3dx:section>` (`path` / `circle` / …) and `s3dx:arc` curves lie in their respective local **XY** planes.
 - Prefer laying out horizontal placement and planar polylines in XY; raise along `+Z` when something needs to stand up.
 
 ## 2. Parameter system
@@ -109,15 +109,14 @@ When `s3dx:loop-*` elements nest, inner iteration variables shadow outer ones.
 - For external keys outside the whitelist: implementations **must not apply** that key and must warn; they must not silently treat it as an arbitrary DOM parameter override.
 - Purpose: confine host-tunable entry points to values the document explicitly publishes as direct literals, so external params cannot rewrite internal derived quantities or local parameters and destabilize the model.
 
-### 2.6 Expressions, `calc()`, and `ref()`
+### 2.6 Expressions and `calc()`
 
-Layered convention (stay close to CSS; comparison / logic and positioning-point refs are filled in by this format):
+Layered convention (stay close to CSS; comparison / logic are filled in by this format):
 
 | Layer | Form | Use |
 |---|---|---|
 | Parameter reference | `var(--name)` | Custom property / loop-injected variable |
 | Math functions | `calc(...)` etc. | CSS [Values Level 4](https://www.w3.org/TR/css-values-4/#math) math functions (below) |
-| Positioning-point reference | `ref(#id)` | Current coordinates of `<s3dx:point id="…">` (see §2.9) |
 | Comparison / logic | This format’s expressions | `=` `<` `>` `<=` `>=` `<>`, plus `and` `or` `not` (for `test` on `s3dx:if` / `s3dx:if-not`, etc.) |
 
 **Math functions** (may stand alone as an attribute value or nest inside another math function; names are ASCII case-insensitive):
@@ -178,8 +177,8 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 | Slot | Allowed forms |
 |---|---|
 | Numeric attributes | Unitless number literal, `var(--*)`, or a **whole** math function (including unary minus, e.g. `-sin(90)`, `calc(...)`) |
-| Point / point-list attributes | Three-number literal, `var(--*)` (vector), embedded math / `var`, or `ref(#id)` (see §2.9) |
-| Condition `test` | Full comparison / logic expression: either side may be a literal, `var(--*)`, math function, or numeric constant, and may use infix `+ - * /` directly (no need to wrap in `calc`). Examples: `test="var(--R) = 50"`, `test="var(--R) / 2 &lt; 20"`, `test="pi &gt; 3"`. **`ref(#id)` is not allowed** |
+| Point / point-list attributes | Three-number literal, `var(--*)` (vector), or embedded math / `var` |
+| Condition `test` | Full comparison / logic expression: either side may be a literal, `var(--*)`, math function, or numeric constant, and may use infix `+ - * /` directly (no need to wrap in `calc`). Examples: `test="var(--R) = 50"`, `test="var(--R) / 2 &lt; 20"`, `test="pi &gt; 3"` |
 
 - Inside `calc()`, only arithmetic (`+ - * /`, parentheses, nested math functions and constants) — no comparisons or `and` / `or` / `not`; leave those for `test` or an outer expression.
 - Inside `calc()`, prefer spaces around `+` / `-` as in CSS (e.g. `calc(var(--D) - 10)`); implementations do not require the spaces.
@@ -196,13 +195,13 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 
 **Domain errors and non-finite results**
 
-- The following are evaluation errors (skip the failing element’s subtree + warning): syntax error, undefined parameter, type mismatch, invalid `ref`, division by zero, `mod`/`rem` with zero divisor, domain violations such as `sqrt`/`log`/`asin`/`acos`, and a math function that yields a non-finite result (e.g. `tan(90)`, `pow`/`exp` overflow).
+- The following are evaluation errors (skip the failing element’s subtree + warning): syntax error, undefined parameter, type mismatch, division by zero, `mod`/`rem` with zero divisor, domain violations such as `sqrt`/`log`/`asin`/`acos`, and a math function that yields a non-finite result (e.g. `tan(90)`, `pow`/`exp` overflow).
 - Authors may write the `infinity` / `-infinity` / `NaN` constants; if a math function **computes** a non-finite result, treat it as an error per the previous bullet — do not silently accept overflow as a successful geometry value.
 
 ### 2.7 Alignment with CSS / SVG
 
 - **`var()` and CSS Values math functions themselves are CSS standards**. In SVG user agents that support CSS, when used on **CSS properties** (`<style>`, element `style="..."`) they follow CSS cascade and computation.
-- This format additionally specifies that in **svg3dx-evaluated attribute values** (e.g. numeric attributes, `test`, `s3dx:transform`) authors may also write `var(--*)` / math functions / (in point attributes) `ref(#id)`, parsed by the **svg3dx evaluator**. This does **not** require browsers to substitute variables on **non-CSS XML attributes**.
+- This format additionally specifies that in **svg3dx-evaluated attribute values** (e.g. numeric attributes, point attributes, `test`, `s3dx:transform`) authors may also write `var(--*)` / math functions, parsed by the **svg3dx evaluator**. This does **not** require browsers to substitute variables on **non-CSS XML attributes**.
 - Therefore: 2D styling goes through CSS; 3D parameters / expressions go through the svg3dx evaluator — function set aligned with CSS Values Level 4, different host responsibilities; unitless angles as degrees are in §2.6.
 - Custom property names must be legal CSS `<dashed-ident>` (e.g. `--D`, `--loop-value`); names containing `.` such as `--loop.value` are **not** allowed.
 - A `var(--*)` value may be multiple space-separated tokens (CSS allows multi-token substitution); this format uses that for vector embedding (see §2.8).
@@ -214,28 +213,7 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 - The normative 3D matrix form uses **space separation** (see §3.4) so vectors embed directly.
 - To access components individually, use separate custom properties: `var(--loop-value-x)`, `var(--loop-value-y)`, `var(--loop-value-z)` (injected when a loop expands; see §6).
 - Operate on components with math functions, e.g. `calc(var(--loop-value-x) * 50)`, `calc(sin(var(--A)) * var(--R))`.
-- Vector sequences in the `points` attribute, and each `ref(#id)`, expand by the same rules (`ref(#id)` expands to three numbers).
-
-### 2.9 Positioning-point reference `ref(#id)`
-
-- Syntax: `ref(#id)`, where `id` is the `id` of a document `<s3dx:point>` (fragment only; not an external IRI).
-- Scope: whole value of a **point**-typed attribute, or one token standing for a single point inside a **point list** (may mix with literal points).
-- No parallel `*-ref` attributes; literals, `var` / math functions, and `ref` share the same attribute slot and are distinguished by syntax.
-- **Live binding**: persist `ref(#id)` in the file; official optimize **must not** inline `ref(#id)` to numbers.
-- **Each evaluation** derives coordinates (not a write-time snapshot):
-  1. \(P_{\mathrm{world}} = M_{\mathrm{ancestors}}(\mathrm{point})\cdot M_{\mathrm{point}}\cdot \mathrm{at}\)
-  2. \(P_{\mathrm{local}} = \bigl(M_{\mathrm{ancestors}}(\mathrm{consumer})\cdot M_{\mathrm{consumer}}\bigr)^{-1}\cdot P_{\mathrm{world}}\)
-  - \(M\) is the accumulated `s3dx:transform` chain on that node and its 3D assembly ancestors (see §3.1); `at` is the positioning point’s local coordinates.
-- The target must be `s3dx:point`; missing id, wrong type, or non-invertible transform → warn and skip the consuming primitive (same as attribute evaluation failure).
-- Resolution uses the original positioning-point element with that `id`; it does not resolve synthetic path ids from `<s3dx:use>` instantiation.
-- The `at` attribute of `<s3dx:point>` must not itself be `ref(#id)` (this draft allows only literals / `var` / math functions).
-
-```xml
-<s3dx:point id="A" at="0 0 0"/>
-<s3dx:point id="B" at="100 0 0"/>
-<s3dx:line from="ref(#A)" to="ref(#B)"/>
-<s3dx:path form="polyline" points="ref(#A)  ref(#B)  100 0 100"/>
-```
+- Vector sequences in the `points` attribute expand by the same rules.
 
 ## 3. 3D primitives
 
@@ -254,7 +232,7 @@ Layered convention (stay close to CSS; comparison / logic and positioning-point 
 
 Attribute names align with [`samples/draft-0.2/draft-0.2-example.svg3dx`](../samples/draft-0.2/draft-0.2-example.svg3dx); geometry semantics align with AutoCAD solid primitives, Open CASCADE constructors (`MakePrism` / `MakeRevol` / `ThruSections`), and glTF 2.0 assets referenced by `s3dx:gltf`.
 
-**Attribute naming**: Primitive attribute names use SVG-common **lowerCamelCase** (leading lowercase, e.g. `length`, `lengthVec`, `bottomCenterPt`). Element names stay lowercase; multi-word names use hyphens (`sector-cylinder`, `if-not`, `loop-points`, `bool-union`). XML attribute names are case-sensitive; implementations must not treat `Length` as an alias of `length`.
+**Attribute naming**: Primitive attribute names use SVG-common **lowerCamelCase** (leading lowercase, e.g. `length`, `diameter`, `height`). Element names stay lowercase; multi-word names use hyphens (`sector-cylinder`, `if-not`, `loop-points`, `bool-union`). XML attribute names are case-sensitive; implementations must not treat `Length` as an alias of `length`.
 
 **Official display names**: The “Attribute” column stores English identifiers; official localized nouns (e.g. `length` → Chinese **长度**, English display **length**) are defined in the [official vocabulary](./svg3dx-vocab-draft-0.2.md). Titles in parentheses after a primitive (e.g. `s3dx:box` (Box)) are that type’s official English display name.
 
@@ -264,10 +242,10 @@ Attribute names align with [`samples/draft-0.2/draft-0.2-example.svg3dx`](../sam
 |---|---|---|
 | number | Scalar length / size | `100`, `var(--D)`, `calc(var(--D) - 10)` |
 | boolean | True / false | `true` / `false` |
-| point | 3D point | `x y z` (three numbers, space-separated); or `ref(#id)` (see §2.9) |
+| point | 3D point | `x y z` (three-number literal) or `var(--*)` (vector) |
 | vector | 3D direction or displacement | `x y z`; implementations should normalize direction vectors (zero vector is an error) |
 | angle | Degrees (°), counterclockwise positive | `90`, `var(--A)`, `calc(var(--A) * 2)` |
-| point list | Sequence of points | `x1 y1 z1 x2 y2 z2 …` (length must be a multiple of 3); any point may be written as `ref(#id)` |
+| point list | Sequence of points | `x1 y1 z1 x2 y2 z2 …` (length must be a multiple of 3) |
 | vector list | Sequence of vectors | Same as point list (3 numbers per vector) |
 | number list | Sequence of scalars | `u0 v0 u1 v1 …` |
 | IRI | Resource reference | Same resolution rules as SVG external resources (relative to the document base URL) |
@@ -283,93 +261,74 @@ Attribute names align with [`samples/draft-0.2/draft-0.2-example.svg3dx`](../sam
 - Primary dimensions (edge length, diameter, height, path span, etc.) should be on the order of **`100`** (in document user units), for sample alignment and interoperability.
 - In the tables below, the “Default” column: for **optional** attributes it is the evaluation default when omitted; for **required** attributes the number is a **recommended default** — documents should still write the attribute. For spheres sized around diameter `100`, the recommended radius is `50`.
 
-**Local-frame conventions**:
+**Local-frame conventions (frame-first)**:
 
-- Primitive attributes define geometry in local coordinates; then apply the element’s `s3dx:transform`, then accumulate ancestor 3D assembly-container `s3dx:transform` values (see §3.1).
-- For primitives with `lengthVec` / `widthVec`: height direction is `normalize(lengthVec × widthVec)` (right-handed). When omitted, defaults are `lengthVec="1 0 0"`, `widthVec="0 1 0"`, height along `+Z`.
-- For solids of revolution with bottom/top centers: axis is `topCenterPt − bottomCenterPt`; length is its magnitude. Coincident centers are an error.
+- Primitive attributes define geometry in local coordinates; attitude comes from the element’s own `s3dx:transform` and ancestor assembly-container transforms (see §3.1).
+- **Right-handed frame**: `length` along **+X**, `width` along **+Y**, height / axis along **+Z** (§1.4).
+- Box / wedge: bottom on local **XY**; local origin at one bottom corner; `length`, `width`, `height` along +X, +Y, +Z respectively.
+- Pyramid / frustum: base on **XY**; local origin at base center; height along **+Z**.
+- Cylinder / cone / sector-cylinder: bottom-face center at the origin; axis along **+Z**; `height` is the extent along +Z.
+- Sphere: center at the origin.
+- Torus: ring plane is local **XY**; torus center at the origin.
+- Prism: base polygon vertices lie in local **XY** (third component `0`); extrude `height` along **+Z**.
+- Sector-cylinder: **0°** along local **+X**; sweep about **+Z** right-handed from 0° to `angle`.
 - When angle is omitted, closed solids of revolution use a full turn `360`.
 - Length-class attributes must be positive; diameter/radius must be positive. Cone with `topDiameter="0"` degenerates to a pointed tip and is allowed.
-
-#### 3.2.2 Positioning point
-
-##### `s3dx:point` (Positioning point)
-
-A referable spatial anchor in the namespace: appears in the node tree; evaluation emits a positioning-point instruction so hosts (especially editors) may draw a marker; it does **not** participate in boolean solid operations. Other primitives’ point attributes may reference its current coordinates via `ref(#id)` (see §2.9).
-
-| Attribute | Required | Type | Default | Notes |
-|---|---|---|---|---|
-| `id` | conditional | string | — | Unique in the document; required when targeted by `ref(#id)` |
-| `at` | no | point | `0 0 0` | Local coordinates; literals / `var` / math functions only — not `ref(#id)` |
-
-Common optional attributes: `s3dx:transform`, `class`, and host-drawing `fill` / `opacity` (drawable shared set).
-
-```xml
-<s3dx:point id="A" at="0 0 0"/>
-<s3dx:point id="B" at="100 0 50" s3dx:transform="translate(0 20 0)"/>
-```
 
 #### 3.2.3 Basic solids
 
 ##### `s3dx:box` (Box)
 
-Aligned with AutoCAD `BOX` length/width/height semantics; directions are vectors so orientation is arbitrary.
+Aligned with AutoCAD `BOX` length/width/height; axes are fixed to local +X / +Y / +Z.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `length` | yes | number | `100` | Edge length along `lengthVec` |
-| `width` | yes | number | `100` | Edge length along `widthVec` |
-| `height` | yes | number | `100` | Edge length along `lengthVec × widthVec` |
-| `lengthVec` | no | vector | `1 0 0` | Length direction |
-| `widthVec` | no | vector | `0 1 0` | Width direction (must not be colinear with lengthVec) |
+| `length` | yes | number | `100` | Edge length along **+X** |
+| `width` | yes | number | `100` | Edge length along **+Y** |
+| `height` | yes | number | `100` | Edge length along **+Z** |
 
-Local origin: one corner of the bottom face; the bottom face is spanned by `lengthVec`/`widthVec`, extruded in the height direction.
+Local origin: one corner of the bottom face; bottom on **XY**, extruded along **+Z**.
 
 ##### `s3dx:cylinder` (Cylinder)
 
-Aligned with “bottom center + other center + diameter” (equivalent to AutoCAD cylinder “other center” and OCC `MakeCylinder` axis segment).
+Aligned with OCC `MakeCylinder` (axis **+Z**, bottom at origin).
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `diameter` | yes | number | `100` | Cylinder diameter |
-| `bottomCenterPt` | yes | point | `0 0 0` | Bottom-face center |
-| `topCenterPt` | yes | point | `0 0 100` | Top-face center |
+| `height` | yes | number | `100` | Axial height along **+Z** |
 
-End faces are perpendicular to the axis. For a sector cylinder see `sector-cylinder`.
+End faces are perpendicular to **+Z**. For a sector cylinder see `sector-cylinder`.
 
 ##### `s3dx:sphere` (Sphere)
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `radius` | yes | number | `50` | Radius (diameter on the order of `100`) |
-| `center` | yes | point | `0 0 0` | Sphere center |
+| `radius` | yes | number | `50` | Radius (diameter on the order of `100`); center at origin |
 
 ##### `s3dx:cone` (Cone / frustum)
 
-Aligned with OCC `MakeCone(r1,r2,h)`: end diameters may differ; `topDiameter=0` is a pointed cone. Eccentric ends use `loft`, not a separate primitive.
+Aligned with OCC `MakeCone(r1,r2,h)`: end diameters may differ; `topDiameter=0` is a pointed cone. Eccentric ends use `loft`.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `bottomDiameter` | yes | number | `100` | Bottom diameter |
 | `topDiameter` | yes | number | `40` | Top diameter; `0` means pointed tip |
-| `bottomCenterPt` | yes | point | `0 0 0` | Bottom-face center |
-| `topCenterPt` | yes | point | `0 0 100` | Top-face center |
+| `height` | yes | number | `100` | Axial height along **+Z** |
 
-Ends must be coaxial (line of centers is the axis).
+Bottom-face center at origin; axis along **+Z**.
 
 ##### `s3dx:torus` (Torus)
 
-Aligned with AutoCAD `TORUS` / OCC `MakeTorus`.
+Aligned with AutoCAD `TORUS` / OCC `MakeTorus`; ring plane is local **XY**.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `diameter1` | yes | number | `100` | Major diameter = 2 × (torus center to tube center) |
 | `diameter2` | yes | number | `25` | Tube cross-section diameter |
 | `angle` | no | angle | `360` | Sweep angle around the ring; `<360` is a sector torus |
-| `torusCenterPt` | yes | point | `0 0 0` | Torus center |
-| `normal` | yes | vector | `0 0 1` | Normal of the torus plane |
 
-Sweep start orientation: implementations may use a fixed heuristic; a formal release may add `refDir` [TBD].
+Torus center at origin. Sweep start orientation: implementations may use a fixed heuristic; a formal release may add `refDir` [TBD].
 
 ##### `s3dx:wedge` (Wedge)
 
@@ -377,55 +336,45 @@ Aligned with AutoCAD `WEDGE`; truncated wedge follows OCC `ltx`.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `length` | yes | number | `100` | Bottom length (wedge taper along this direction) |
-| `width` | yes | number | `100` | Bottom width |
-| `height` | yes | number | `100` | Height at the thick end |
-| `lengthVec` | no | vector | `1 0 0` | Length direction (toward the thin end) |
-| `widthVec` | no | vector | `0 1 0` | Width direction |
+| `length` | yes | number | `100` | Bottom length (taper along **+X**) |
+| `width` | yes | number | `100` | Bottom width (along **+Y**) |
+| `height` | yes | number | `100` | Height at the thick end (along **+Z**) |
 | `topLength` | no | number | `0` | Top-edge length at the thin end; `0` is a pointed wedge |
 
 ##### `s3dx:prism` (Prism)
 
-Bottom polygon extruded straight along the normal (rectangular/polygonal shortcut for `extrude`).
+Bottom polygon extruded straight along **+Z**.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `points` | yes | point list | `0 0 0  100 0 0  100 100 0  0 100 0` | Bottom polygon vertices, ≥3 points; ordered, non-self-intersecting; first/last need not repeat |
-| `height` | yes | number | `100` | Extrusion height |
-| `normal` | no | vector | inferred from first three bottom points, right-handed | Extrusion direction |
+| `points` | yes | point list | `0 0 0  100 0 0  100 100 0  0 100 0` | Bottom polygon vertices in local **XY**, ≥3 points; ordered, non-self-intersecting |
+| `height` | yes | number | `100` | Extrusion height along **+Z** |
 
 ##### `s3dx:sector-cylinder` (Sector Cylinder)
 
-Aligned with OCC `MakeCylinder(r, h, angle)`.
+Aligned with OCC `MakeCylinder(r, h, angle)`; axis **+Z**, bottom at origin.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `diameter` | yes | number | `100` | Diameter |
-| `bottomCenterPt` | yes | point | `0 0 0` | Bottom-face center |
-| `topCenterPt` | yes | point | `0 0 100` | Top-face center |
-| `angle` | no | angle | `360` | Sweep angle around the axis (degrees); `360` is equivalent to `cylinder` |
+| `height` | yes | number | `100` | Axial height along **+Z** |
+| `angle` | no | angle | `360` | Sweep about **+Z** (degrees); `360` is equivalent to `cylinder` |
 
-Angle conventions (aligned with OCC `MakeCylinder`):
-
-- Axis: `bottomCenterPt` → `topCenterPt`.
-- **0°** lies in the plane perpendicular to the axis, along the projection of world **`+X`** onto that plane (if the axis is parallel to `+X`, use the `+Y` projection instead).
-- Sweep is measured **right-handed** around the axis (counterclockwise looking along the axis positive direction), from 0° to `angle`.
+**0°** along local **+X**; sweep about **+Z** right-handed from 0° to `angle`.
 
 ##### `s3dx:pyramid` (Pyramid / frustum)
 
-Aligned with IFC `IfcRectangularPyramid`, PDMS `PYRA`: rectangular base + apex (or top rectangle).
+Aligned with IFC `IfcRectangularPyramid`, PDMS `PYRA`.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `length` | yes | number | `100` | Bottom edge length |
-| `width` | yes | number | `100` | Bottom edge width |
-| `height` | yes | number | `100` | Height from base to top |
-| `lengthVec` | no | vector | `1 0 0` | Base length direction |
-| `widthVec` | no | vector | `0 1 0` | Base width direction |
-| `topLength` | no | number | `0` | Top edge length; `0` is a pointed pyramid |
-| `topWidth` | no | number | `topLength` | Top edge width; defaults to `topLength` |
+| `length` | yes | number | `100` | Base edge length along **+X** |
+| `width` | yes | number | `100` | Base edge width along **+Y** |
+| `height` | yes | number | `100` | Height along **+Z** |
+| `topLength` | no | number | `0` | Top edge along **+X**; `0` is a pointed pyramid |
+| `topWidth` | no | number | `topLength` | Top edge along **+Y** |
 
-Local origin: base center; height along `lengthVec × widthVec`.
+Local origin: base center.
 
 #### 3.2.4 Curve primitives (line / arc / composite path)
 
@@ -454,36 +403,29 @@ Correspondence (non-normative):
 
 ##### `s3dx:arc` (3D arc segment)
 
-The arc lies in the plane with origin `center` and normal `normal`; angular parameter is measured from `xDir` (projected onto that plane), right-handed around `normal`.
+The arc lies in the primitive’s local **XY** plane; overall attitude is expressed with `s3dx:transform`.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `form` | no | enum | see inference | Parameter form: `angles` or `ends`; if omitted, inferred from attributes; authors and optimize output should write an explicit `form` |
-| `center` | yes | point | `0 0 0` | Arc center |
-| `normal` | yes | vector | `0 0 1` | Arc-plane normal |
-| `radius` | conditional | number | `100` | Radius; may be omitted under `form="ends"` and checked against chord length |
-| `xDir` | no | vector | see notes | **`angles`**: 0° reference direction; default is a stable in-plane direction aligned with world axes as far as possible |
-| `startAngle` | no | angle | `0` | **`angles`**: start angle |
-| `angle` | conditional | angle | `90` | **`angles`**: sweep angle (may be negative for reverse) |
-| `from` | conditional | point | — | **`ends`**: arc start (must lie on the circle within tolerance); as a `path` segment may be omitted to connect to previous end |
-| `to` | conditional | point | — | **`ends`**: arc end (must lie on the circle) |
+| `form` | no | enum | see inference | `angles` or `ends` |
+| `radius` | conditional | number | `100` | Radius; may be omitted under `form="ends"` and inferred from chord length |
+| `startAngle` | no | angle | `0` | **`angles`**: start angle; **0° = +X** |
+| `angle` | conditional | angle | `90` | **`angles`**: sweep angle (may be negative) |
+| `from` | conditional | point | — | **`ends`**: start (local **XY**) |
+| `to` | conditional | point | — | **`ends`**: end (local **XY**) |
 
-**`form` (parameter form)**: the two authoring systems are mutually exclusive; implementations must interpret by `form` and ignore (or strip on optimize) attributes exclusive to the other form. Inference when omitted: both `from` and `to` non-empty → `ends`; otherwise → `angles`.
+**`form`**: the two forms are mutually exclusive. Inference: both `from` and `to` non-empty → `ends`; otherwise → `angles`.
 
-1. **`form="angles"`** (center + radius + angles): `center` `normal` `radius` `startAngle` `angle` (optional `xDir`)
-2. **`form="ends"`** (center + endpoints): `center` `normal` `from` `to` (optional `radius`); minor/major ambiguity resolved by optional `major="true"` [TBD]; draft 0.2 defaults to the ≤180° minor arc
+1. **`form="angles"`**: center at the origin; plane **XY**; `startAngle` / `angle` measured counterclockwise from **+X**.
+2. **`form="ends"`**: `from` / `to` in local **XY** (`z` should be `0`); center inferred in-plane from the origin; minor/major ambiguity may use `major="true"` [TBD]; default is the ≤180° minor arc.
 
 ```xml
-<!-- Angle-parameter form -->
-<s3dx:arc form="angles" center="0 0 0" normal="0 0 1" radius="100"
-          xDir="1 0 0" startAngle="0" angle="90"/>
+<s3dx:arc form="angles" radius="100" startAngle="0" angle="90"/>
 
-<!-- Endpoint form (common for 90° pipe bends) -->
-<s3dx:arc form="ends" center="100 0 50" normal="0 -1 0" radius="50"
-          from="100 0 0" to="150 0 50"/>
+<s3dx:arc form="ends" radius="50" from="100 0 0" to="150 50 0"/>
 ```
 
-Constraints: `radius > 0`; `|angle|` of 0 is degenerate (skip + warning); a full circle may use `angle="360"` (displayed as a closed curve; as a path segment start and end coincide).
+Constraints: `radius > 0`; `|angle| = 0` is degenerate (skip + warn); a full circle may use `angle="360"`.
 
 ##### `s3dx:path` (composite 3D curve / trajectory)
 
@@ -507,8 +449,8 @@ Segment continuity: each segment’s start must equal the previous end (suggeste
 <!-- Trajectory itself includes an arc segment (curve-path geometry) -->
 <s3dx:path form="segments">
   <s3dx:line from="0 0 0" to="100 0 0"/>
-  <s3dx:arc form="ends" center="100 0 50" normal="0 -1 0" radius="50"
-            from="100 0 0" to="150 0 50"/>
+  <s3dx:arc form="ends" radius="50"
+            from="100 0 0" to="150 50 0"/>
   <s3dx:line from="150 0 50" to="150 0 100"/>
 </s3dx:path>
 
@@ -536,21 +478,18 @@ Correspondence (non-normative; see Appendix §13.4):
 
 | Role | Element | Content |
 |---|---|---|
-| Pose | `origin` / `normal` / `xDir` on `extrude` / `sweep`; each `loft` / `revolve` `section` carries its own (`revolve` may also use the section’s `s3dx:transform` for relative offset); revolve body pose via parent `s3dx:transform` | Where the section sits and which way it faces |
-| 2D profile | 2D shapes inside `<s3dx:section>` (may be multiple) | Section-local 2D |
+| Pose | `s3dx:transform` on the construct parent and each `<s3dx:section>` | Where the section sits |
+| 2D profile | 2D shapes inside `<s3dx:section>` (may be multiple) | Section-local **XY** 2D |
 | 3D trajectory | `<s3dx:path>` (`points` or `line`/`arc` segments) | Centerline **path geometry** (segments that compose the trajectory itself) |
 | Sweep corner | Outer / inner corner on `sweep` / `pipe` (`outerCorner` / `innerCorner` and their radii) | How **outer and inner** faces join at trajectory corners; generated from those attributes at evaluation |
 
-Section local → parent-local / world (`extrude` / `loft` / `sweep` / `revolve`):
+Section-local **XY** → parent-local (`extrude` / `loft` / `sweep` / `revolve`):
 
-- Local \(u\) axis: project `xDir` onto the plane perpendicular to `normal` and normalize (denoted \(\hat{X}\)).
-- Local \(v\) axis: \(\hat{Y} = \hat{N} \times \hat{X}\) (right-handed; \(\hat{N}\) is normalized `normal`).
-- Point map: \(P = \mathrm{origin} + u\,\hat{X} + v\,\hat{Y}\).
-- Defaults: `origin="0 0 0"`, `normal="0 0 1"`, `xDir="1 0 0"`.
-- If the section has `s3dx:transform`: after the point map, multiply by that transform in **parent-construct local** space (e.g. offset relative to the revolve body).
-- For `revolve`, when transform / pose are unset, a default orientation matrix maps XY → body-local XOZ (see `s3dx:revolve`).
+- 2D profile coordinates \((u, v)\) map to \(P_{\mathrm{sec}} = (u, v, 0)\).
+- Parent-local point: \(P = T_{\mathrm{section}} \cdot P_{\mathrm{sec}}\), where \(T_{\mathrm{section}}\) is the section’s `s3dx:transform` (identity when omitted), composed with the construct parent and ancestors per §3.1.
+- For `revolve`, when the section has no `s3dx:transform`, inject the default orientation matrix (see `s3dx:revolve`) mapping XY → body-local XOZ.
 
-`revolve` constraint: the section plane must be **parallel to the revolve body’s +Z** (after transform, section normal \(\hat{N}'\) satisfies \(\lvert \hat{N}' \cdot \hat{Z}\rvert \approx 0\)); otherwise the section is **invalid** and yields no geometry. Identity transform + default XY = perpendicular to body Z → invalid.
+`revolve` constraint: after transform, the section plane must be **parallel to the revolve body’s +Z**; otherwise the section is **invalid**. With only identity transform, default XY is perpendicular to body Z → invalid.
 
 ##### `<s3dx:section>` (Section; not a standalone primitive)
 
@@ -558,10 +497,7 @@ Only a child of `extrude` / `revolve` / `loft` / `sweep`. Constructed solids han
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `origin` | no | point | see notes | Section origin; `loft` / `revolve` sections may carry their own; `extrude` / `sweep` default to inheriting parent pose |
-| `normal` | no | vector | see notes | Section-plane normal; under `revolve`, must be ⊥ body Z after transform |
-| `xDir` | no | vector | see notes | Section-local +X reference |
-| `s3dx:transform` | no | 12-number matrix | identity | Extra transform relative to the parent construct (often an offset for `revolve`) |
+| `s3dx:transform` | no | 12-number matrix | identity | Section pose: 2D profile in local **XY**, then this transform into parent-construct local space |
 
 Allowed children in draft 0.2 (at least one; **2D shapes only** — bool / conditional / loop not supported yet):
 
@@ -584,16 +520,13 @@ Aligned with STEP `extruded_area_solid` / IFC `IfcExtrudedAreaSolid` / OCC `Make
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `origin` | no | point | `0 0 0` | Section origin |
-| `normal` | no | vector | `0 0 1` | Section normal; also default extrusion direction |
-| `xDir` | no | vector | `1 0 0` | Section-local +X |
-| `dir` | no | vector | `normal` | Extrusion direction (may be oblique) |
 | `length` | yes | number | `100` | Extrusion length |
+| `dir` | no | vector | `0 0 1` | Extrusion direction (may be oblique); default **+Z** |
 
 Children: exactly one `<s3dx:section>` (closed profile → solid).
 
 ```xml
-<s3dx:extrude origin="0 0 0" normal="0 0 1" length="100">
+<s3dx:extrude length="100">
   <s3dx:section>
     <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z"/>
   </s3dx:section>
@@ -605,7 +538,7 @@ Children: exactly one `<s3dx:section>` (closed profile → solid).
 Aligned with STEP `revolved_area_solid` / OCC `MakeRevol` / AutoCAD `REVOLVE` / Blender Spin.
 
 - **Axis**: revolve-body local **+Z** through the body origin; body pose only via parent `s3dx:transform` (and the host transform chain).
-- **Section**: 2D profile stays in section-local **XY**; locate it relative to the body with `origin` / `normal` / `xDir` and `s3dx:transform`; evaluate in body-local space, then spin about body +Z.
+- **Section**: profile in section-local **XY**; pose via the section’s `s3dx:transform`; evaluate in body-local space, then spin about body +Z.
 - **Validity**: after transform, the section plane must be **parallel to body +Z**; otherwise invalid. An identity transform leaves the default XY section **perpendicular** to body Z → invalid.
 - **Default orientation** (no pose attrs and no `s3dx:transform`): inject  
   `s3dx:transform="matrix(1 0 0 0 0 1 0 -1 0 0 0 0)"`  
@@ -663,10 +596,10 @@ Constraints and implementation:
 
 ```xml
 <s3dx:loft solid="true" blend="linear">
-  <s3dx:section origin="0 0 0" normal="0 0 1">
+  <s3dx:section>
     <path d="M -50 -50 L 50 -50 L 50 50 L -50 50 Z"/>
   </s3dx:section>
-  <s3dx:section origin="0 0 100" normal="0 0 1">
+  <s3dx:section s3dx:transform="translate(0 0 100)">
     <circle cx="0" cy="0" r="40"/>
   </s3dx:section>
 </s3dx:loft>
@@ -858,22 +791,21 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 
 | Primitive | Required | Optional / children |
 |---|---|---|
-| `point` | — | id (required when referenced), at |
-| `box` | length, width, height | lengthVec, widthVec |
-| `cylinder` | diameter, bottomCenterPt, topCenterPt | — |
-| `sphere` | radius, center | — |
-| `cone` | bottomDiameter, topDiameter, bottomCenterPt, topCenterPt | — |
-| `torus` | diameter1, diameter2, torusCenterPt, normal | angle |
-| `wedge` | length, width, height | lengthVec, widthVec, topLength |
-| `pyramid` | length, width, height | lengthVec, widthVec, topLength, topWidth |
-| `prism` | points, height | normal |
-| `sector-cylinder` | diameter, bottomCenterPt, topCenterPt | angle |
+| `box` | length, width, height | — |
+| `cylinder` | diameter, height | — |
+| `sphere` | radius | — |
+| `cone` | bottomDiameter, topDiameter, height | — |
+| `torus` | diameter1, diameter2 | angle |
+| `wedge` | length, width, height | topLength |
+| `pyramid` | length, width, height | topLength, topWidth |
+| `prism` | points, height | — |
+| `sector-cylinder` | diameter, height | angle |
 | `line` | to | from |
-| `arc` | center, normal | form=`angles`\|`ends`; angles: radius, xDir, startAngle, angle; ends: from, to (optional radius) |
+| `arc` | form picks one side | form=`angles` (radius, startAngle, angle) \| `ends` (from, to; optional radius) |
 | `path` | one side per form | form=`polyline` (points) \| `segments` (children: `line` / `arc`) |
-| `extrude` | length | origin, normal, xDir, dir; exactly 1 × `<s3dx:section>` |
-| `revolve` | — | angle, solid; exactly 1 × `<s3dx:section>` (plane must ∥ body +Z; pose/offset on section; CCW about body +Z) |
-| `loft` | — | solid, blend; ≥2 × `<s3dx:section>` (each carries pose; no sweep corners) |
+| `extrude` | length | dir; exactly 1 × `<s3dx:section>` |
+| `revolve` | — | angle, solid; exactly 1 × `<s3dx:section>` (pose via section transform / default XOZ; CCW about body +Z) |
+| `loft` | — | solid, blend; ≥2 × `<s3dx:section>` (each section’s transform) |
 | `sweep` | — | orient, refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; 1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
 | `pipe` | radius + trajectory | form=`inline`\|`child`; innerRadius, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; path / `<s3dx:path>` |
 | `gltf` | href | (drawable: fill, material, opacity, s3dx:transform) |
@@ -916,7 +848,7 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
      - **Composition (column vectors)**: `M = T · R · S` (scale, then the rotation above, then translate), matching common local object matrices and transform-gizmo semantics.
      - Must **not** mix `matrix(...)` with TRS functions in the same attribute value; if mixed, implementations should warn and attempt to parse by the **first recognizable form**, falling back to identity on failure.
 
-- **Number separators**: the normative form is **space-separated** (newlines allowed), consistent with this format’s point lists / vectors (e.g. `lengthVec="1 0 0"`) and SVG number-list habit, and convenient for embedding vectors such as `var(--loop-value)` into components. Implementations may treat commas as optional separators equivalent to spaces (aligned with SVG `comma-wsp`), but documents and samples should use the space form.
+- **Number separators**: the normative form is **space-separated** (newlines allowed), consistent with this format’s point lists / vectors (e.g. `translate(100 0 0)`) and SVG number-list habit, and convenient for embedding vectors such as `var(--loop-value)` into components. Implementations may treat commas as optional separators equivalent to spaces (aligned with SVG `comma-wsp`), but documents and samples should use the space form.
 - Examples:
   - `s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 100 200 300)"`
   - `s3dx:transform="translate(100 200 300) rotate(0 45 0) scale(1 1 1)"`
@@ -931,10 +863,11 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 
 ## 4. Combination and booleans
 
-### 4.1 Role of `<g>`
+### 4.1 Role of `<g>` and `role`
 
 - `<g>` provides grouping, naming (`id`), parameter scope (`class` / `style`), and `s3dx:transform`. It does not carry conditionals or boolean operations.
 - Children accumulate in document order (equivalent to union) without changing geometry-accumulation semantics.
+- Optional unprefixed attribute **`role`** marks assembly semantics. The core reserves **`role="locator"`** — a pose socket: same transform and parameter scope evaluation as `<g>`, **no** solid mesh output, for host alignment; other `role` values are defined by vendor `nsdef`.
 
 ### 4.2 Boolean elements
 
@@ -946,7 +879,7 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 - Empty element: skip entirely; no geometry; no error.
 - Single child: emit that child as-is; no boolean is performed.
 - Operands may be `<s3dx:use>`; the boolean applies to the referenced geometry set, not the element itself.
-- `<s3dx:point>` must not be a boolean solid operand; if present, skip that operand and warn.
+- `<g role="locator">` must not be a boolean solid operand; if present, skip that operand and warn.
 
 ## 5. Conditionals
 
@@ -1034,20 +967,36 @@ Shading is a **render-stage** concern (same layer as `<s3dx:model mode>`), not p
                  color="0.2 0.45 0.85 1"
                  metalness="0"
                  roughness="0.55"/>
-  <s3dx:material id="frosted-glass"
-                 color="0.90 0.95 1.0 0.25"
+  <s3dx:material id="clear-glass"
+                 color="0.95 0.98 1 1"
                  metalness="0"
-                 roughness="0.05"/>
+                 roughness="0.05"
+                 transmission="1"
+                 ior="1.5"
+                 thickness="20"/>
 </s3dx:materials>
 ```
 
 - `<s3dx:materials>`: direct child of root `<svg>`; children **only** `<s3dx:material>`; does not participate in geometry evaluation, booleans, or loops.
 - A document may contain multiple `<s3dx:materials>` blocks, merged in document order; duplicate `id`: warn, later overrides earlier.
-- `<s3dx:material>`: `id` required (unique in the document after merge). Attributes:
-  - `color`: RGBA, components recommended ∈ [0,1] (sRGB); with 3 numbers, A is treated as `1`. No separate `opacity`.
+- `<s3dx:material>`: `id` required (unique in the document after merge). Scalar attributes:
+  - `color`: RGBA, components recommended ∈ [0,1] (sRGB); with 3 numbers, A is treated as `1`. No separate `opacity`. Default `1 1 1 1`.
   - `metalness`: default `0`.
   - `roughness`: default `0.5`.
-- This draft has no textures (baseColorTexture etc. deferred).
+  - `emissive`: RGB (3 or 4 numbers; A ignored), default `0 0 0`.
+  - `emissiveIntensity`: default `1`.
+  - `ior`: index of refraction, default `1.5` (meaningful when `transmission > 0`).
+  - `transmission`: ∈ [0,1], default `0`; when greater than 0, hosts should use a physical transmission path.
+  - `thickness`: volume thickness hint (world units), default `0`.
+  - `clearcoat`: ∈ [0,1], default `0`.
+  - `clearcoatRoughness`: ∈ [0,1], default `0`.
+  - `occlusion`: ambient occlusion strength ∈ [0,1], default `1` (1 = no attenuation).
+  - `normalScale`: one number or `x y`, default `1` (same as `1 1`).
+- Texture reference attributes (optional; value form is **only** `url(#id)` pointing at `<s3dx:texture>`; a bare name is illegal → warn and treat as no map):
+  - `colorMap`, `metalnessMap`, `roughnessMap`, `emissiveMap`, `normalMap`, `occlusionMap`, `ormMap`.
+  - Implementations should support those channels. `clearcoatMap` / `clearcoatRoughnessMap` / `transmissionMap` are optional in this draft.
+  - `ormMap`: R = occlusion, G = roughness, B = metalness. When split-channel maps are also present, **split channels win**; `ormMap` only fills unspecified slots.
+  - Single-channel procedural maps (R=G=B) on `roughnessMap` / `metalnessMap` / `occlusionMap` use **R**. Packed ORM images follow R/G/B as above.
 
 ### 8.2 Element color `fill`
 
@@ -1075,15 +1024,21 @@ A material reference uses the same forms as an SVG paint property (`fill` / `str
 ### 8.4 Composition
 
 ```
-outRGB = fill.rgb * material.color.rgb
-outA   = fill.a   * material.color.a   [* opacity if present]
+baseRGB = material.color.rgb * sampleRGB(colorMap)   // sample = 1 when no map
+outRGB  = fill.rgb * baseRGB
+outA    = fill.a * material.color.a   [* opacity if present]
+
+metalness' = material.metalness * sampleR(metalnessMap)
+roughness' = material.roughness * sampleR(roughnessMap)
+emissive'  = material.emissive.rgb * emissiveIntensity * sampleRGB(emissiveMap)
+occlusion' = material.occlusion * sampleR(occlusionMap)
 ```
 
-For `s3dx:gltf`, primary appearance is the asset’s PBR materials; if the host applies element `fill` / `material`, then `out *= fill × material` on base color (and vertex color when present). Translucent depth composition is host-defined.
-
-Boolean results use the `fill` / `material` resolved on the **boolean container** itself; child operands’ individual appearance is not retained on the result.
-
-Curves: primarily use composed RGB; implementations may ignore metalness / roughness.
+- `transmission` / `ior` / `thickness` / `clearcoat` / `clearcoatRoughness` / `normalScale` are not multiplied by `fill`; they feed the host physical material directly.
+- UVs: use mesh UVs; when missing, hosts may invent box UVs or skip maps with a warning.
+- For `s3dx:gltf`, primary appearance is the asset’s PBR materials; if the host applies element `fill` / `material`, then `out *= fill × material` on base color (and vertex color when present). Document `<s3dx:texture>` entries are **not** composited onto glTF asset materials. Translucent depth composition is host-defined.
+- Boolean results use the `fill` / `material` resolved on the **boolean container** itself; child operands’ individual appearance is not retained on the result.
+- Curves: primarily use composed RGB; implementations may ignore metalness / roughness and maps.
 
 ### 8.5 Built-in presets (reference look)
 
@@ -1103,6 +1058,57 @@ All metallic-roughness. `default` is a neutral multiplier that does not change e
 | `concrete` | Concrete | `0.55 0.55 0.52 1` | 0 | 0.90 |
 | `glass` | Glass | `0.90 0.95 1.0 0.25` | 0 | 0.05 |
 | `wood` | Wood | `0.55 0.35 0.18 1` | 0 | 0.75 |
+
+Scalars and map channels not listed in the built-in table use the §8.1 defaults (no maps). `glass` remains a low-alpha approximation; for physical transmission, author a document material with `transmission`.
+
+### 8.6 `<s3dx:textures>` / `<s3dx:texture>`
+
+Textures are document-level resources: material channels and host post-effects (e.g. film grain) reference them with `url(#id)`. The evaluator only collects descriptors — it does **not** bake pixels or fetch images.
+
+```xml
+<s3dx:textures>
+  <s3dx:texture id="rust" fn="noise" scale="6" octaves="4" seed="2" resolution="256"/>
+  <s3dx:texture id="albedo-tex" fn="image" href="assets/tank-albedo.png"/>
+</s3dx:textures>
+```
+
+- `<s3dx:textures>`: direct child of root `<svg>`; children **only** `<s3dx:texture>`; does not participate in geometry evaluation.
+- Multiple blocks merge in document order; duplicate `id`: warn, later wins.
+- Material and texture libraries are resolved in separate tables; `roughnessMap` looks up textures only, `material` looks up materials only.
+- `<s3dx:texture>` common attributes:
+  - `id`: required.
+  - `fn`: required. Values: `noise`, `checker`, `stripes`, `gradient`, `dots`, `normal-from-height`, `constant`, `image`.
+  - `href`: required **only** when `fn="image"`; if present on other `fn` values → warn and ignore.
+  - `resolution`: bake edge length for procedural maps, default `256`, implementations should clamp to `[16, 2048]`; ignored for `fn="image"` (use source size).
+  - `wrap`: `repeat` (default) / `clamp` / `mirror`.
+  - `offset`: `u v`, default `0 0`.
+  - `repeat`: `u v`, default `1 1`.
+  - `rotation`: degrees, default `0`.
+  - `colorSpace`: `srgb` / `linear`. When omitted: for `fn="image"`, the host chooses by usage channel (`colorMap` / `emissiveMap` → srgb; data channels → linear); `normal-from-height` defaults to linear; other procedural maps default to srgb.
+
+#### 8.6.1 `fn="image"` (external image)
+
+- Resolve `href` against the **document base URL**; inside a `.svg3dxz` package, against the package root (same rules as glTF in §3.2.5 / §3.3).
+- After resolution the path **MUST NOT** escape the document directory; escaping via `../` is unsupported in this draft (refuse or treat as load failure).
+- **`data:` URIs are forbidden**; embedding pixels via child elements or text in the `.svg3dx` body is forbidden. Round-trip and optimize **MUST NOT** fold external images into the XML.
+- Implementations should support PNG / JPEG / WebP; decode failure → warn and treat the texture as failed (hosts may fall back to a 1×1 white texel).
+- Material channels write `colorMap="url(#id)"` etc.; do **not** put an image `href` directly on `<s3dx:material>`.
+
+#### 8.6.2 Procedural functions
+
+| `fn` | Main parameters (defaults) | Notes |
+|---|---|---|
+| `noise` | `scale=4`, `octaves=1` (1–8), `persistence=0.5`, `lacunarity=2`, `seed=0`, `contrast=1`, optional `colorA`/`colorB` | Value noise / FBM; grayscale RGB when colors omitted |
+| `checker` | `scale=4`, `colorA`/`colorB` | Checkerboard |
+| `stripes` | `scale=8`, `axis=u`, `duty=0.5`, `colorA`/`colorB` | Stripes |
+| `gradient` | `axis=u`, `ease=linear` (`linear`\|`smooth`), `colorA`/`colorB` | Gradient |
+| `dots` | `scale=8`, `radius=0.35`, `colorA` (dot) / `colorB` (ground) | Dot grid |
+| `normal-from-height` | `source=url(#id)` or inline noise params, `strength=1` | Linear-space normal map |
+| `constant` | `color=1 1 1 1` | Solid color |
+
+- Unknown `fn`: warn; hosts should fall back to a 1×1 white constant so the material does not fail entirely.
+- `fn="image"` with missing/empty/`data:` `href`: warn; texture is invalid.
+- This draft does **not** define `fn="dof"`. Depth of field is a host depth-buffer post-effect; document noise textures may supply film grain / jitter.
 
 ## 9. Metadata (follows SVG)
 
@@ -1262,14 +1268,14 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 3. File extensions: document `.svg3dx`; distribution package `.svg3dxz` (ZIP, entry `main.svg3dx`, see §3.3).
 4. Final form of the formal-release namespace URI.
 5. Whether arbitrary vector parameters also get component splitting (loop vectors are `--loop-value-x` / `-y` / `-z`) [TBD].
-6. Textures and fuller PBR channels [TBD] (materials basics are in §8).
-7. Whether animation expands toward fuller SMIL alignment (`values` / `keyTimes`, event `begin`, `animateMotion`, etc.) [TBD].
+6. Whether animation expands toward fuller SMIL alignment (`values` / `keyTimes`, event `begin`, `animateMotion`, etc.) [TBD].
+7. Whether image textures may be embedded (`data:` / inline in the body) — this draft forbids embedding; reopening it requires a separate revision.
 
 ### 13.2 Samples
 
 | File | Content |
 |---|---|
-| [draft-0.2-point-ref.svg3dx](../samples/draft-0.2/draft-0.2-point-ref.svg3dx) | `s3dx:point` + `ref(#id)` shared endpoints |
+| [draft-0.2-locator-groups.svg3dx](../samples/draft-0.2/draft-0.2-locator-groups.svg3dx) | `role="locator"` + `s3dx:transform` for subtree placement |
 | [draft-0.2-animate-param.svg3dx](../samples/draft-0.2/draft-0.2-animate-param.svg3dx) | `s3dx:animate` driving `--H` |
 | [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` rotating a mechanism arm |
 | [draft-0.2-math-expr.svg3dx](../samples/draft-0.2/draft-0.2-math-expr.svg3dx) | Math functions: `sin` / `cos` bolt circle, `min` / `clamp` |
@@ -1281,6 +1287,10 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + pose / composite trajectory |
 | [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
 | [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
+| [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | Extended PBR scalars: transmission glass, clearcoat, emissive |
+| [draft-0.2-function-textures.svg3dx](../samples/draft-0.2/draft-0.2-function-textures.svg3dx) | Function textures: `noise` / `checker` / `stripes` → roughness / color |
+| [draft-0.2-texture-channels.svg3dx](../samples/draft-0.2/draft-0.2-texture-channels.svg3dx) | `gradient` / `dots` / `constant` / `normal-from-height`; `normalMap` / `emissiveMap` / `metalnessMap` |
+| [draft-0.2-materials-maps.svg3dxz](../samples/draft-0.2/draft-0.2-materials-maps.svg3dxz) | External image package: `colorMap` + `ormMap` (`main.svg3dx` + `assets/*.png`) |
 | [draft-0.2-color.svg3dx](../samples/draft-0.2/draft-0.2-color.svg3dx) | Element `fill` color (attribute / CSS) |
 | [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + vendor NS: shell cylinder and side nozzle |
 | [draft-0.2-gltf.svg3dx](../samples/draft-0.2/draft-0.2-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |
@@ -1313,7 +1323,7 @@ Survey scope: STEP ISO 10303-42, IFC 4.x, SolidWorks, AVEVA PDMS/E3D, Smart 3D (
 |---|---|---|
 | Box / cylinder / cone / sphere / torus / wedge | yes | CSG primitives; present across systems |
 | Pyramid / frustum | yes (`pyramid`) | IFC Pyramid, PDMS PYRA |
-| Positioning point | yes (`point`) | Construction / edit anchor; share via `ref(#id)` |
+| Pose socket | yes (`<g role="locator">`) | Assembly pose; no solid mesh |
 | 3D line / arc | yes (`line` / `arc`) | STEP trimmed circle, IFC TrimmedCurve / ArcIndex, OCC Edge |
 | Composite curve / trajectory | yes (`path`) | STEP composite_curve, IFC CompositeCurve / IndexedPolyCurve, OCC Wire |
 | Extrude | yes | STEP/IFC/SW/PDMS/Blender/Max |
@@ -1335,13 +1345,16 @@ Survey scope: STEP ISO 10303-42, IFC 4.x, SolidWorks, AVEVA PDMS/E3D, Smart 3D (
 ### 14.1 From draft 0.1 to draft 0.2
 
 1. **Namespace URI**: change `xmlns:s3dx` (or equivalent binding) from `urn:s3dx:draft:0.1` to `urn:s3dx:draft:0.2`.
-2. **Optional 0.2 capabilities**:
-   - Primitive `<s3dx:point>` (positioning point, attribute `at`)
-   - Live reference `ref(#id)` in point / point-list attributes (see §2.9)
+2. **Geometry attributes to rewrite (frame-first)**:
+   - Remove `lengthVec` / `widthVec`, solid `bottomCenterPt` / `topCenterPt`, sphere `center`, torus `torusCenterPt` / `normal`, prism `normal`, `origin` / `normal` / `xDir` on sections and construct parents, arc `normal` / `xDir` and `center` in the angles form; express size with semantic dimensions (`length`/`width`/`height`, `diameter`+`height`, `radius`, etc.) and attitude on `s3dx:transform`.
+   - Construct sections: author 2D profiles in section-local **XY**; section pose uses only `s3dx:transform`.
+3. **0.2 capabilities** (excluding withdrawn point references):
    - Animation subset `<s3dx:animate>` / `<s3dx:animateTransform>` (see §10)
    - CSS Values Level 4 math functions (`min` / `sin` / `clamp`, etc.; see §2.6); draft 0.1 had only `calc` arithmetic
-3. **Files without those constructs**: changing the URI alone yields a conforming 0.2 document; geometry evaluation matches 0.1.
-4. **Implementation duty**: evaluators must accept both `urn:s3dx:draft:0.1` and `urn:s3dx:draft:0.2`. If a 0.1-URI document uses `point` / `ref(#id)`, evaluate and warn that the 0.2 URI is preferred.
-5. **Official optimize**: must not inline `ref(#id)` to numeric literals; must keep animation elements intact.
-6. **`<s3dx:exp>`**: 0.2 does not use this element. Write expressions on primitive attributes (literals, `var(--*)`, math functions). Because draft 0.1 was never formally released, implementations reading a 0.1 file must ignore `<s3dx:exp>` nodes.
-7. **Root attribute `svg3d`**: 0.2 does not use it. 3D semantics are enabled by binding a known `urn:s3dx:draft:*` namespace on the root (same rule when also reading 0.1). When upgrading from 0.1, remove root `svg3d`; if a document still carries the attribute, implementations must ignore it.
+   - Assembly: SVG `<g>` may carry `role`; core reserves `role="locator"` (pose socket; same evaluation as `<g>`, no mesh)
+4. **Withdrawn early-0.2 constructs**: `<s3dx:point>` and `ref(#id)` in point attributes are not conforming 0.2; readers must ignore/warn; official optimize should remove them.
+5. **URI change alone is insufficient**: 0.1 documents with legacy vector/point pose attributes must be rewritten per item 2 before evaluation.
+6. **Implementation duty**: evaluators must accept both `urn:s3dx:draft:0.1` and `urn:s3dx:draft:0.2`. Warn when a 0.1-URI document still carries withdrawn constructs.
+7. **`<s3dx:exp>`**: 0.2 does not use this element. Write expressions on primitive attributes (literals, `var(--*)`, math functions). Ignore `<s3dx:exp>` when reading 0.1 files.
+8. **Root attribute `svg3d`**: 0.2 does not use it. 3D semantics are enabled by a known `urn:s3dx:draft:*` namespace on the root. Remove root `svg3d` when upgrading; ignore it on read.
+9. **Official optimize**: must keep animation elements intact.

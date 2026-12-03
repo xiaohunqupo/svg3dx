@@ -15,10 +15,10 @@
       <!-- 1. linear -->
       <s3dx:loft solid="true" blend="linear"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 0 0 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>
@@ -26,10 +26,10 @@
       <!-- 2. sine：中段仍偏方 -->
       <s3dx:loft solid="true" blend="sine"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 var(--gap) 0 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>
@@ -37,10 +37,10 @@
       <!-- 3. cosine -->
       <s3dx:loft solid="true" blend="cosine"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--gap) * 2) 0 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>
@@ -48,10 +48,10 @@
       <!-- 4. tan：下部几乎保持大方 -->
       <s3dx:loft solid="true" blend="tan"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--gap) * 3) 0 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>
@@ -59,10 +59,10 @@
       <!-- 5. cotan：下部很快变圆 -->
       <s3dx:loft solid="true" blend="cotan"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--gap) * 4) 0 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>
@@ -70,20 +70,20 @@
       <!-- ========== solid ========== -->
       <s3dx:loft solid="true" blend="linear"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 0 var(--row) 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>
 
       <s3dx:loft solid="false" blend="linear"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 var(--gap) var(--row) 0)">
-        <s3dx:section origin="0 0 0" normal="0 0 1">
+        <s3dx:section>
           <path d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"/>
         </s3dx:section>
-        <s3dx:section origin="0 0 var(--H)" normal="0 0 1">
+        <s3dx:section s3dx:transform="translate(0 0 var(--H))">
           <circle cx="0" cy="0" r="var(--topR)"/>
         </s3dx:section>
       </s3dx:loft>

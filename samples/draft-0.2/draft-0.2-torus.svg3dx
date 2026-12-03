@@ -11,8 +11,7 @@
   <defs>
     <g id="main">
       <s3dx:torus diameter1="var(--diameter1)" diameter2="var(--diameter2)"
-                  angle="var(--angle)"
-                  torusCenterPt="0 0 0" normal="0 0 1"/>
+                  angle="var(--angle)"/>
     </g>
   </defs>
 

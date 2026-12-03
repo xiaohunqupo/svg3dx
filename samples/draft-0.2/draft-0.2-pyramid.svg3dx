@@ -11,8 +11,7 @@
   <defs>
     <g id="main">
       <s3dx:pyramid length="var(--length)" width="var(--width)" height="var(--height)"
-                    topLength="var(--topLength)" topWidth="var(--topWidth)"
-                    lengthVec="1 0 0" widthVec="0 1 0"/>
+                    topLength="var(--topLength)" topWidth="var(--topWidth)"/>
     </g>
   </defs>
 

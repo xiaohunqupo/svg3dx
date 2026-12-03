@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2"
+     viewBox="0 0 200 80">
+  <s3dx:textures>
+    <s3dx:texture id="rust" fn="noise"
+                  scale="6" octaves="4" persistence="0.5"
+                  seed="2" contrast="1.4" resolution="256"/>
+    <s3dx:texture id="panel" fn="checker"
+                  scale="8"
+                  colorA="0.15 0.15 0.18 1"
+                  colorB="0.85 0.85 0.88 1"
+                  resolution="256"/>
+    <s3dx:texture id="stripes" fn="stripes"
+                  scale="10" axis="u" duty="0.4"
+                  colorA="0.2 0.35 0.7 1"
+                  colorB="0.9 0.9 0.92 1"/>
+  </s3dx:textures>
+
+  <s3dx:materials>
+    <s3dx:material id="worn-steel"
+                   color="0.56 0.57 0.58 1"
+                   metalness="1"
+                   roughness="0.45"
+                   roughnessMap="url(#rust)"
+                   clearcoat="0.1"
+                   clearcoatRoughness="0.35"/>
+    <s3dx:material id="checker-paint"
+                   color="1 1 1 1"
+                   metalness="0"
+                   roughness="0.55"
+                   colorMap="url(#panel)"/>
+    <s3dx:material id="stripe-plastic"
+                   color="1 1 1 1"
+                   metalness="0"
+                   roughness="0.4"
+                   colorMap="url(#stripes)"/>
+  </s3dx:materials>
+
+  <defs>
+    <g id="row">
+      <s3dx:box length="30" width="30" height="30"
+                fill="1 1 1 1" material="url(#worn-steel)"
+                s3dx:transform="translate(-45 0 0)"/>
+      <s3dx:box length="30" width="30" height="30"
+                fill="1 1 1 1" material="url(#checker-paint)"/>
+      <s3dx:box length="30" width="30" height="30"
+                fill="1 1 1 1" material="url(#stripe-plastic)"
+                s3dx:transform="translate(45 0 0)"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="main" mode="solid" active="true">
+    <s3dx:use href="#row"/>
+  </s3dx:model>
+</svg>

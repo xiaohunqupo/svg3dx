@@ -10,7 +10,7 @@
 
   <defs>
     <g id="main">
-      <s3dx:extrude origin="0 0 0" normal="0 0 1" length="var(--length)">
+      <s3dx:extrude length="var(--length)">
         <s3dx:section>
           <path d="M 0 0 L 100 0 L 100 50 L 0 50 Z"/>
         </s3dx:section>
