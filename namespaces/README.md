@@ -98,14 +98,19 @@ Common `<attr>` fields: `name`, `type`, `use`, optional `title` / `title-zh`, `d
 
 ### `default`
 
-Optional `default="…"` on `<attr>` is the **suggested initial value** for scaffolding and placeholders. It is a literal string — same spelling as would appear in the document (including `enum` tokens or expression text for `number` / `point` / …).
+Optional `default="…"` on `<attr>` is a literal string — same spelling as would appear in the document (including `enum` tokens or expression text for `number` / `point` / …). Meaning depends on `use`:
+
+| `use` | `default` meaning |
+|-------|-------------------|
+| `required` | **Recommended insert / placeholder only.** Documents must still write the attribute. Hosts must not treat omission as this value (missing required size attrs → skip drawing). |
+| `optional` | **When-omitted evaluator value.** Omitting the attribute is valid; hosts evaluate with `default`. |
 
 Rules:
 
 - If `type="enum"`, `default` must be one of the `enum` tokens.
 - If `type="boolean"`, `default` must be `true` / `false` (or `1` / `0`).
-- Omitting the attribute in a document remains valid when `use="optional"`.
-- Studio insert writes every attr that has `default` (required or optional); required attrs without `default` still get type-based stubs. Other hosts may treat `default` as placeholder-only.
+- Studio insert writes every **required** attr (using `default` when present, else a type stub). Optional attrs equal to `default` may be omitted from the written XML.
+- Required attrs without `default` still get type-based stubs on insert.
 
 ### Enum values and display labels
 
