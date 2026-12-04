@@ -27,7 +27,7 @@
 
 - 三维元素使用命名空间 `urn:s3dx:draft:0.2`，推荐前缀 `s3dx`。
 - 三维**元素**进命名空间：核心图元见 3.2（`box`、`cylinder`、`sphere`、`cone`、`torus`、`wedge`、`pyramid`、`prism`、`sector-cylinder`、`line`、`arc`、`path`、`extrude`、`revolve`、`loft`、`sweep`、`pipe`、`gltf`）；子元 `<s3dx:section>`（以及作为轨迹容器时的 `<s3dx:path>`）；以及 `<s3dx:if>`、`<s3dx:if-not>`、`<s3dx:loop-points>`、`<s3dx:loop-range>`、`<s3dx:bool-union>`、`<s3dx:bool-subtract>`、`<s3dx:bool-intersect>`、`<s3dx:use>`、`<s3dx:model>`、`<s3dx:materials>`、`<s3dx:material>`、`<s3dx:textures>`、`<s3dx:texture>`、`<s3dx:animate>`、`<s3dx:animateTransform>`。可机读元素/属性目录见 [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)，并在 [`namespaces/registry.xml`](../namespaces/registry.xml) 登记；**求值与语义仍以本文为准**。
-- **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` 以及动画元素上的 `fill`（见第 10 节）等。
+- **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `ease` / `type` 以及动画元素上的 `fill`（见第 10 节）等。
 - **带命名空间的属性**：三维变换使用 `s3dx:transform`（见 3.4），**不**占用 SVG 标准的 `transform` 表现属性，以免与二维 6 数 `matrix` 冲突。
 - 标准 SVG 解析器对未知命名空间元素的处理：包含在 DOM 中，不渲染，不进一步处理。本格式依赖此行为实现二维兼容。
 - **外挂命名空间与元数据（强制）**：实现解析时须将外国命名空间元素/属性完整纳入 DOM；官方往返与 optimize 须原样保留这些节点。几何求值范围仅包含本规范定义的 `s3dx` 语义与 SVG 分组/样式作用域（见第 12 节）；外国命名空间与标准 SVG [`<metadata>`](https://www.w3.org/TR/SVG11/metadata.html) 子树留在 DOM 中供宿主/领域工具读取（见第 9 节）。动画元素保留在 DOM 中，由实现动画时钟的宿主解释（见第 10 节）。
@@ -583,7 +583,7 @@
 | 值 | \(f(t)\) | 形态 |
 |---|---|---|
 | `linear` | \(t\) | 形状匀速变 |
-| `sine` | \(\sin(\pi t / 2)\) | 前半仍像起始截面，后半加速变到终止 |
+| `sine` | \(1 - \cos(\pi t / 2)\) | 前半仍像起始截面，后半加速变到终止 |
 | `cosine` | \(\tfrac12 - \tfrac12\cos(\pi t)\) | 两端慢、中间快 |
 | `tan` | \(\tan(\pi t / 4)\) | 前更慢、后更快 |
 | `cotan` | \(1 - \tan(\pi (1-t) / 4)\) | 前更快、后更慢（`tan` 的镜像） |
@@ -1169,8 +1169,9 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | `fill` | 否 | `remove` | **结束后行为**（与图元着色 `fill` 同名异义）：`freeze` 保持终止值；`remove` 取消采样覆盖、回退到声明值 |
 | `begin` | 否 | `0s` | 相对文档动画时钟零点的偏移，写法同 `dur`；**不**支持事件同步 |
 | `calcMode` | 否 | `linear` | 插值**趋近律**，取值与 loft `blend` 相同：`linear` / `sine` / `cosine` / `tan` / `cotan`（见 §3.2）；未知值警告并按 `linear` |
+| `ease` | 否 | `in` | 趋近律的**作用方向**（对齐常见引擎 Ease In / Out / InOut）：`in` 按 \(f\) 原样；`out` 为 \(1 - f(1-t)\)；`inOut` 前半用 \(f\)、后半镜像；未知值警告并按 `in`。与贴图 `ease`（`linear` / `smooth`）同名异义 |
 
-插值：在有效区间内先得归一化时间 \(t \in [0,1]\)，再以 \(s = f_{\mathrm{calcMode}}(t)\) 对 `from`→`to` 做标量或分量插值（\(f\) 同 loft `blend`）。时钟源与播放控制由宿主决定。
+插值：在有效区间内先得归一化时间 \(t \in [0,1]\)，再以 \(s = E_{\mathrm{ease}}(f_{\mathrm{calcMode}}, t)\) 对 `from`→`to` 做标量或分量插值（\(f\) 同 loft `blend`；\(E\) 见上表）。时钟源与播放控制由宿主决定。
 
 ### 10.2 `<s3dx:animate>`（参数时间轴）
 

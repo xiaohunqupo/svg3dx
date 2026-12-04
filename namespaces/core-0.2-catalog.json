@@ -64,8 +64,10 @@
     "texture.ease": ["linear", "smooth"],
     "animate.fill": ["freeze", "remove"],
     "animate.calcMode": ["linear", "sine", "cosine", "tan", "cotan"],
+    "animate.ease": ["in", "out", "inOut"],
     "animateTransform.fill": ["freeze", "remove"],
     "animateTransform.calcMode": ["linear", "sine", "cosine", "tan", "cotan"],
+    "animateTransform.ease": ["in", "out", "inOut"],
     "animateTransform.type": ["translate", "rotate", "scale"]
   },
   "notes": "Keep in sync with docs/svg3dx-spec-draft-0.2.md §3 / §7 / §8 / §10 and svg3dx/svg3dx.draft.0.2.xml. Studio may offer extra mode values (e.g. lite-solid) as host overlay."

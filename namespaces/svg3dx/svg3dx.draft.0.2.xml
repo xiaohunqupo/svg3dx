@@ -293,6 +293,9 @@
     <attr name="calcMode" type="enum" use="optional"
           enum="linear sine cosine tan cotan"
           title="calcMode" title-zh="计算模式"/>
+    <attr name="ease" type="enum" use="optional"
+          enum="in out inOut"
+          title="ease" title-zh="缓动方向"/>
   </shared>
 
   <element name="animate" title="Animate" title-zh="动画"

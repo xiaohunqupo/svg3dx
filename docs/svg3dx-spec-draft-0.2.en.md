@@ -27,7 +27,7 @@
 
 - 3D elements use namespace `urn:s3dx:draft:0.2`, recommended prefix `s3dx`.
 - 3D **elements** enter the namespace: core primitives are listed in §3.2 (`box`, `cylinder`, `sphere`, `cone`, `torus`, `wedge`, `pyramid`, `prism`, `sector-cylinder`, `line`, `arc`, `path`, `extrude`, `revolve`, `loft`, `sweep`, `pipe`, `gltf`); child `<s3dx:section>` (and `<s3dx:path>` when used as a trajectory container); plus `<s3dx:if>`, `<s3dx:if-not>`, `<s3dx:loop-points>`, `<s3dx:loop-range>`, `<s3dx:bool-union>`, `<s3dx:bool-subtract>`, `<s3dx:bool-intersect>`, `<s3dx:use>`, `<s3dx:model>`, `<s3dx:materials>`, `<s3dx:material>`, `<s3dx:textures>`, `<s3dx:texture>`, `<s3dx:animate>`, `<s3dx:animateTransform>`. A machine-readable element/attribute catalog is [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml), registered in [`namespaces/registry.xml`](../namespaces/registry.xml); **evaluation and semantics remain defined by this document**.
-- **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `type` plus `fill` on animation elements (§10).
+- **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `ease` / `type` plus `fill` on animation elements (§10).
 - **Namespaced attributes**: 3D transform uses `s3dx:transform` (see §3.4), **not** the SVG presentation attribute `transform`, to avoid clashing with the 2D 6-number `matrix`.
 - Standard SVG parsers keep unknown-namespace elements in the DOM without rendering or further processing. This format relies on that behavior for 2D compatibility.
 - **Foreign namespaces and metadata (mandatory)**: When parsing, implementations must place foreign-namespace elements/attributes fully into the DOM; official round-trips and optimize must keep those nodes intact. Geometry evaluation covers only this format’s `s3dx` semantics plus SVG grouping/style scope (see §12); foreign namespaces and the standard SVG [`<metadata>`](https://www.w3.org/TR/SVG11/metadata.html) subtree remain in the DOM for hosts and domain tools (see §9). Animation elements remain in the DOM and are interpreted by hosts that implement an animation clock (see §10).
@@ -583,7 +583,7 @@ Between adjacent sections, pose / center advances **uniformly** in parameter \(t
 | Value | \(f(t)\) | Shape |
 |---|---|---|
 | `linear` | \(t\) | Shape changes at constant rate |
-| `sine` | \(\sin(\pi t / 2)\) | Stays like the start section longer, then accelerates to the end |
+| `sine` | \(1 - \cos(\pi t / 2)\) | Stays like the start longer, then accelerates to the end |
 | `cosine` | \(\tfrac12 - \tfrac12\cos(\pi t)\) | Slow at ends, fast in the middle |
 | `tan` | \(\tan(\pi t / 4)\) | Slower early, faster late |
 | `cotan` | \(1 - \tan(\pi (1-t) / 4)\) | Faster early, slower late (mirror of `tan`) |
@@ -1169,8 +1169,9 @@ The following unprefixed attributes apply to both `<s3dx:animate>` and `<s3dx:an
 | `fill` | no | `remove` | **End behavior** (same attribute name as appearance `fill`, different meaning): `freeze` keeps the end value; `remove` clears the sample override and falls back to the declaration |
 | `begin` | no | `0s` | Offset from document animation clock zero; same syntax as `dur`; event sync is **not** supported |
 | `calcMode` | no | `linear` | Interpolation **approach law**, same values as loft `blend`: `linear` / `sine` / `cosine` / `tan` / `cotan` (see §3.2); unknown values warn and behave as `linear` |
+| `ease` | no | `in` | **Direction** of the approach law (Ease In / Out / InOut): `in` uses \(f\) as authored; `out` is \(1 - f(1-t)\); `inOut` applies \(f\) on the first half and its mirror on the second; unknown values warn and behave as `in`. Homonym of texture `ease` (`linear` / `smooth`) — different enum |
 
-Interpolation: within the active interval, obtain normalized time \(t \in [0,1]\), then interpolate `from`→`to` (scalar or per-component) with weight \(s = f_{\mathrm{calcMode}}(t)\) (\(f\) matches loft `blend`). Clock source and playback controls are host-defined.
+Interpolation: within the active interval, obtain normalized time \(t \in [0,1]\), then interpolate `from`→`to` (scalar or per-component) with weight \(s = E_{\mathrm{ease}}(f_{\mathrm{calcMode}}, t)\) (\(f\) matches loft `blend`; \(E\) as above). Clock source and playback controls are host-defined.
 
 ### 10.2 `<s3dx:animate>` (parameter timeline)
 
