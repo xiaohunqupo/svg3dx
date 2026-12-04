@@ -18,20 +18,58 @@ const BUNNY_SRC = path.join(assetsDir, "_bunny_src.glb");
 const BUNNY_URL =
   "https://raw.githubusercontent.com/N8python/goodGodRays/master/bunny.glb";
 
+const bunnyAttribution = `# Sample glTF attribution
+
+## Stanford Bunny (\`bunny.glb\`, \`bunny-lod0.glb\`)
+
+Original Stanford Bunny scan © Stanford University Computer Graphics Laboratory.
+Source binary used for regeneration: <https://github.com/N8python/goodGodRays> (\`bunny.glb\`).
+\`bunny-lod0.glb\` is a grid-clustered low-poly LOD for svg3dx \`s3dx:if\` demos.
+
+Rebuild:
+
+\`\`\`bash
+node scripts/gen-gltf-samples.mjs
+\`\`\`
+`;
+
+const draft02Attribution = `# Sample asset attribution
+
+## Stanford Bunny (\`bunny.glb\`, \`bunny-lod0.glb\`)
+
+Original Stanford Bunny scan © Stanford University Computer Graphics Laboratory.
+Source binary used for regeneration: <https://github.com/N8python/goodGodRays> (\`bunny.glb\`).
+\`bunny-lod0.glb\` is a grid-clustered low-poly LOD for svg3dx \`s3dx:if\` demos.
+
+Rebuild:
+
+\`\`\`bash
+node scripts/gen-gltf-samples.mjs
+\`\`\`
+
+## ambientCG MetalPlates006 (\`metal-plates-*.jpg\`)
+
+PBR maps from [ambientCG MetalPlates006](https://ambientcg.com/a/MetalPlates006) (CC0 1.0).
+Sample sidecars are 512² JPEGs derived from the official 1K-JPG pack:
+
+- \`metal-plates-color.jpg\` ← Color
+- \`metal-plates-normal.jpg\` ← NormalGL
+- \`metal-plates-orm.jpg\` ← packed ORM (R=1, G=Roughness, B=Metalness; pack has no AO)
+
+Used by \`draft-0.2-materials-maps.svg3dx\` / \`.svg3dxz\`.
+`;
+
 function mirrorPublishedAssets() {
   for (const destDir of mirrorDirs) {
     fs.mkdirSync(destDir, { recursive: true });
-    for (const name of [
-      "quad.glb",
-      "bunny.glb",
-      "bunny-lod0.glb",
-      "ATTRIBUTION.md",
-    ]) {
+    for (const name of ["quad.glb", "bunny.glb", "bunny-lod0.glb"]) {
       const src = path.join(assetsDir, name);
       if (!fs.existsSync(src)) continue;
       fs.copyFileSync(src, path.join(destDir, name));
       console.log("mirrored", name, "→", destDir);
     }
+    fs.writeFileSync(path.join(destDir, "ATTRIBUTION.md"), bunnyAttribution);
+    console.log("wrote", path.join(destDir, "ATTRIBUTION.md"));
   }
 }
 
@@ -489,23 +527,7 @@ for (const name of ["box.glb", "valve-dn50.glb", "valve-dn80.glb"]) {
   }
 }
 
-fs.writeFileSync(
-  path.join(assetsDir, "ATTRIBUTION.md"),
-  `# Sample glTF attribution
-
-## Stanford Bunny (\`bunny.glb\`, \`bunny-lod0.glb\`)
-
-Original Stanford Bunny scan © Stanford University Computer Graphics Laboratory.
-Source binary used for regeneration: <https://github.com/N8python/goodGodRays> (\`bunny.glb\`).
-\`bunny-lod0.glb\` is a grid-clustered low-poly LOD for svg3dx \`s3dx:if\` demos.
-
-Rebuild:
-
-\`\`\`bash
-node scripts/gen-gltf-samples.mjs
-\`\`\`
-`
-);
+fs.writeFileSync(path.join(assetsDir, "ATTRIBUTION.md"), draft02Attribution);
 
 mirrorPublishedAssets();
 console.log("done");

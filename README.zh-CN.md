@@ -75,6 +75,7 @@ svg3dx/
 - 曲线图元：[`line`](samples/draft-0.2/draft-0.2-line.svg3dx) / [`arc`](samples/draft-0.2/draft-0.2-arc.svg3dx) / [`path`](samples/draft-0.2/draft-0.2-path.svg3dx) / [`curves`](samples/draft-0.2/draft-0.2-curves.svg3dx)
 - 构造体：[`extrude`](samples/draft-0.2/draft-0.2-extrude.svg3dx) / [`revolve`](samples/draft-0.2/draft-0.2-revolve.svg3dx) / [`loft`](samples/draft-0.2/draft-0.2-loft.svg3dx) / [`sweep`](samples/draft-0.2/draft-0.2-sweep.svg3dx) / [`pipe`](samples/draft-0.2/draft-0.2-pipe.svg3dx)
 - 元数据（SVG `<metadata>` + 厂商 NS）：[`metadata-oem-nozzle`](samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx)
+- 外部图像贴图：[`materials-maps`](samples/draft-0.2/draft-0.2-materials-maps.svg3dx)（及 [`.svg3dxz`](samples/draft-0.2/draft-0.2-materials-maps.svg3dxz)；ambientCG MetalPlates006 sidecar）
 
 ## 目标
 

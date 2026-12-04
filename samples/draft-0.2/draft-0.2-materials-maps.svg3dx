@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1"
+     viewBox="0 0 100 100"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2">
+
+  <!-- External image textures (sidecar files under assets/, same model as s3dx:gltf).
+       Source: ambientCG MetalPlates006 (CC0) — see assets/ATTRIBUTION.md -->
+  <s3dx:textures>
+    <s3dx:texture id="albedo-tex" fn="image" href="assets/metal-plates-color.jpg"/>
+    <s3dx:texture id="normal-tex" fn="image" href="assets/metal-plates-normal.jpg" colorSpace="linear"/>
+    <s3dx:texture id="orm-tex" fn="image" href="assets/metal-plates-orm.jpg" colorSpace="linear"/>
+  </s3dx:textures>
+
+  <s3dx:materials>
+    <s3dx:material id="plate-metal"
+                   color="1 1 1 1"
+                   metalness="1"
+                   roughness="1"
+                   colorMap="url(#albedo-tex)"
+                   normalMap="url(#normal-tex)"
+                   ormMap="url(#orm-tex)"/>
+  </s3dx:materials>
+
+  <defs>
+    <g id="body">
+      <s3dx:box length="40" width="40" height="40"
+                fill="1 1 1 1" material="url(#plate-metal)"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="main" mode="solid" active="true">
+    <s3dx:use href="#body"/>
+  </s3dx:model>
+</svg>

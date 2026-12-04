@@ -1068,7 +1068,7 @@ Textures are document-level resources: material channels and host post-effects (
 ```xml
 <s3dx:textures>
   <s3dx:texture id="rust" fn="noise" scale="6" octaves="4" seed="2" resolution="256"/>
-  <s3dx:texture id="albedo-tex" fn="image" href="assets/tank-albedo.png"/>
+  <s3dx:texture id="albedo-tex" fn="image" href="assets/metal-plates-color.jpg"/>
 </s3dx:textures>
 ```
 
@@ -1291,7 +1291,8 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | Extended PBR scalars: transmission glass, clearcoat, emissive |
 | [draft-0.2-function-textures.svg3dx](../samples/draft-0.2/draft-0.2-function-textures.svg3dx) | Function textures: `noise` / `checker` / `stripes` → roughness / color |
 | [draft-0.2-texture-channels.svg3dx](../samples/draft-0.2/draft-0.2-texture-channels.svg3dx) | `gradient` / `dots` / `constant` / `normal-from-height`; `normalMap` / `emissiveMap` / `metalnessMap` |
-| [draft-0.2-materials-maps.svg3dxz](../samples/draft-0.2/draft-0.2-materials-maps.svg3dxz) | External image package: `colorMap` + `ormMap` (`main.svg3dx` + `assets/*.png`) |
+| [draft-0.2-materials-maps.svg3dx](../samples/draft-0.2/draft-0.2-materials-maps.svg3dx) | External image sidecars: `colorMap` + `normalMap` + `ormMap` (ambientCG MetalPlates006 under `assets/`) |
+| [draft-0.2-materials-maps.svg3dxz](../samples/draft-0.2/draft-0.2-materials-maps.svg3dxz) | Same recipe as a `.svg3dxz` package (`main.svg3dx` + `assets/*.jpg`) |
 | [draft-0.2-color.svg3dx](../samples/draft-0.2/draft-0.2-color.svg3dx) | Element `fill` color (attribute / CSS) |
 | [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + vendor NS: shell cylinder and side nozzle |
 | [draft-0.2-gltf.svg3dx](../samples/draft-0.2/draft-0.2-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |

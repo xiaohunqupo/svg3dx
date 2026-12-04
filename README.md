@@ -75,6 +75,7 @@ svg3dx/
 - Curves: [`line`](samples/draft-0.2/draft-0.2-line.svg3dx) / [`arc`](samples/draft-0.2/draft-0.2-arc.svg3dx) / [`path`](samples/draft-0.2/draft-0.2-path.svg3dx) / [`curves`](samples/draft-0.2/draft-0.2-curves.svg3dx)
 - Constructs: [`extrude`](samples/draft-0.2/draft-0.2-extrude.svg3dx) / [`revolve`](samples/draft-0.2/draft-0.2-revolve.svg3dx) / [`loft`](samples/draft-0.2/draft-0.2-loft.svg3dx) / [`sweep`](samples/draft-0.2/draft-0.2-sweep.svg3dx) / [`pipe`](samples/draft-0.2/draft-0.2-pipe.svg3dx)
 - Metadata (SVG `<metadata>` + vendor NS): [`metadata-oem-nozzle`](samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx)
+- External image textures: [`materials-maps`](samples/draft-0.2/draft-0.2-materials-maps.svg3dx) (+ [`.svg3dxz`](samples/draft-0.2/draft-0.2-materials-maps.svg3dxz); ambientCG MetalPlates006 sidecars)
 
 ## Goals
 

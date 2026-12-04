@@ -1068,7 +1068,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 ```xml
 <s3dx:textures>
   <s3dx:texture id="rust" fn="noise" scale="6" octaves="4" seed="2" resolution="256"/>
-  <s3dx:texture id="albedo-tex" fn="image" href="assets/tank-albedo.png"/>
+  <s3dx:texture id="albedo-tex" fn="image" href="assets/metal-plates-color.jpg"/>
 </s3dx:textures>
 ```
 
@@ -1291,7 +1291,8 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | 扩展 PBR 标量：透射玻璃、清漆、自发光 |
 | [draft-0.2-function-textures.svg3dx](../samples/draft-0.2/draft-0.2-function-textures.svg3dx) | 函数贴图：`noise` / `checker` / `stripes` → roughness / color |
 | [draft-0.2-texture-channels.svg3dx](../samples/draft-0.2/draft-0.2-texture-channels.svg3dx) | `gradient` / `dots` / `constant` / `normal-from-height`；`normalMap` / `emissiveMap` / `metalnessMap` |
-| [draft-0.2-materials-maps.svg3dxz](../samples/draft-0.2/draft-0.2-materials-maps.svg3dxz) | 外部图像贴图包：`colorMap` + `ormMap`（`main.svg3dx` + `assets/*.png`） |
+| [draft-0.2-materials-maps.svg3dx](../samples/draft-0.2/draft-0.2-materials-maps.svg3dx) | 外部图像 sidecar：`colorMap` + `normalMap` + `ormMap`（ambientCG MetalPlates006，`assets/`） |
+| [draft-0.2-materials-maps.svg3dxz](../samples/draft-0.2/draft-0.2-materials-maps.svg3dxz) | 同上配方的 `.svg3dxz` 包（`main.svg3dx` + `assets/*.jpg`） |
 | [draft-0.2-color.svg3dx](../samples/draft-0.2/draft-0.2-color.svg3dx) | 图元 `fill` 颜色（属性 / CSS） |
 | [draft-0.2-metadata-oem-nozzle.svg3dx](../samples/draft-0.2/draft-0.2-metadata-oem-nozzle.svg3dx) | SVG `<metadata>` + 厂商 NS：壳体圆柱与侧面管嘴 |
 | [draft-0.2-gltf.svg3dx](../samples/draft-0.2/draft-0.2-gltf.svg3dx) | `s3dx:gltf` + Stanford Bunny `.glb` |

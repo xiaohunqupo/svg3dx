@@ -10,7 +10,8 @@ cargo run -p svg3dx-core --example pack_svg3dxz -- --samples-dir path/to/svg3dx/
 
 Loose samples and packages both use document/package-relative `assets/…`. Each draft folder keeps its own `assets/` sidecars next to the `.svg3dx` files.
 
-This writes under each draft folder that has glTF samples:
+This writes under each draft folder that has matching loose samples:
 
 - `{draft}-gltf.svg3dxz` — `main.svg3dx` from `{draft}-gltf.svg3dx` + `assets/bunny.glb`
 - `{draft}-gltf-if.svg3dxz` — `main.svg3dx` from `{draft}-gltf-if.svg3dx` + `bunny.glb` / `bunny-lod0.glb`
+- `{draft}-materials-maps.svg3dxz` — from `{draft}-materials-maps.svg3dx` + `assets/metal-plates-*.jpg`
