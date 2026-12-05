@@ -8,7 +8,7 @@
 
 **svg3dx** is an open, XML-based format for parametric 3D geometry that extends SVG rather than replacing it. It keeps SVG's element structure, namespace model, and CSS-based styling, and adds a thin, well-defined layer for 3D primitives, parameters, logic, and display configuration.
 
-Namespace prefix: `s3dx` · Draft URI: `urn:s3dx:draft:0.1`
+Namespace prefix: `s3dx` · Trial URI: `urn:s3dx:draft:0.2` · Stable URI: `urn:s3dx:draft:0.1`
 
 ## Related libraries
 
@@ -26,7 +26,7 @@ Existing parametric CAD formats (Revit families, Glodon component editors, vendo
 ## Core design
 
 - **SVG-compatible by construction.** 3D elements live in a custom namespace (`urn:s3dx:draft:0.2`; draft 0.1 remains readable). Standard SVG renderers ignore them and continue to render any 2D content. Binding that namespace on the root enables 3D semantics. 3D transforms use `s3dx:transform`, leaving SVG's `transform` alone.
-- **Parameters via CSS custom properties.** Declare as `--name`, reference as `var(--name)`, and use CSS Values math functions (`calc` / `min` / `sin`, e.g. `calc(var(--D) - 10)`, `sin(var(--A))`). Document-wide defaults use `:root { --H: 100; }`; class rules can override. Loop injects `--loop-index` / `--loop-value`. **External params may only override direct `:root` literals** (no `var` / math-function calls); class-scoped or derived values cannot be rewritten from outside. Attribute names use lowerCamelCase (`length`, `lengthVec`).
+- **Parameters via CSS custom properties.** Declare as `--name`, reference as `var(--name)`, and use CSS Values math functions (`calc` / `min` / `sin`, e.g. `calc(var(--D) - 10)`, `sin(var(--A))`). Document-wide defaults use `:root { --H: 100; }`; class rules can override. Loop injects `--loop-index` / `--loop-value`. **External params may only override direct `:root` literals** (no `var` / math-function calls); class-scoped or derived values cannot be rewritten from outside. Attribute names use lowerCamelCase (`length`, `topDiameter`). Attitude is `s3dx:transform`.
 - **Logic through structure, not syntax.** Conditions are dedicated elements (`s3dx:if` / `s3dx:if-not`, attribute `test`). Loops are dedicated elements (`s3dx:loop-points`, `s3dx:loop-range`). Boolean operations are elements (`s3dx:bool-union` / `subtract` / `intersect`) with closed, order-based scoping. `<g>` is for grouping, naming, and parameter scope only.
 - **Kernel-agnostic.** The format describes geometry operations; evaluation is delegated to a backend (Open CASCADE, Manifold, etc.). The spec does not prescribe numerical precision.
 - **Display configuration, not cameras.** `<s3dx:model>` declares render mode (`solid` / `wireframe` / `hidden-line`) and which geometry to show. Viewpoint and projection are left to the host.
@@ -37,7 +37,7 @@ Existing parametric CAD formats (Revit families, Glodon component editors, vendo
 Draft numbers are specification versions. svg3dx-core, svg3dx-viewer, and svg3dx-studio version separately and record which draft they follow. The version plan is the [roadmap](docs/roadmap.en.md).
 
 - **Draft 0.1 (stable track)**: `urn:s3dx:draft:0.1` — existing samples and viewers keep working. This track adds no further primitives.
-- **Draft 0.2 (trial track)**: `urn:s3dx:draft:0.2` — features are tried in this draft and may be rewritten or removed. Positioning points, live references, and the animation subset are already in the draft. Implementations must accept both 0.1 and 0.2.
+- **Draft 0.2 (trial track)**: `urn:s3dx:draft:0.2` — features are tried in this draft and may be rewritten or removed. Frame-first sizes, `role="locator"`, the animation subset, CSS math functions, `s3dx:gltf`, and material/texture trials are in this draft. Positioning points and `ref(#id)` are withdrawn. Implementations must accept both 0.1 and 0.2.
 
 ## Repository layout
 

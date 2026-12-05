@@ -43,9 +43,17 @@
 
 ### 已写入
 
-- 定位点 `point` 与活引用 `ref(#id)`
-- 动画子集 `animate` / `animateTransform`（`from` / `to`）
+- frame-first：尺寸留在图元上，姿态写在 `s3dx:transform`（`matrix` / TRS）
+- `role="locator"` 位姿插座
+- 动画子集 `animate` / `animateTransform`（`from` / `to`，以及 `ease`）
 - CSS Values Level 4 数学函数（`min` / `max` / `clamp` / `sin` / `cos` 等；无单位角度按度）
+- `s3dx:gltf` 与分发包 `.svg3dxz`
+- 材质扩展标量、函数贴图、外部图像 `href`（禁止把像素嵌入正文）
+
+### 已撤掉
+
+- `<s3dx:point>` 与点属性中的 `ref(#id)`：试水后意义不大，不再回到核心。位姿用 `<g role="locator">` 与 `s3dx:transform`。
+- 图元上的姿态属性 `lengthVec` / `widthVec`，以及 `bottomCenterPt` / `topCenterPt`、`center`、`torusCenterPt`、`origin` / `normal` / `xDir`：试水后设计冗余。尺寸留在图元上，姿态只写 `s3dx:transform`。0.1 文档仍使用这些属性。
 
 ### 继续试做
 
@@ -58,7 +66,7 @@
 | 用现有注册表再走一遍厂商剖面 | 外挂命名空间能否挂上企业字段。字段表本身留到 0.3 |
 | 数学函数在真实配方中的用法 | 无单位按度是否够用；是否还要 `atan2` 以外的缺口 |
 
-贴图与完整 PBR、相机、导出 IFC、永久命名空间 URI 不进入本轮试水。它们不改变配方怎么写。
+相机、导出 IFC、永久命名空间 URI，以及把像素嵌进 XML，不进入本轮试水。扩展标量、函数贴图与外部图像 `href` 已写入本版。
 
 ### 结束条件
 
@@ -98,7 +106,7 @@
 
 ## 0.6 一致性与可检验
 
-建立正例、反例、警告三类测试集。写明求值器必须实现什么，以及宿主可以不做动画时钟和厂商语义。把 `.svg3dx` 与 `.svg3dxz` 从待定改为规定。
+建立正例、反例、警告三类测试集。写明求值器必须实现什么，以及宿主可以不做动画时钟和厂商语义。把已经定下的扩展名规则纳入测试集：配方文档可以是 `.svg` 或 `.svg3dx`，分发包必须是 `.svg3dxz`。
 
 ## 0.7 构造缺口
 

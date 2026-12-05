@@ -132,7 +132,7 @@ Geometry evaluation does **not** compute foreign-namespace / `<metadata>` attrib
 
 | `type` | Host may resolve as §2.6 expression |
 |--------|--------------------------------------|
-| `number`, `point`, `vector`, `matrix12` | Yes (`var` / `calc` / math; `point` may use `ref(#id)`) |
+| `number`, `point`, `vector`, `matrix12` | Yes (`var` / `calc` / math) |
 | `string`, `enum`, `boolean`, `path`, `href`, `color` | No — treat as literal (avoids parsing tags like `N1(calc)` as math) |
 
 The authored string stays in the DOM; resolution is a read-time view only.

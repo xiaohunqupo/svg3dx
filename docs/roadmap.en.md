@@ -43,9 +43,17 @@ Each trial ships with a sample and a removal condition written down first. A tri
 
 ### Already in the draft
 
-- Positioning point `point` and live `ref(#id)`
-- Animation subset `animate` / `animateTransform` (`from` / `to`)
+- Frame-first: sizes stay on the primitive; attitude is `s3dx:transform` (`matrix` / TRS)
+- `role="locator"` pose sockets
+- Animation subset `animate` / `animateTransform` (`from` / `to`, plus `ease`)
 - CSS Values Level 4 math functions (`min` / `max` / `clamp` / `sin` / `cos`, etc.; unitless angles as degrees)
+- `s3dx:gltf` and the `.svg3dxz` package
+- Extended material scalars, function textures, and external image `href` (embedding pixels in the document is forbidden)
+
+### Removed
+
+- `<s3dx:point>` and `ref(#id)` in point attributes: the trial did not earn a place in the core. Pose uses `<g role="locator">` and `s3dx:transform`.
+- Pose attributes on primitives — `lengthVec` / `widthVec`, and `bottomCenterPt` / `topCenterPt`, `center`, `torusCenterPt`, `origin` / `normal` / `xDir`: the trial showed the design was redundant. Sizes stay on the primitive; attitude is only `s3dx:transform`. Draft 0.1 documents still use those attributes.
 
 ### Still to try
 
@@ -58,7 +66,7 @@ Each trial ships with a sample and a removal condition written down first. A tri
 | One more pass of a vendor profile through the existing registry | Whether a foreign namespace can carry enterprise fields. The field tables themselves wait until 0.3 |
 | Math functions in real recipes | Whether unitless-as-degrees is enough; any gaps beyond `atan2` |
 
-Textures and full PBR, cameras, IFC export, and the permanent namespace URI are outside this round of trials. They do not change how a recipe is written.
+Cameras, IFC export, the permanent namespace URI, and embedding pixels in XML stay outside this round. Extended scalars, function textures, and external image `href` are already in this draft.
 
 ### Exit
 
@@ -98,7 +106,7 @@ Record the decisions that stay fixed after this pass: SVG compatibility, paramet
 
 ## 0.6 Conformance
 
-Build a test suite of valid documents, invalid documents, and expected warnings. State what an evaluator must implement, and that a host may omit the animation clock and vendor-field interpretation. Turn `.svg3dx` and `.svg3dxz` from open questions into specified forms.
+Build a test suite of valid documents, invalid documents, and expected warnings. State what an evaluator must implement, and that a host may omit the animation clock and vendor-field interpretation. Put the already decided extension rule into that suite: a recipe may be `.svg` or `.svg3dx`, and a package must be `.svg3dxz`.
 
 ## 0.7 Construction gaps
 

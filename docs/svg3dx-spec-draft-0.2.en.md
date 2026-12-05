@@ -10,7 +10,7 @@
 - Draft **0.1** (`urn:s3dx:draft:0.1`) is the **stable** track: existing samples and hosts may keep using it; implementations must accept both 0.1 and 0.2. Migration from 0.1 is in the **Migration** chapter at the end of this document.
 - Format name: `svg3dx`. Recommended namespace prefix: `s3dx`. Logo mark: `s3dx`; full title: `svg 3dx`.
 - This draft file is not guaranteed to parse in a formal release. Implementations must recognize the 3D namespace by URI, not by the prefix literal (recommended prefix `s3dx`).
-- The file extension is `.svg`, with 3D content marked by binding the 3D namespace on the root (see §1.1). A dedicated `.svg3dx` extension is under consideration for a formal release.
+- A recipe file uses either `.svg` or `.svg3dx`. 3D semantics are enabled by binding the 3D namespace on the root (see §1.1), not by the extension. A distribution package uses only `.svg3dxz` (see §3.3).
 - **Bilingual editions**: Chinese and English are maintained in parallel. XML element names, attribute names, and material keywords are English identifiers in both editions; the Chinese edition uses the official Chinese nouns from the vocabulary.
 
 ## 1. Document model
@@ -825,7 +825,7 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 - Evaluation emits a `gltf` primitive instruction with resolved `href` (and styles / transform). Loading and decoding the asset is a **host / render-stage** concern; the core evaluator does not meshing-decode glTF.
 - Boolean operands may be `gltf` if the kernel supports mesh booleans on the loaded triangles; otherwise skip + warning.
 - Recommended pattern for product families with non-uniform tessellated variants: `s3dx:if` + multiple `s3dx:gltf` hrefs (see §3.2.5).
-- **Package format `.svg3dxz`**: a ZIP (store / deflate). The package root MUST contain entry file **`main.svg3dx`** (XML recipe); sidecar assets (e.g. `.glb` / `.gltf`) live in the same package. Relative `href`s resolve against the package root (i.e. relative to `main.svg3dx`). Implementations SHOULD provide **byte-level** open / write for packages (`&[u8]` ↔ `{ main.svg3dx text, path→bytes sidecars }`); the host obtains and persists those bytes. glTF mesh decode remains a render-host concern. Standalone `.svg3dx` files remain valid.
+- **Package format `.svg3dxz`**: a ZIP (store / deflate). The package extension is only `.svg3dxz`. The package root MUST contain entry file **`main.svg3dx`** (XML recipe; that name is the entry inside the package); sidecar assets (e.g. `.glb` / `.gltf`) live in the same package. Relative `href`s resolve against the package root (i.e. relative to `main.svg3dx`). Implementations SHOULD provide **byte-level** open / write for packages (`&[u8]` ↔ `{ main.svg3dx text, path→bytes sidecars }`); the host obtains and persists those bytes. glTF mesh decode remains a render-host concern. An unpackaged recipe file uses either `.svg` or `.svg3dx`.
 
 ### 3.4 3D transform (`s3dx:transform`)
 
@@ -1266,7 +1266,7 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
    - Whether `loft` supports pointed sections (apex instead of `section`).
    - Whether Fillet / Chamfer / Shell “feature modifiers” enter as optional operators (SolidWorks has them; STEP/IFC exchange less often as parametric recipes).
 2. Whether the display `mode` set is enough (need `points`, `shaded-edges`, curve-specific `wire`, etc.).
-3. File extensions: document `.svg3dx`; distribution package `.svg3dxz` (ZIP, entry `main.svg3dx`, see §3.3).
+3. File extensions: a recipe uses `.svg` or `.svg3dx`; a distribution package uses only `.svg3dxz` (ZIP, entry `main.svg3dx`, see §0 and §3.3).
 4. Final form of the formal-release namespace URI.
 5. Whether arbitrary vector parameters also get component splitting (loop vectors are `--loop-value-x` / `-y` / `-z`) [TBD].
 6. Whether animation expands toward fuller SMIL alignment (`values` / `keyTimes`, event `begin`, `animateMotion`, etc.) [TBD].

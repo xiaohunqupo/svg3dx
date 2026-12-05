@@ -8,7 +8,7 @@
 
 **svg3dx** 是一种开放的、基于 XML 的参数化三维几何格式。它在 SVG 之上扩展，而非取而代之：保留 SVG 的元素结构、命名空间模型与 CSS 样式机制，并增加一层薄而明确的三维图元、参数、逻辑与显示配置。
 
-命名空间前缀：`s3dx` · 草案 URI：`urn:s3dx:draft:0.1`
+命名空间前缀：`s3dx` · 试水 URI：`urn:s3dx:draft:0.2` · 稳定轨 URI：`urn:s3dx:draft:0.1`
 
 ## 关联库
 
@@ -26,7 +26,7 @@
 ## 核心设计
 
 - **天生兼容 SVG。** 三维元素位于自定义命名空间（`urn:s3dx:draft:0.2`；0.1 稳定轨仍可读）。标准 SVG 渲染器会忽略它们，并继续渲染二维内容。根上绑定该命名空间即启用三维语义。三维变换写在 `s3dx:transform` 上，不占用 SVG 的 `transform`。
-- **用 CSS 自定义属性承载参数。** 声明写 `--name`，引用写 `var(--name)`，标量运算用 CSS Values 数学函数（`calc` / `min` / `sin` 等，如 `calc(var(--D) - 10)`、`sin(var(--A))`）。文档级默认用 `:root { --H: 100; }`，类规则可覆盖。循环注入 `--loop-index` / `--loop-value`。**外部传参只能覆盖 `:root` 中的直接字面量**（不含 `var` / 数学函数调用），类规则与派生量不可被外部改写。图元属性名采用 lowerCamelCase（如 `length`、`lengthVec`）。
+- **用 CSS 自定义属性承载参数。** 声明写 `--name`，引用写 `var(--name)`，标量运算用 CSS Values 数学函数（`calc` / `min` / `sin` 等，如 `calc(var(--D) - 10)`、`sin(var(--A))`）。文档级默认用 `:root { --H: 100; }`，类规则可覆盖。循环注入 `--loop-index` / `--loop-value`。**外部传参只能覆盖 `:root` 中的直接字面量**（不含 `var` / 数学函数调用），类规则与派生量不可被外部改写。图元属性名采用 lowerCamelCase（如 `length`、`topDiameter`）。姿态写在 `s3dx:transform` 上。
 - **用结构表达逻辑，而非塞进语法。** 条件是独立元素（`s3dx:if` / `s3dx:if-not`，属性 `test`）；循环是独立元素（`s3dx:loop-points`、`s3dx:loop-range`）；布尔运算是元素（`s3dx:bool-union` / `subtract` / `intersect`），作用域封闭、按文档顺序求值。`<g>` 只做分组、命名与参数作用域。
 - **与几何内核解耦。** 格式只描述几何操作；求值交给后端（Open CASCADE、Manifold 等）。规范不规定数值精度。
 - **配置显示，不定义相机。** `<s3dx:model>` 声明渲染模式（`solid` / `wireframe` / `hidden-line`）以及要显示的几何；视点与投影留给宿主。
@@ -37,7 +37,7 @@
 草案号是规范版本，与 svg3dx-core、svg3dx-viewer、svg3dx-studio 的软件版本分开。各软件使用自己的语义化版本，并注明所跟随的草案。版本计划见[路线图](docs/roadmap.md)。
 
 - **草案 0.1（稳定轨）**：`urn:s3dx:draft:0.1` — 现有样例与 viewer 可继续使用。本轨不再增加新图元。
-- **草案 0.2（试水轨）**：`urn:s3dx:draft:0.2` — 特性在本版试做，可能改写或撤掉。定位点、活引用与动画子集已写入。实现须兼读 0.1 与 0.2。
+- **草案 0.2（试水轨）**：`urn:s3dx:draft:0.2` — 特性在本版试做，可能改写或撤掉。frame-first 尺寸、`role="locator"`、动画子集、CSS 数学函数、`s3dx:gltf` 与材质/贴图试水已写入。定位点与 `ref(#id)` 已撤。实现须兼读 0.1 与 0.2。
 
 ## 仓库结构
 
