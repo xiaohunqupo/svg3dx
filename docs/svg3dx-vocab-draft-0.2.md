@@ -124,8 +124,11 @@
 | `topLength` | 顶边长度 | topLength |
 | `topWidth` | 顶边宽度 | topWidth |
 | `points` | 点列 | points |
+| `center` | 圆心 | center |
 | `from` | 起点 | from |
 | `to` | 终点 | to |
+| `major` | 优弧 | major |
+| `mid` | 弧上点 | mid |
 | `startAngle` | 起始角 | startAngle |
 | `role` | 角色 | role |
 | `dir` | 方向 | dir |
@@ -164,7 +167,9 @@
 | 标识符 | 中文名 | English | 用于 |
 |---|---|---|---|
 | `angles` | 角参数 | Angles | `arc` |
-| `ends` | 起终点 | Endpoints | `arc` |
+| `length` | 定长 | Fixed length | `line`（`form`；与属性 `length` 同名异位） |
+| `ends` | 起终点 | Endpoints | `arc` / `line` |
+| `three` | 三点 | Three-point | `arc` |
 | `polyline` | 折线 | Polyline | `path` |
 | `segments` | 曲线段 | Segments | `path` |
 | `inline` | 内联 | Inline | `pipe` 的 `form`（父上 `path=` 点列） |

@@ -392,40 +392,71 @@ Correspondence (non-normative):
 
 ##### `s3dx:line` (3D line segment)
 
+Like solids, evaluation normalizes to “local size + pose”: the local segment runs from the origin along **+X**. Prefer the length form for hand authoring / parameters; prefer the endpoints form for interchange and `path` joining.
+
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `from` | conditional | point | `0 0 0` | Start; as a `path` segment immediately after a previous segment, may be omitted (defaults to previous end) |
-| `to` | yes | point | `100 0 0` | End; must not coincide with start |
+| `form` | no | enum | see inference | `length` or `ends` |
+| `length` | conditional | number | `100` | **`length` form only**: extent along local **+X**; must be `> 0`; recommended default `100`. **Not used under `ends`** |
+| `from` | conditional | point | `0 0 0` | **`ends` only**: start; recommended default `0 0 0`. As a `path` segment immediately after a previous segment, may be omitted (defaults to previous end) |
+| `to` | conditional | point | `100 0 0` | **`ends` only**: end; recommended default `100 0 0`; must not coincide with start |
+
+**`form`**: the two forms are mutually exclusive. Inference when omitted: a non-empty `to` is present (or both `from` and `to`) → `ends`; otherwise → `length`.
+
+1. **`form="length"`**: local `0 0 0` → `length 0 0`; **`length` is required** (recommended default `100`); omit → no draw; overall attitude only via `s3dx:transform`. Recommended for standalone primitives.
+2. **`form="ends"`**: segment given by `from` / `to` (parent-local); **`to` is required**, and standalone primitives also require `from` (recommended defaults above); **do not write `length`** (length = \|to−from\|). On read, equivalent to the length form (pose aligns +X to that direction). Usual for converters and `path` children.
 
 ```xml
-<s3dx:line from="0 0 0" to="100 0 0"/>
+<s3dx:line form="length" length="100"/>
+
+<s3dx:line form="ends" from="0 0 0" to="100 0 0"/>
 ```
+
+Constraints: under `length`, extent must be `> 0`; under `ends`, coincident endpoints are degenerate (skip + warn), and a stray `length` should be ignored or stripped. As a `path` child, authors usually write `ends`; a `length` child still means origin→+X in path-local space (offset / turn via that segment’s own `s3dx:transform` if needed).
 
 ##### `s3dx:arc` (3D arc segment)
 
-The arc lies in the primitive’s local **XY** plane; overall attitude is expressed with `s3dx:transform`.
+The angles form corresponds to `line`’s length form (canonical local arc + `s3dx:transform`). The endpoints form is for interchange / `path` joining (center may be omitted → origin). The three-point form aligns with IFC `IfcArcIndex`-style start / on-arc / end exchange: the circumcenter is derived, and the sweep through `mid` selects minor, major, or semicircle.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `form` | no | enum | see inference | `angles` or `ends` |
-| `radius` | conditional | number | `100` | Radius; may be omitted under `form="ends"` and inferred from chord length |
-| `startAngle` | no | angle | `0` | **`angles`**: start angle; **0° = +X** |
-| `angle` | conditional | angle | `90` | **`angles`**: sweep angle (may be negative) |
-| `from` | conditional | point | — | **`ends`**: start (local **XY**) |
-| `to` | conditional | point | — | **`ends`**: end (local **XY**) |
+| `form` | no | enum | see inference | `angles` \| `ends` \| `three` |
+| `radius` | conditional | number | `100` | **`angles` only**. **Not used under `ends` / `three`** |
+| `startAngle` | conditional | angle | `0` | **`angles` only**: start angle; **0° = +X**; recommended default `0` |
+| `angle` | conditional | angle | `90` | **`angles` only**: sweep angle (may be negative); recommended default `90` |
+| `center` | no | point | `0 0 0` | **`ends` only**: center (parent-local; path-local when a `path` child); omit → `0 0 0` |
+| `from` | conditional | point | `100 0 0` | **`ends` / `three`**: start; recommended default `100 0 0` (matches `angles` `radius=100`, `startAngle=0`). Under **`ends`**, as a `path` segment immediately after a previous segment, may be omitted (defaults to previous end) |
+| `mid` | conditional | point | `70.710678 70.710678 0` | **`three` only**: a point on the arc (≠ endpoints; non-collinear); recommended default = midpoint of the 90° minor arc from `from` to `to` |
+| `to` | conditional | point | `0 100 0` | **`ends` / `three`**: end; recommended default `0 100 0` (matches `angles` sweep `90°`) |
+| `major` | no | boolean | `false` | **`ends` only**: `true` → major arc; omit / `false` → minor. Not for semicircle / full circle |
 
-**`form`**: the two forms are mutually exclusive. Inference: both `from` and `to` non-empty → `ends`; otherwise → `angles`.
+**`form`**: the three forms are mutually exclusive. Inference: non-empty `from`, `mid`, and `to` → `three`; else non-empty `to` and (non-empty `from` or non-empty `center`) without `mid` → `ends`; otherwise → `angles`.
 
-1. **`form="angles"`**: center at the origin; plane **XY**; `startAngle` / `angle` measured counterclockwise from **+X**.
-2. **`form="ends"`**: `from` / `to` in local **XY** (`z` should be `0`); center inferred in-plane from the origin; minor/major ambiguity may use `major="true"` [TBD]; default is the ≤180° minor arc.
+1. **`form="angles"`**: center at the local origin; plane **XY**; **rotation axis = local `+Z`**; `startAngle` / `angle` measured from **+X** about `+Z` by the right-hand rule (positive `angle` = counterclockwise). **`radius`, `startAngle`, and `angle` are required** (recommended defaults `100` / `0` / `90`); omit any → no draw. Recommended for standalone primitives and **full circles** (`angle="360"`); attitude via `s3dx:transform`. **No separate `s3dx:circle`**.
+2. **`form="ends"`**: parent-local `center` / `from` / `to`; **`to` is required**; `center` may be omitted (defaults to `0 0 0`); standalone primitives also require `from` (recommended default `100 0 0`); as a `path` child, `from` may be omitted to join the previous end; **do not write `radius`**. Rotation axis:
+
+   \[
+   \hat{n} = \mathrm{normalize}\bigl((P_{\mathrm{from}} - C) \times (P_{\mathrm{to}} - C)\bigr)
+   \]
+
+   (center→start) × (center→end), right-hand; collinear or zero → invalid. Default minor arc; `major="true"` selects major. **Exact semicircle / full circle** cannot use this form → use `angles` or `three` (semicircle) / `angles` (full circle).
+3. **`form="three"`**: parent-local `from` / `mid` / `to`; **all three required** (recommended defaults `100 0 0` / `70.710678 70.710678 0` / `0 100 0`, aligned with `angles` `radius=100`, `0°→90°` and the `ends` endpoint defaults); omit any → no draw. The circumcircle yields center and radius; the sweep runs from `from` through `mid` to `to` (minor / major / semicircle). Rotation axis = plane normal, oriented so the right-hand sweep passes through `mid`. Collinear or coincident points → invalid. Aligns with IFC `IfcArcIndex`; **full circles still use `angles`**.
 
 ```xml
 <s3dx:arc form="angles" radius="100" startAngle="0" angle="90"/>
+<s3dx:arc form="angles" radius="100" startAngle="0" angle="360"/>
 
-<s3dx:arc form="ends" radius="50" from="100 0 0" to="150 50 0"/>
+<!-- center omitted → origin -->
+<s3dx:arc form="ends" from="100 0 0" to="0 100 0"/>
+<s3dx:arc form="ends" major="true" from="100 0 0" to="0 100 0"/>
+
+<!-- Recommended defaults: same 90° minor arc about the origin as angles / ends above -->
+<s3dx:arc form="three" from="100 0 0" mid="70.710678 70.710678 0" to="0 100 0"/>
+<!-- Semicircle (mid off the diameter) -->
+<s3dx:arc form="three" from="100 0 0" mid="0 100 0" to="-100 0 0"/>
 ```
 
-Constraints: `radius > 0`; `|angle| = 0` is degenerate (skip + warn); a full circle may use `angle="360"`.
+Constraints: under `angles`, radius must be `> 0`; `|angle| = 0` is degenerate (skip + warn). Under `ends`, \|from−center\| and \|to−center\| must match (suggested tolerance ≤ 1e-6 × characteristic size, or warn and use the mean); stray `radius` / `mid` should be ignored or stripped. Under `three`, `from`/`mid`/`to` are all required, pairwise distinct, and non-collinear; \|from−C\|, \|to−C\|, and \|mid−C\| must agree within tolerance.
 
 ##### `s3dx:path` (composite 3D curve / trajectory)
 
@@ -448,10 +479,10 @@ Segment continuity: each segment’s start must equal the previous end (suggeste
 ```xml
 <!-- Trajectory itself includes an arc segment (curve-path geometry) -->
 <s3dx:path form="segments">
-  <s3dx:line from="0 0 0" to="100 0 0"/>
-  <s3dx:arc form="ends" radius="50"
-            from="100 0 0" to="150 50 0"/>
-  <s3dx:line from="150 0 50" to="150 0 100"/>
+  <s3dx:line form="ends" from="0 0 0" to="100 0 0"/>
+  <s3dx:arc form="ends" center="100 0 50"
+            from="100 0 0" to="150 0 50"/>
+  <s3dx:line form="ends" from="150 0 50" to="150 0 100"/>
 </s3dx:path>
 
 <!-- Polyline trajectory; for sweep/pipe, face joining at corners is filled by outer/inner corner -->
@@ -800,8 +831,8 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 | `pyramid` | length, width, height | topLength, topWidth |
 | `prism` | points, height | — |
 | `sector-cylinder` | diameter, height | angle |
-| `line` | to | from |
-| `arc` | form picks one side | form=`angles` (radius, startAngle, angle) \| `ends` (from, to; optional radius) |
+| `line` | form picks one side | form=`length` (required length) \| `ends` (from, to; no length) |
+| `arc` | form picks one side | form=`angles` (radius, startAngle, angle) \| `ends` (to; optional center/from/major; center defaults to origin) \| `three` (from, mid, to) |
 | `path` | one side per form | form=`polyline` (points) \| `segments` (children: `line` / `arc`) |
 | `extrude` | length | dir; exactly 1 × `<s3dx:section>` |
 | `revolve` | — | angle, solid; exactly 1 × `<s3dx:section>` (pose via section transform / default XOZ; CCW about body +Z) |
@@ -1258,7 +1289,7 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 
 1. Beyond the core primitives (see §3.2), still open:
    - Whether `path` gains spline / helix child segments (`spline` / `helix`).
-   - Whether `arc` major-arc ambiguity (`major`) and three-point arcs (start / on-arc / end, aligned with IFC `IfcArcIndex`) enter the core.
+   - (Settled) `arc form="three"` three-point arcs; semicircle via `three` or `angles`; full circle via `angles` only; no separate `s3dx:circle`; `ends` major arcs use `major`.
    - Compliance level for `A`/`C`/`Q` in `<path d>` inside `section`.
    - Whether multi-section-along-path `sweep` (guides / IFC SectionedSolid) enters the core.
    - Whether sector-torus sweep start orientation gains `refDir`.
@@ -1281,8 +1312,8 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` rotating a mechanism arm |
 | [draft-0.2-math-expr.svg3dx](../samples/draft-0.2/draft-0.2-math-expr.svg3dx) | Math functions: `sin` / `cos` bolt circle, `min` / `clamp` |
 | [draft-0.2-example.svg3dx](../samples/draft-0.2/draft-0.2-example.svg3dx) | Parameters, booleans, conditionals, `loop-*`, multi-model, 2D annotation |
-| [draft-0.2-line.svg3dx](../samples/draft-0.2/draft-0.2-line.svg3dx) | `s3dx:line` |
-| [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc` (angle params / endpoints) |
+| [draft-0.2-line.svg3dx](../samples/draft-0.2/draft-0.2-line.svg3dx) | `s3dx:line`: `length` (local +X / transform) and `ends` (from/to) |
+| [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc`: `angles` (incl. semi/full), `ends` (minor/`major`), `three` (from/mid/to) |
 | [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
 | [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | Curves + `pipe` along a curve |
 | [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + pose / composite trajectory |

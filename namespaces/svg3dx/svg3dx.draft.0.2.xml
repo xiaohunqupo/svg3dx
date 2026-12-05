@@ -106,18 +106,33 @@
   <!-- ===== Curves ===== -->
   <element name="line" title="Line" title-zh="直线"
            mount="#assembly path" children="none" extends="drawable">
-    <attr name="from" type="point" use="required" default="0 0 0" title-zh="起点"/>
-    <attr name="to" type="point" use="required" default="100 0 0" title-zh="终点"/>
+    <attr name="form" type="enum" use="optional" enum="length ends" default="length"
+          enum-display="Fixed length Endpoints" enum-display-zh="定长 起终点" title-zh="形式"/>
+    <attr name="length" type="number" use="optional" default="100" title-zh="长度"/>
+    <attr name="from" type="point" use="optional" default="0 0 0" title-zh="起点"/>
+    <attr name="to" type="point" use="optional" default="100 0 0" title-zh="终点"/>
   </element>
 
   <element name="arc" title="Arc" title-zh="圆弧"
            mount="#assembly path" children="none" extends="drawable">
-    <attr name="form" type="enum" use="optional" enum="angles ends" default="angles" title-zh="形式"/>
+    <attr name="form" type="enum" use="optional" enum="angles ends three" default="angles"
+          enum-display="Angles Endpoints Three-point"
+          enum-display-zh="角参数 起终点 三点" title-zh="形式"/>
     <attr name="radius" type="number" use="optional" default="100" title-zh="半径"/>
     <attr name="startAngle" type="number" use="optional" default="0" title-zh="起始角"/>
     <attr name="angle" type="number" use="optional" default="90" title-zh="角度"/>
-    <attr name="from" type="point" use="optional" title-zh="起点"/>
-    <attr name="to" type="point" use="optional" title-zh="终点"/>
+    <!--
+      Form-side required (editors seed defaults when the form is active):
+      angles → radius/startAngle/angle (100/0/90)
+      ends   → to (center omit→0 0 0; from omit on path join)
+      three  → from/mid/to (100 0 0 / 70.710678 70.710678 0 / 0 100 0)
+      The three recommended points match angles 0°→90° at r=100 and ends from/to.
+    -->
+    <attr name="center" type="point" use="optional" default="0 0 0" title-zh="圆心"/>
+    <attr name="from" type="point" use="optional" default="100 0 0" title-zh="起点"/>
+    <attr name="mid" type="point" use="optional" default="70.710678 70.710678 0" title-zh="弧上点"/>
+    <attr name="to" type="point" use="optional" default="0 100 0" title-zh="终点"/>
+    <attr name="major" type="boolean" use="optional" default="false" title-zh="优弧"/>
   </element>
 
   <element name="path" title="Path" title-zh="路径"

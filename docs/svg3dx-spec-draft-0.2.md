@@ -395,40 +395,71 @@
 
 ##### `s3dx:line`（三维直线段）
 
+与体元一样，求值归一为「局部尺寸 + 位姿」：局部线段自原点沿 **+X**。手写 / 参数化用定长形；交换与 `path` 接棒用起终点形。
+
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `from` | 条件 | 点 | `0 0 0` | 起点；作为 `path` 子段且紧接上一段时，可省略（默认接上一段终点） |
-| `to` | 是 | 点 | `100 0 0` | 终点；不得与起点重合 |
+| `form` | 否 | 枚举 | 见推断 | `length`（定长）或 `ends`（起终点） |
+| `length` | 条件 | 数字 | `100` | **仅 `length` 形**：沿局部 **+X** 的长度；须 `> 0`；推荐默认 `100`。**`ends` 不使用** |
+| `from` | 条件 | 点 | `0 0 0` | **仅 `ends`**：起点；推荐默认 `0 0 0`。作为 `path` 子段且紧接上一段时，可省略（默认接上一段终点） |
+| `to` | 条件 | 点 | `100 0 0` | **仅 `ends`**：终点；推荐默认 `100 0 0`；不得与起点重合 |
+
+**`form`**：两种写法互斥。缺省推断：存在非空 `to`（或同时有非空 `from` 与 `to`）→ `ends`，否则 → `length`。
+
+1. **`form="length"`**：局部 `0 0 0` → `length 0 0`；**须写 `length`**（推荐默认 `100`）；缺省不绘制；整体姿态只写 `s3dx:transform`。独立图元的推荐写法。
+2. **`form="ends"`**：以 `from` / `to` 给出线段（父局部坐标）；**须写 `to`，独立图元还须写 `from`**（推荐默认如上）；**不写 `length`**（长度 = \|to−from\|）。读入后等价于定长形（位姿将 +X 对准该方向）。转换器与 `path` 子段常用此形。
 
 ```xml
-<s3dx:line from="0 0 0" to="100 0 0"/>
+<s3dx:line form="length" length="100"/>
+
+<s3dx:line form="ends" from="0 0 0" to="100 0 0"/>
 ```
+
+约束：`length` 形下长度须 `> 0`；`ends` 下起终点重合视为退化（跳过 + 警告），多余的 `length` 应忽略或剥离。作为 `path` 子段时通常写 `ends`；`length` 形在路径局部仍表示原点→+X（若需偏置或转向，写该段自己的 `s3dx:transform`）。
 
 ##### `s3dx:arc`（三维圆弧段）
 
-圆弧落在图元局部 **XY** 平面；整体姿态由 `s3dx:transform` 表达。
+角参数形对应 `line` 的定长形（局部规范圆弧 + `s3dx:transform`）；起终点形对应交换 / `path` 接棒（圆心可省略，默认原点）；三点形对齐 IFC `IfcArcIndex` 等「起 / 弧上点 / 终」交换，圆心由三点外接圆求出，并由此选定劣弧或优弧（含半圆）。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `form` | 否 | 枚举 | 见推断 | `angles`（角参数）或 `ends`（起终点） |
-| `radius` | 条件 | 数字 | `100` | 半径；`form="ends"` 时可省略并由弦长校核 |
-| `startAngle` | 否 | 角度 | `0` | **`angles`**：起点角；**0° = +X** |
-| `angle` | 条件 | 角度 | `90` | **`angles`**：扫掠角（可负） |
-| `from` | 条件 | 点 | — | **`ends`**：起点（局部 **XY**） |
-| `to` | 条件 | 点 | — | **`ends`**：终点（局部 **XY**） |
+| `form` | 否 | 枚举 | 见推断 | `angles`（角参数）\| `ends`（圆心 + 起终点）\| `three`（起点 + 弧上点 + 终点） |
+| `radius` | 条件 | 数字 | `100` | **仅 `angles`**：半径。**`ends` / `three` 不使用** |
+| `startAngle` | 条件 | 角度 | `0` | **仅 `angles`**：起点角；**0° = +X**；推荐默认 `0` |
+| `angle` | 条件 | 角度 | `90` | **仅 `angles`**：扫掠角（可负）；推荐默认 `90` |
+| `center` | 否 | 点 | `0 0 0` | **仅 `ends`**：圆心（父局部；`path` 子段时即路径局部）；省略 = `0 0 0` |
+| `from` | 条件 | 点 | `100 0 0` | **`ends` / `three`**：起点；推荐默认 `100 0 0`（对齐 `angles` 的 `radius=100`、`startAngle=0`）。**`ends`** 作为 `path` 子段且紧接上一段时，可省略（默认接上一段终点） |
+| `mid` | 条件 | 点 | `70.710678 70.710678 0` | **仅 `three`**：弧上一点（须异于起终点，三点不共线）；推荐默认 = 自 `from` 到 `to` 的 90° 劣弧中点 |
+| `to` | 条件 | 点 | `0 100 0` | **`ends` / `three`**：终点；推荐默认 `0 100 0`（对齐 `angles` 扫掠 `90°`） |
+| `major` | 否 | 布尔 | `false` | **仅 `ends`**：`true` 取优弧；省略 / `false` 取劣弧。半圆 / 整圆不适用 |
 
-**`form`**：两种写法互斥。缺省推断：同时有非空 `from` 与 `to` → `ends`，否则 → `angles`。
+**`form`**：三种写法互斥。缺省推断：非空 `from` + `mid` + `to` → `three`；否则非空 `to` 且（非空 `from` 或非空 `center`）且无 `mid` → `ends`；其余 → `angles`。
 
-1. **`form="angles"`**：圆心在原点；平面 **XY**；`startAngle` / `angle` 自 **+X** 逆时针计量。
-2. **`form="ends"`**：`from` / `to` 写在局部 **XY**（`z` 分量宜为 `0`）；圆心由原点在平面内推断；劣弧 / 优弧歧义时附加 `major="true"`【待定】，默认 ≤180° 劣弧。
+1. **`form="angles"`**：圆心在局部原点；平面 **XY**；**旋转轴为局部 `+Z`**；`startAngle` / `angle` 自 **+X** 按右手系绕 `+Z` 计量（正 `angle` = 逆时针）。该形下**须写 `radius`、`startAngle`、`angle`**（推荐默认 `100` / `0` / `90`）；缺一不绘制。独立图元与**整圆**（`angle="360"`）的推荐写法；整体姿态用 `s3dx:transform`。**不另设** `s3dx:circle`。
+2. **`form="ends"`**：父局部的 `center` / `from` / `to` 定义圆弧（交换与 `path` 接棒）；**须写 `to`**；`center` 可省略（默认 `0 0 0`）；独立图元还须写 `from`（推荐默认 `100 0 0`），作为 `path` 子段时可省略 `from` 以接上一段终点；**不写 `radius`**。**旋转轴**：
+
+   \[
+   \hat{n} = \mathrm{normalize}\bigl((P_{\mathrm{from}} - C) \times (P_{\mathrm{to}} - C)\bigr)
+   \]
+
+   （圆心→起点）×（圆心→终点），右手系；共线或零向量 → 无效。缺省劣弧；`major="true"` 取优弧。**恰好半圆 / 整圆**无法用本形（对径或起终点重合）→ 改用 `angles` 或 `three`（半圆）/ `angles`（整圆）。
+3. **`form="three"`**：父局部的 `from` / `mid` / `to` 定义圆弧；**须写三者**（推荐默认 `100 0 0` / `70.710678 70.710678 0` / `0 100 0`，与 `angles` 的 `radius=100`、`0°→90°` 及 `ends` 的起终点推荐对齐）；缺一不绘制。三点外接圆给出圆心与半径；扫掠自 `from` 经 `mid` 到 `to`（自动劣弧 / 优弧 / 半圆）。**旋转轴**取三点平面法向，取向使扫掠按右手系经过 `mid`。三点共线、任两点重合 → 无效。对齐 IFC `IfcArcIndex`；**整圆仍用 `angles`**。
 
 ```xml
 <s3dx:arc form="angles" radius="100" startAngle="0" angle="90"/>
+<s3dx:arc form="angles" radius="100" startAngle="0" angle="360"/>
 
-<s3dx:arc form="ends" radius="50" from="100 0 0" to="150 50 0"/>
+<!-- center omitted → origin -->
+<s3dx:arc form="ends" from="100 0 0" to="0 100 0"/>
+<s3dx:arc form="ends" major="true" from="100 0 0" to="0 100 0"/>
+
+<!-- 推荐默认：与上列 angles / ends 同为原点处 90° 劣弧 -->
+<s3dx:arc form="three" from="100 0 0" mid="70.710678 70.710678 0" to="0 100 0"/>
+<!-- 半圆（mid 在直径一侧） -->
+<s3dx:arc form="three" from="100 0 0" mid="0 100 0" to="-100 0 0"/>
 ```
 
-约束：`radius > 0`；`|angle|` 为 0 视为退化（跳过 + 警告）；整圆可用 `angle="360"`。
+约束：`angles` 下半径须 `> 0`，`|angle| = 0` 视为退化（跳过 + 警告）；`ends` 下 \|from−center\| 与 \|to−center\| 须相等（实现容差建议 ≤ 1e-6 × 特征尺寸，或警告并取均值），多余的 `radius` / `mid` 应忽略或剥离；`three` 下 `from`/`mid`/`to` 均必写且互异、不共线，求得的 \|from−C\|、\|to−C\|、\|mid−C\| 在容差内一致。
 
 ##### `s3dx:path`（复合三维曲线 / 轨迹）
 
@@ -451,10 +482,10 @@
 ```xml
 <!-- 轨迹本身含圆弧段（曲线路径几何） -->
 <s3dx:path form="segments">
-  <s3dx:line from="0 0 0" to="100 0 0"/>
-  <s3dx:arc form="ends" radius="50"
-            from="100 0 0" to="150 50 0"/>
-  <s3dx:line from="150 0 50" to="150 0 100"/>
+  <s3dx:line form="ends" from="0 0 0" to="100 0 0"/>
+  <s3dx:arc form="ends" center="100 0 50"
+            from="100 0 0" to="150 0 50"/>
+  <s3dx:line form="ends" from="150 0 50" to="150 0 100"/>
 </s3dx:path>
 
 <!-- 折线轨迹；若用于扫掠体/圆管，折角处的面衔接由外角/内角自动补 -->
@@ -803,8 +834,8 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 | `pyramid` | length, width, height | topLength, topWidth |
 | `prism` | points, height | — |
 | `sector-cylinder` | diameter, height | angle |
-| `line` | to | from |
-| `arc` | form 决定一侧 | form=`angles`（radius, startAngle, angle）\|`ends`（from, to；可选 radius） |
+| `line` | form 决定一侧 | form=`length`（必写 length）\|`ends`（from, to；无 length） |
+| `arc` | form 决定一侧 | form=`angles`（radius, startAngle, angle）\|`ends`（to；可选 center/from/major；center 默认原点）\|`three`（from, mid, to） |
 | `path` | form 决定一侧 | form=`polyline`（points）\|`segments`（子：`line` / `arc`） |
 | `extrude` | length | dir；恰好 1 × `<s3dx:section>` |
 | `revolve` | — | angle, solid；恰好 1 × `<s3dx:section>`（位姿在 section 的 transform / 缺省 XOZ；绕体 +Z 逆时针） |
@@ -1275,7 +1306,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 
 1. 核心图元（见 3.2）之外仍待定：
    - `path` 是否增加样条 / 螺旋子段（`spline` / `helix`）。
-   - `arc` 优弧歧义（`major`）与三点弧（起/弧上点/终，对齐 IFC `IfcArcIndex`）是否纳入。
+   - （已定）`arc form="three"` 三点弧；半圆可用 `three` 或 `angles`；整圆仅 `angles`；不单列 `s3dx:circle`；`ends` 优弧用 `major`。
    - `section` 内 `<path d>` 对 `A`/`C`/`Q` 的合规要求级别。
    - `sweep` 多截面沿路径（引导线 / IFC SectionedSolid）是否进入核心。
    - `torus` 扇环扫掠起始方位是否增加 `refDir`。
@@ -1298,8 +1329,8 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | [draft-0.2-animate-transform.svg3dx](../samples/draft-0.2/draft-0.2-animate-transform.svg3dx) | `s3dx:animateTransform` 旋转机构臂 |
 | [draft-0.2-math-expr.svg3dx](../samples/draft-0.2/draft-0.2-math-expr.svg3dx) | 数学函数：`sin` / `cos` 圆周阵列，`min` / `clamp` |
 | [draft-0.2-example.svg3dx](../samples/draft-0.2/draft-0.2-example.svg3dx) | 参数、布尔、条件、`loop-*`、多模型、二维标注 |
-| [draft-0.2-line.svg3dx](../samples/draft-0.2/draft-0.2-line.svg3dx) | `s3dx:line` |
-| [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc`（角参数 / 起终点） |
+| [draft-0.2-line.svg3dx](../samples/draft-0.2/draft-0.2-line.svg3dx) | `s3dx:line`：`length`（局部 +X / transform）与 `ends`（from/to） |
+| [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc`：`angles`（含半圆/整圆）、`ends`（劣弧/`major`）、`three`（起/弧上点/终） |
 | [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
 | [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
 | [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |

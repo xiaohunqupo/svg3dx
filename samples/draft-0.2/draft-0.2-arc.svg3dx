@@ -5,17 +5,60 @@
      xmlns:s3dx="urn:s3dx:draft:0.2">
 
   <style>
-    :root { --radius: 80; --angle: 120; }
+    :root {
+      --r: 80;
+      --sweep: 120;
+    }
   </style>
 
   <defs>
     <g id="main">
-      <!-- Angle form -->
-      <s3dx:arc form="angles" radius="var(--radius)" startAngle="0" angle="var(--angle)"/>
-      <!-- from/to form (minor arc in YZ plane) -->
-      <s3dx:arc form="ends" radius="60"
-                from="0 0 40" to="0 60 100"
-                s3dx:transform="matrix(0 0 1 0 1 0 0 0 1 0 0 100)"/>
+      <!--
+        form="angles": local XY about origin, axis +Z (right-hand).
+        Required: radius, startAngle, angle. Full circle = angle 360 (no s3dx:circle).
+      -->
+      <g id="angles-forms">
+        <s3dx:arc form="angles" radius="var(--r)" startAngle="0" angle="var(--sweep)"/>
+        <s3dx:arc form="angles" radius="var(--r)" startAngle="0" angle="180"
+                  s3dx:transform="translate(200 0 0)"/>
+        <s3dx:arc form="angles" radius="60" startAngle="0" angle="360"
+                  s3dx:transform="translate(400 0 0)"/>
+      </g>
+
+      <!--
+        form="ends": explicit center + from + to; axis = (from−C)×(to−C).
+        Default minor arc; major="true" takes the long sweep (same endpoints).
+      -->
+      <g id="ends-forms" s3dx:transform="translate(0 0 200)">
+        <!-- center omitted → origin; same 90° as angles -->
+        <s3dx:arc form="ends" from="100 0 0" to="0 100 0"/>
+        <s3dx:arc form="ends" major="true" from="100 0 0" to="0 100 0"
+                  s3dx:transform="translate(220 0 0)"/>
+        <!-- Path-style elbow (explicit non-origin center, no radius) -->
+        <s3dx:arc form="ends"
+                  center="400 0 80" from="400 0 0" to="480 0 80"/>
+      </g>
+
+      <!--
+        form="three": from / mid / to required (IfcArcIndex-style).
+        Recommended defaults align with angles 100/0/90 and ends from/to.
+      -->
+      <g id="three-forms" s3dx:transform="translate(0 220 0)">
+        <s3dx:arc form="three"
+                  from="100 0 0"
+                  mid="70.710678 70.710678 0"
+                  to="0 100 0"/>
+        <!-- Semicircle: mid off the diameter (ends cannot do exact 180°) -->
+        <s3dx:arc form="three"
+                  from="100 0 0" mid="0 100 0" to="-100 0 0"
+                  s3dx:transform="translate(220 0 0)"/>
+        <!-- Major via mid on the long way -->
+        <s3dx:arc form="three"
+                  from="100 0 0"
+                  mid="-70.710678 -70.710678 0"
+                  to="0 100 0"
+                  s3dx:transform="translate(440 0 0)"/>
+      </g>
     </g>
   </defs>
 

@@ -10,19 +10,19 @@
 
   <defs>
     <g id="main">
-      <s3dx:line from="0 0 0" to="100 0 0" fill="#3366cc"/>
-      <s3dx:line from="100 0 0" to="100 0 100" fill="#3366cc"/>
+      <s3dx:line form="ends" from="0 0 0" to="100 0 0" fill="#3366cc"/>
+      <s3dx:line form="ends" from="100 0 0" to="100 0 100" fill="#3366cc"/>
       <s3dx:cylinder diameter="20" height="100"
                      s3dx:transform="rotate(0 90 0)"
                      fill="#88aacc"/>
       <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 100" fill="#cc6633"/>
 
       <g id="shell-top" role="locator" s3dx:transform="translate(0 0 var(--H))">
-        <s3dx:line from="0 0 0" to="0 0 80" fill="#228822"/>
+        <s3dx:line form="ends" from="0 0 0" to="0 0 80" fill="#228822"/>
       </g>
 
       <g role="locator" s3dx:transform="translate(0 150 0)">
-        <s3dx:line from="0 0 0" to="80 0 40" fill="#228822"/>
+        <s3dx:line form="ends" from="0 0 0" to="80 0 40" fill="#228822"/>
       </g>
     </g>
   </defs>
