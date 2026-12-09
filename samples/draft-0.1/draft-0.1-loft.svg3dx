@@ -12,7 +12,7 @@
 
   <defs>
     <g id="main">
-      <!-- ========== blend：形状趋近律（中心匀速上升，形状按 f(t) 变） ========== -->
+      <!-- ========== blend：形状趋近律（中心匀速推进；只改轮廓何时变，不改侧面法向） ========== -->
       <!-- 1. linear -->
       <s3dx:loft solid="true" blend="linear"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 0 0 0)">

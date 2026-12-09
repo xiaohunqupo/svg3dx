@@ -166,7 +166,7 @@
            mount="#assembly" children="section" extends="drawable">
     <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体"/>
     <attr name="blend" type="enum" use="optional" default="linear"
-          enum="linear sine cosine tan cotan" title-zh="混合"/>
+          enum="linear sine cosine tan cotan" title="Approach law" title-zh="趋近律"/>
   </element>
 
   <element name="sweep" title="Sweep" title-zh="扫掠体"

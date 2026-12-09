@@ -534,7 +534,7 @@ Allowed children in draft 0.2 (at least one; **2D shapes only** — bool / condi
 
 | Child | Notes |
 |---|---|
-| `<path d="…">` | SVG path; 0.1 implementations must support at least `M`/`L`/`H`/`V`/`Z` (and relative forms); `C`/`S`/`Q`/`T`/`A` are recommended (flattened to polylines for solid construction) |
+| `<path d="…">` | SVG path; must support `M`/`L`/`H`/`V`/`Z` (and relative forms); `C`/`S`/`Q`/`T`/`A` are recommended (flattened to polylines for solid construction) |
 | `<circle cx cy r>` | Circle |
 | `<ellipse cx cy rx ry>` | Ellipse |
 | `<polygon points="x1 y1 …">` | Closed polyline (2D point list) |
@@ -542,6 +542,8 @@ Allowed children in draft 0.2 (at least one; **2D shapes only** — bool / condi
 | `<rect x y width height>` | Axis-aligned rectangle |
 
 With multiple 2D shapes: each participates **independently** in the parent construct (for `revolve`, all are revolved together). Do not union / boolean them; evaluate each in document order.
+
+**Profile side shading (`extrude` / `revolve` / `loft`)**: vertex normals along the extruded / revolved / lofted side follow path-segment type — smooth within one curve run (`circle` / `ellipse`, consecutive `A` arcs, and consecutive `C`/`S` or `Q`/`T`); hard at joins between a curve run and a line edge, and at corners between distinct line edges. Caps (when present) meet the side with a hard rim. This constrains shading continuity only; it does not change profile geometry.
 
 Trajectory uses `<s3dx:path>` (see §3.2.3): polyline `points` or `line`/`arc` segments. Face joining at `sweep` / `pipe` corners is separate — see outer / inner corner.
 
@@ -603,13 +605,13 @@ Loft does **not** need a sweep-style “corner type”: adjacent sections have n
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `solid` | no | boolean | `true` | Whether to close as a solid |
-| `blend` | no | enum | `linear` | **Approach law** for shape transition between sections (below) |
+| `blend` | no | enum | `linear` | **Approach law** for shape transition between sections (below); does **not** change side vertex normals |
 
 Children: at least two `<s3dx:section>` elements, in document order as the section sequence.
 
 **Approach law `blend` (profile-shape transition)**
 
-Between adjacent sections, pose / center advances **uniformly** in parameter \(t \in [0,1]\); profile-shape interpolation weight is \(s = f(t)\) with \(f(0)=0\), \(f(1)=1\). `blend` only changes *when* the shape morphs, not how the section center travels:
+Between adjacent sections, pose / center advances **uniformly** in parameter \(t \in [0,1]\); profile-shape interpolation weight is \(s = f(t)\) with \(f(0)=0\), \(f(1)=1\). `blend` changes **only** how the side surface bends / *when* the profile morphs along the loft parameter — **not** how the section center travels, and **not** vertex normals or hard / soft shading:
 
 | Value | \(f(t)\) | Shape |
 |---|---|---|
@@ -621,9 +623,10 @@ Between adjacent sections, pose / center advances **uniformly** in parameter \(t
 
 Constraints and implementation:
 
-- draft 0.2 **must** support all five above; unknown values fall back to `linear` + warning.
+- Draft 0.2 **must** support all five above; unknown values fall back to `linear` + warning.
 - With multiple sections, the approach law applies **between each adjacent pair**.
-- Guide-curve / centerline loft (SolidWorks guide / centerline loft) is not in the 0.1 core.
+- Side-normal joining follows `<s3dx:section>` “Profile side shading” above: smooth across circles / ellipses and consecutive arcs; hard at arc↔line joins. The `blend` value does not affect that rule.
+- Guide-curve / centerline loft (SolidWorks guide / centerline loft) is not in the 0.2 core.
 
 ```xml
 <s3dx:loft solid="true" blend="linear">
