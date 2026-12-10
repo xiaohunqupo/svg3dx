@@ -91,8 +91,8 @@
 
   <element name="prism" title="Prism" title-zh="棱柱"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="points" type="string" use="required"
-          default="0 0 0  100 0 0  100 100 0  0 100 0" title-zh="点列"/>
+    <attr name="sides" type="number" use="required" default="6" title-zh="棱数"/>
+    <attr name="radius" type="number" use="required" default="50" title-zh="外接圆半径"/>
     <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
   </element>
 

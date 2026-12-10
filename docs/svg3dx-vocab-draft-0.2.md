@@ -116,6 +116,7 @@
 | `height` | 高度 | height |
 | `diameter` | 直径 | diameter |
 | `radius` | 半径 | radius |
+| `sides` | 棱数 | sides |
 | `bottomDiameter` | 底面直径 | bottomDiameter |
 | `topDiameter` | 顶面直径 | topDiameter |
 | `diameter1` | 主直径 | diameter1 |

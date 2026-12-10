@@ -5,13 +5,12 @@
      xmlns:s3dx="urn:s3dx:draft:0.2">
 
   <style>
-    :root { --height: 80; }
+    :root { --sides: 6; --radius: 50; --height: 80; }
   </style>
 
   <defs>
     <g id="main">
-      <s3dx:prism height="var(--height)"
-                  points="0 0 0  100 0 0  120 60 0  50 100 0  0 60 0"/>
+      <s3dx:prism sides="var(--sides)" radius="var(--radius)" height="var(--height)"/>
     </g>
   </defs>
 

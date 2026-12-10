@@ -270,7 +270,7 @@ Attribute names align with [`samples/draft-0.2/draft-0.2-example.svg3dx`](../sam
 - Cylinder / cone / sector-cylinder: bottom-face center at the origin; axis along **+Z**; `height` is the extent along +Z.
 - Sphere: center at the origin.
 - Torus: ring plane is local **XY**; torus center at the origin.
-- Prism: base polygon vertices lie in local **XY** (third component `0`); extrude `height` along **+Z**.
+- Prism: regular \(n\)-gonal prism; base center at the origin, base in local **XY**, extrude `height` along **+Z**; base vertices evenly spaced about **+Z**, starting from **+X**.
 - Sector-cylinder: **0°** along local **+X**; sweep about **+Z** right-handed from 0° to `angle`.
 - When angle is omitted, closed solids of revolution use a full turn `360`.
 - Length-class attributes must be positive; diameter/radius must be positive. Cone with `topDiameter="0"` degenerates to a pointed tip and is allowed.
@@ -343,12 +343,15 @@ Aligned with AutoCAD `WEDGE`; truncated wedge follows OCC `ltx`.
 
 ##### `s3dx:prism` (Prism)
 
-Bottom polygon extruded straight along **+Z**.
+Regular \(n\)-gonal prism: regular polygonal base extruded straight along **+Z**. Use `extrude` for an arbitrary polygonal base.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `points` | yes | point list | `0 0 0  100 0 0  100 100 0  0 100 0` | Bottom polygon vertices in local **XY**, ≥3 points; ordered, non-self-intersecting |
+| `sides` | yes | integer | `6` | Number of base sides; must be `≥ 3` |
+| `radius` | yes | number | `50` | Circumradius of the base (must be positive) |
 | `height` | yes | number | `100` | Extrusion height along **+Z** |
+
+Local origin: base center. Base vertices lie in local **XY**: vertex \(i\) (\(i = 0 \ldots n-1\)) is \((\mathrm{radius}\cos\theta_i,\ \mathrm{radius}\sin\theta_i,\ 0)\) with \(\theta_i = 2\pi i / n\) (\(i=0\) on **+X**; evenly spaced right-handed about **+Z**).
 
 ##### `s3dx:sector-cylinder` (Sector Cylinder)
 
@@ -832,7 +835,7 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 | `torus` | diameter1, diameter2 | angle |
 | `wedge` | length, width, height | topLength |
 | `pyramid` | length, width, height | topLength, topWidth |
-| `prism` | points, height | — |
+| `prism` | sides, radius, height | — |
 | `sector-cylinder` | diameter, height | angle |
 | `line` | form picks one side | form=`length` (required length) \| `ends` (from, to; no length) |
 | `arc` | form picks one side | form=`angles` (radius, startAngle, angle) \| `ends` (to; optional center/from/major; center defaults to origin) \| `three` (from, mid, to) |
@@ -1358,6 +1361,7 @@ Survey scope: STEP ISO 10303-42, IFC 4.x, SolidWorks, AVEVA PDMS/E3D, Smart 3D (
 | Capability | In svg3dx core? | Notes |
 |---|---|---|
 | Box / cylinder / cone / sphere / torus / wedge | yes | CSG primitives; present across systems |
+| Regular prism | yes (`prism`) | Regular \(n\)-gon base; arbitrary bases use `extrude` |
 | Pyramid / frustum | yes (`pyramid`) | IFC Pyramid, PDMS PYRA |
 | Pose socket | yes (`<g role="locator">`) | Assembly pose; no solid mesh |
 | 3D line / arc | yes (`line` / `arc`) | STEP trimmed circle, IFC TrimmedCurve / ArcIndex, OCC Edge |

@@ -273,7 +273,7 @@
 - 圆柱 / 圆锥 / 扇形柱：底面圆心在原点，轴线沿 **+Z**；`height` 为沿 +Z 的轴向尺寸。
 - 球体：球心在原点。
 - 圆环：环面落在局部 **XY**，环心在原点。
-- 棱柱：底面多边形顶点落在局部 **XY**（第三分量为 `0`），沿 **+Z** 挤出 `height`。
+- 棱柱：正棱柱；底面中心在原点，底面在局部 **XY**，沿 **+Z** 挤出 `height`；底面顶点自 **+X** 起绕 **+Z** 均布。
 - 扇形柱：**0°** 沿局部 **+X**；绕 **+Z** 按右手系自 0° 转到 `angle`。
 - 角度未给出时，闭合回转体按整圈 `360` 处理。
 - 长度类属性须为正；直径/半径须为正。`topDiameter="0"` 的圆锥退化为尖顶，允许。
@@ -346,12 +346,15 @@
 
 ##### `s3dx:prism`（棱柱）
 
-底面多边形沿 **+Z** 直挤出。
+正 \(n\) 棱柱：底面为正多边形，沿 **+Z** 直挤出。任意多边形底面用 `extrude`。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `points` | 是 | 点列 | `0 0 0  100 0 0  100 100 0  0 100 0` | 底面多边形顶点（局部 **XY**），至少 3 点；顺序、不自交 |
+| `sides` | 是 | 整数 | `6` | 底面边数（棱数），须 `≥ 3` |
+| `radius` | 是 | 数字 | `50` | 底面外接圆半径（须为正） |
 | `height` | 是 | 数字 | `100` | 沿 **+Z** 的挤出高度 |
+
+局部原点：底面中心。底面顶点落在局部 **XY**：第 \(i\) 个顶点（\(i = 0 \ldots n-1\)）为 \((\mathrm{radius}\cos\theta_i,\ \mathrm{radius}\sin\theta_i,\ 0)\)，其中 \(\theta_i = 2\pi i / n\)（\(i=0\) 在 **+X**；绕 **+Z** 右手均布）。
 
 ##### `s3dx:sector-cylinder`（扇形柱）
 
@@ -835,7 +838,7 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 | `torus` | diameter1, diameter2 | angle |
 | `wedge` | length, width, height | topLength |
 | `pyramid` | length, width, height | topLength, topWidth |
-| `prism` | points, height | — |
+| `prism` | sides, radius, height | — |
 | `sector-cylinder` | diameter, height | angle |
 | `line` | form 决定一侧 | form=`length`（必写 length）\|`ends`（from, to；无 length） |
 | `arc` | form 决定一侧 | form=`angles`（radius, startAngle, angle）\|`ends`（to；可选 center/from/major；center 默认原点）\|`three`（from, mid, to） |
@@ -1375,6 +1378,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | 能力 | 是否进 svg3dx 核心 | 备注 |
 |---|---|---|
 | 长方体 / 圆柱 / 圆锥 / 球 / 环 / 楔 | 是 | CSG 基本体；各系统均有 |
+| 正棱柱 | 是（`prism`） | 正 \(n\) 边形底；任意底面用 `extrude` |
 | 棱锥 / 棱台 | 是（`pyramid`） | IFC Pyramid、PDMS PYRA |
 | 位姿插座 | 是（`<g role="locator">`） | 组装位姿；不产生实体网格 |
 | 三维直线 / 圆弧 | 是（`line` / `arc`） | STEP trimmed circle、IFC TrimmedCurve / ArcIndex、OCC Edge |
