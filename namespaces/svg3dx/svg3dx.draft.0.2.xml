@@ -163,7 +163,7 @@
   </element>
 
   <element name="loft" title="Loft" title-zh="放样体"
-           mount="#assembly" children="section" extends="drawable">
+           mount="#assembly" children="section path" extends="drawable">
     <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体"/>
     <attr name="blend" type="enum" use="optional" default="linear"
           enum="linear sine cosine tan cotan" title="Approach law" title-zh="趋近律"/>
@@ -171,8 +171,6 @@
 
   <element name="sweep" title="Sweep" title-zh="扫掠体"
            mount="#assembly" children="section path" extends="drawable">
-    <attr name="orient" type="enum" use="optional" default="frenet"
-          enum="frenet fixed parallel" title-zh="姿态"/>
     <attr name="refDir" type="vector" use="optional" title-zh="参考方向"/>
     <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体"/>
     <attr name="outerCorner" type="enum" use="optional" default="round"

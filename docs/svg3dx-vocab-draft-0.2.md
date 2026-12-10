@@ -135,7 +135,6 @@
 | `dir` | 方向 | dir |
 | `solid` | 实体 | solid |
 | `blend` | 混合 | blend |
-| `orient` | 姿态 | orient |
 | `refDir` | 参考方向 | refDir |
 | `outerCorner` | 外角 | outerCorner |
 | `innerCorner` | 内角 | innerCorner |

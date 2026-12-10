@@ -604,20 +604,31 @@
 
 ##### `s3dx:loft`（放样体）
 
-对齐 OCC `ThruSections` / SolidWorks Loft / 数学上的 blended surface：若干截面蒙皮（**无扫掠体路径**；截面已就位）。每位姿挂在各自 `<s3dx:section>` 上。
+对齐 OCC `ThruSections` / SolidWorks Loft / 数学上的 blended surface：若干已就位的截面蒙皮；可选一条中心线路径约束相邻截面**原点**之间的走位（guide / centerline loft）。每位姿挂在各自 `<s3dx:section>` 上。
 
-放样体**不需要**扫掠体意义上的「转角类型」：相邻截面之间没有中心线拐角，几何由截面位姿与截面间的**过渡 / 趋近律**决定。
+放样体**不需要**扫掠体意义上的「转角类型」：几何由截面位姿、可选中心线路径，以及截面间的**过渡 / 趋近律**决定。截面朝向**始终**由各 section 的 `s3dx:transform` 决定，不跟路径切向。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
 | `solid` | 否 | 布尔 | `true` | 是否封成实体 |
 | `blend` | 否 | 枚举 | `linear` | 截面间变形的**趋近律**（见下）；**不**改变侧面顶点法向 |
 
-子元素：至少两个 `<s3dx:section>`，按文档顺序为截面序列。
+子元素：至少两个 `<s3dx:section>`（文档顺序为截面序列），以及**可选**一个轨迹子元素 `<s3dx:path>`（与 `sweep` / `pipe` 同形）。
+
+**中心线（可选 `<s3dx:path>`）**
+
+- **无 path**：相邻截面之间，中心沿参数 \(t \in [0,1]\) **直线**匀速推进（取各截面坐标系原点；实现亦可用轮廓质心，二者在轮廓关于原点对称时一致）。
+- **有 path**：路径只规定截面**原点**从 \(O_i\) 到 \(O_{i+1}\) 的移动轨迹；多截面共用一条 path。对每一对相邻截面：将 \(O_i, O_{i+1}\) 按弧长投影到 path 得参数 \(u_i &lt; u_{i+1}\)（否则该段回退直线并警告）；在子段上取 \(Q(t)\)，再端点吸附：
+
+\[
+C(t)=Q(t)+(1-t)(O_i-Q(0))+t(O_{i+1}-Q(1))
+\]
+
+路径与截面原点明显偏离时仍按上式生成，并警告。
 
 **趋近律 `blend`（截面形状过渡）**
 
-相邻两截面之间，位姿 / 中心沿参数 \(t \in [0,1]\) **匀速**推进；截面**轮廓形状**的插值权重为 \(s = f(t)\)，\(f(0)=0\)、\(f(1)=1\)。`blend` **只**改侧面曲面沿放样参数的弯曲 / 形状何时变，**不**改截面中心走位，也**不**参与顶点法向或硬边 / 平滑着色：
+相邻两截面之间，中心按上节规则随 \(t \in [0,1]\) 推进；截面**轮廓形状**的插值权重为 \(s = f(t)\)，\(f(0)=0\)、\(f(1)=1\)。`blend` **只**改侧面曲面沿放样参数的弯曲 / 形状何时变，**不**改中心走位律（直线或 path），也**不**参与顶点法向或硬边 / 平滑着色：
 
 | 值 | \(f(t)\) | 形态 |
 |---|---|---|
@@ -632,7 +643,7 @@
 - 草案 0.2 **须**支持上表五种；未知值回退 `linear` + 警告。
 - 多截面时，趋近律作用于**每一对相邻截面**之间。
 - 侧面法向衔接见上文 `<s3dx:section>`「轮廓侧面着色」：圆 / 椭圆与连续圆弧段之间平滑；弧与直线衔接处硬边。`blend` 取值不影响该规则。
-- 引导线 / 中心线约束的放样体（SolidWorks guide / centerline loft）不在 0.2 核心。
+- 变截面弯道（大小头沿折线 / 圆弧中心线）用 `loft` + path；单截面沿路径用 `sweep`。
 
 ```xml
 <s3dx:loft solid="true" blend="linear">
@@ -643,16 +654,26 @@
     <circle cx="0" cy="0" r="40"/>
   </s3dx:section>
 </s3dx:loft>
+
+<!-- 中心线约束：路径只管原点轨迹；朝向仍由各 section 位姿决定 -->
+<s3dx:loft solid="true" blend="linear">
+  <s3dx:section>
+    <circle cx="0" cy="0" r="40"/>
+  </s3dx:section>
+  <s3dx:section s3dx:transform="translate(100 0 80)">
+    <circle cx="0" cy="0" r="20"/>
+  </s3dx:section>
+  <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 80"/>
+</s3dx:loft>
 ```
 
 ##### `s3dx:sweep`（扫掠体）
 
-对齐 STEP `surface_curve_swept_area_solid`、IFC `IfcFixedReferenceSweptAreaSolid` / `IfcSurfaceCurveSweptAreaSolid`、SolidWorks Sweep、3ds Max Sweep、OCC `MakePipeShell`：一个截面沿路径运动生成实体。
+对齐 STEP `surface_curve_swept_area_solid`、IFC `IfcFixedReferenceSweptAreaSolid`、SolidWorks Sweep、3ds Max Sweep、OCC `MakePipeShell`：一个截面沿路径运动生成实体。路径规定截面**原点**轨迹；截面保持垂直于路径切向。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `orient` | 否 | 枚举 | `frenet` | 截面姿态：`frenet`（沿路径平行搬运）\| `fixed`（IFC FixedReference：`refDir` 投影为截面局部 +X）\| `parallel`（`refDir` 投影为截面局部 +Y / “上”） |
-| `refDir` | 条件 | 向量 | — | `orient=fixed` / `parallel` 的参考方向。宜取与路径切向夹角足够大的方向（弯道平面内的角平分线易与切向平行而奇异）；与切向平行时按上一帧平行搬运，并保持帧手性连续 |
+| `refDir` | 否 | 向量 | — | 可选。有则按 IFC FixedReference：每站将 `refDir` 投影到切向法平面，作为截面局部 **+X**，用于抑制侧倾；与切向近平行时回退上一帧平行搬运并警告。宜取与切向夹角足够大的方向 |
 | `solid` | 否 | 布尔 | `true` | 封闭截面是否生成实体 |
 | `outerCorner` | 否 | 枚举 | `round` | **外角**（弯道凸侧）衔接类型（见下） |
 | `innerCorner` | 否 | 枚举 | `round` | **内角**（弯道凹侧）衔接类型（见下） |
@@ -660,7 +681,32 @@
 | `innerCornerRadius` | 条件 | 数字 | `50` | 内角为 `round` 时的圆角半径；缺省同上 |
 | `miterLimit` | 否 | 数字 | `4` | 斜接极限（见下）；须 `≥ 1`；任一侧为 `miter` 时生效 |
 
-子元素：恰好一个 `<s3dx:section>`，以及**必需**的轨迹子元素 `<s3dx:path>`。截面二维轮廓在路径各帧的局部 \((u,v)\) 中解释（姿态由 `orient` 决定）。
+子元素：恰好一个 `<s3dx:section>`，以及**必需**的轨迹子元素 `<s3dx:path>`。截面二维轮廓在路径各帧的局部 \((u,v)\) 中解释。
+
+**分工（Follow Path）**
+
+- **截面**：真实轮廓 + `s3dx:transform`（缺省 = 单位阵；**不**隐式改写文档）。起始处截面平面须与路径起始切向**垂直**（截面法向 ∥ 起始切向），以便起始站与引导截面重合。
+- **路径**：截面**原点**的轨迹；各站剖面保持垂直于切向。
+
+**截面与路径的夹角**
+
+令 \(n\) 为截面平面法向（`s3dx:transform` 的局部 +Z），\(t\) 为路径起始切向（均在扫掠体局部）。取 \(\alpha = |n \cdot t|\)：
+
+| 条件 | 行为 |
+|---|---|
+| \(\alpha < 10^{-3}\)（共面：切向落在截面平面内） | **不生成**扫掠网格，并警告 |
+| \(10^{-3} \le \alpha < \cos(30°)\)（明显不正交） | 仍可生成，但**须**警告 |
+| \(\alpha \ge \cos(30°)\) | 正常生成 |
+
+**截面姿态（在允许生成时）**
+
+1. **初值**：将截面局部 **+X** 投影到起始切向法平面作为剖面 **+u**；若与切向近平行则改用截面 **+Y**。剖面 **+v** = 切向 × +u（右手系）。不得另用与文档无关的世界轴启发式取代截面轴。
+2. **无 `refDir`（默认）**：沿路径**平行搬运**。折线拐角绕 \(t_{\mathrm{in}} \times t_{\mathrm{out}}\) 转到新切向；共线跳过。圆弧段在密切平面内连续平行搬运。
+3. **有 `refDir`**：每站 FixedReference（扫掠体局部 `refDir` → 剖面 +X）；奇异处回退平行搬运。
+
+读入若出现非规范属性 `orient`：警告并忽略。宿主**不得**因缺省而改写或注入 `s3dx:transform` / `refDir`。
+
+写作推荐：路径沿体局部 +X 起步时，显式写截面 `s3dx:transform` 将截面 XY 映到 YZ（见 `draft-0.2-sweep.svg3dx`）；或令路径沿 +Z 起步以配合缺省单位阵截面（截面 XY ⊥ +Z）。
 
 **两层分工**
 
@@ -669,7 +715,7 @@
 | **轨迹** | `<s3dx:path>` 的 `points` / `line` / `arc` | 中心线本身：折线走哪、曲线段怎么弯 |
 | **转角衔接** | 外角 / 内角（及 `round` 时的半径） | 扫掠体在轨迹**折角顶点**处，**外侧面与内侧面**如何圆角 / 斜切 / 斜接；由属性在**求值时自动生成** |
 
-`path` 里的 `arc` 是「这段轨迹就是圆弧」；外角/内角为 `round` 是「折线拐弯处，把扫掠体对应侧面衔接成圆角」。前者属于路径定义，后者属于扫掠体构造。
+`path` 里的 `arc` 是「这段轨迹就是圆弧」；外角/内角为 `round` 是「折线拐弯处，把扫掠体对应侧面衔接成圆角」。前者属于路径定义，后者属于扫掠体构造。截面姿态与转角衔接正交、彼此独立。
 
 **外角与内角（对齐常见 CAD / SVG `stroke-linejoin` / Blender Bevel 的 outer·inner）**
 
@@ -714,11 +760,10 @@ innerR = innerCornerRadius
 - 仅对偏转角达到实现阈值的折点生成转角衔接。
 - 当半径超过邻边可用长度时，实现缩小到可放得下的值，并警告。
 - 轨迹段本身已是光滑曲线（例如 path 子段 `arc` 内部采样点）时切向连续，保持光滑；转角衔接仅作用于切向不连续的折角顶点。
-- `orient` 控制截面朝向，与转角衔接正交、彼此独立。
 
 ```xml
-<!-- 两侧同型 round -->
-<s3dx:sweep orient="frenet" solid="true"
+<!-- 两侧同型 round；默认平行搬运 -->
+<s3dx:sweep solid="true"
             outerCorner="round" innerCorner="round"
             outerCornerRadius="50" innerCornerRadius="50">
   <s3dx:section>
@@ -727,8 +772,8 @@ innerR = innerCornerRadius
   <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 100"/>
 </s3dx:sweep>
 
-<!-- 外角斜接、内角斜切（两侧不同状态） -->
-<s3dx:sweep orient="frenet" solid="true" outerCorner="miter" innerCorner="bevel">
+<!-- 外角斜接、内角斜切；refDir 抑制侧倾 -->
+<s3dx:sweep solid="true" refDir="0 0 1" outerCorner="miter" innerCorner="bevel">
   <s3dx:section>
     <path d="M -20 -10 L 20 -10 L 20 10 L -20 10 Z"/>
   </s3dx:section>
@@ -739,8 +784,7 @@ innerR = innerCornerRadius
 约束：
 
 - 折线路径至少两段（≥3 点）；转角按外角 / 内角处理；实现宜生成无自交几何，若无法保证无自交则发出警告。
-- 当 `orient` 超出当前内核能力时：按 `frenet` 求值并警告。
-- 0.1 核心覆盖单截面扫掠；多截面沿路径变化（SolidWorks 引导线 / IFC SectionedSolid）可用 `loft` 近似，或留待后续扩展。
+- 单截面扫掠；多截面沿路径变化用 `loft` + 可选 path，或留待后续扩展。
 
 ##### `s3dx:pipe`（圆盘扫掠 / 圆管）
 
@@ -845,8 +889,8 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 | `path` | form 决定一侧 | form=`polyline`（points）\|`segments`（子：`line` / `arc`） |
 | `extrude` | length | dir；恰好 1 × `<s3dx:section>` |
 | `revolve` | — | angle, solid；恰好 1 × `<s3dx:section>`（位姿在 section 的 transform / 缺省 XOZ；绕体 +Z 逆时针） |
-| `loft` | — | solid, blend；≥2 × `<s3dx:section>`（各 section 的 transform） |
-| `sweep` | — | orient, refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
+| `loft` | — | solid, blend；≥2 × `<s3dx:section>`（各 section 的 transform）；可选 1 × `<s3dx:path>` |
+| `sweep` | — | refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
 | `pipe` | radius + 轨迹 | form=`inline`\|`child`；innerRadius, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；path / `<s3dx:path>` |
 | `gltf` | href | （drawable：fill、material、opacity、s3dx:transform） |
 
@@ -1314,7 +1358,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
    - `path` 是否增加样条 / 螺旋子段（`spline` / `helix`）。
    - （已定）`arc form="three"` 三点弧；半圆可用 `three` 或 `angles`；整圆仅 `angles`；不单列 `s3dx:circle`；`ends` 优弧用 `major`。
    - `section` 内 `<path d>` 对 `A`/`C`/`Q` 的合规要求级别。
-   - `sweep` 多截面沿路径（引导线 / IFC SectionedSolid）是否进入核心。
+   - `sweep` 多截面沿路径（IFC SectionedSolid）是否进入核心（变截面弯道已可用 `loft` + path）。
    - `torus` 扇环扫掠起始方位是否增加 `refDir`。
    - `revolve` 开放轮廓是生成壳还是自动封盖。
    - `loft` 是否支持尖点截面（顶点代替 `section`）。
@@ -1339,7 +1383,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc`：`angles`（含半圆/整圆）、`ends`（劣弧/`major`）、`three`（起/弧上点/终） |
 | [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
 | [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
-| [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 |
+| [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [loft-path](../samples/draft-0.2/draft-0.2-loft-path.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 / loft 中心线 |
 | [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
 | [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
 | [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | 扩展 PBR 标量：透射玻璃、清漆、自发光 |

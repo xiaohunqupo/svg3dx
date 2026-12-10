@@ -601,20 +601,31 @@ Children: exactly one `<s3dx:section>` (generatrix profile; may contain multiple
 
 ##### `s3dx:loft` (Loft)
 
-Aligned with OCC `ThruSections` / SolidWorks Loft / blended surfaces: skin several sections (**no sweep path**; sections are already posed). Each pose hangs on its own `<s3dx:section>`.
+Aligned with OCC `ThruSections` / SolidWorks Loft / blended surfaces: skin several posed sections; an optional centerline path may constrain how **section origins** travel between adjacent sections (guide / centerline loft). Each pose hangs on its own `<s3dx:section>`.
 
-Loft does **not** need a sweep-style “corner type”: adjacent sections have no centerline kink; geometry is determined by section poses and the **blend / approach law** between sections.
+Loft does **not** need a sweep-style “corner type”: geometry is determined by section poses, an optional centerline path, and the **blend / approach law** between sections. Section orientation is **always** taken from each section’s `s3dx:transform` and does not follow the path tangent.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
 | `solid` | no | boolean | `true` | Whether to close as a solid |
 | `blend` | no | enum | `linear` | **Approach law** for shape transition between sections (below); does **not** change side vertex normals |
 
-Children: at least two `<s3dx:section>` elements, in document order as the section sequence.
+Children: at least two `<s3dx:section>` elements (document order = section sequence), plus an **optional** trajectory child `<s3dx:path>` (same forms as `sweep` / `pipe`).
+
+**Centerline (optional `<s3dx:path>`)**
+
+- **No path**: between adjacent sections, the center advances **linearly** and uniformly in \(t \in [0,1]\) (section-frame origins; implementations may use profile centroids, which agree when the profile is symmetric about the origin).
+- **With path**: the path only defines how section **origins** move from \(O_i\) to \(O_{i+1}\); one path is shared by all sections. For each adjacent pair: project \(O_i, O_{i+1}\) onto the path by arc length to parameters \(u_i &lt; u_{i+1}\) (otherwise fall back to a straight segment and warn); sample \(Q(t)\) on that subspan, then snap endpoints:
+
+\[
+C(t)=Q(t)+(1-t)(O_i-Q(0))+t(O_{i+1}-Q(1))
+\]
+
+When the path diverges clearly from the origins, still evaluate as above and warn.
 
 **Approach law `blend` (profile-shape transition)**
 
-Between adjacent sections, pose / center advances **uniformly** in parameter \(t \in [0,1]\); profile-shape interpolation weight is \(s = f(t)\) with \(f(0)=0\), \(f(1)=1\). `blend` changes **only** how the side surface bends / *when* the profile morphs along the loft parameter — **not** how the section center travels, and **not** vertex normals or hard / soft shading:
+Between adjacent sections, the center advances per the rules above in \(t \in [0,1]\); profile-shape interpolation weight is \(s = f(t)\) with \(f(0)=0\), \(f(1)=1\). `blend` changes **only** how the side surface bends / *when* the profile morphs — **not** the center travel law (line or path), and **not** vertex normals or hard / soft shading:
 
 | Value | \(f(t)\) | Shape |
 |---|---|---|
@@ -629,7 +640,7 @@ Constraints and implementation:
 - Draft 0.2 **must** support all five above; unknown values fall back to `linear` + warning.
 - With multiple sections, the approach law applies **between each adjacent pair**.
 - Side-normal joining follows `<s3dx:section>` “Profile side shading” above: smooth across circles / ellipses and consecutive arcs; hard at arc↔line joins. The `blend` value does not affect that rule.
-- Guide-curve / centerline loft (SolidWorks guide / centerline loft) is not in the 0.2 core.
+- Varying cross-section along a bent centerline uses `loft` + path; a single section along a path uses `sweep`.
 
 ```xml
 <s3dx:loft solid="true" blend="linear">
@@ -640,16 +651,26 @@ Constraints and implementation:
     <circle cx="0" cy="0" r="40"/>
   </s3dx:section>
 </s3dx:loft>
+
+<!-- Centerline guide: path moves origins only; orientation stays from section poses -->
+<s3dx:loft solid="true" blend="linear">
+  <s3dx:section>
+    <circle cx="0" cy="0" r="40"/>
+  </s3dx:section>
+  <s3dx:section s3dx:transform="translate(100 0 80)">
+    <circle cx="0" cy="0" r="20"/>
+  </s3dx:section>
+  <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 80"/>
+</s3dx:loft>
 ```
 
 ##### `s3dx:sweep` (Sweep)
 
-Aligned with STEP `surface_curve_swept_area_solid`, IFC `IfcFixedReferenceSweptAreaSolid` / `IfcSurfaceCurveSweptAreaSolid`, SolidWorks Sweep, 3ds Max Sweep, OCC `MakePipeShell`: one section moved along a path to form a solid.
+Aligned with STEP `surface_curve_swept_area_solid`, IFC `IfcFixedReferenceSweptAreaSolid`, SolidWorks Sweep, 3ds Max Sweep, OCC `MakePipeShell`: one section moved along a path to form a solid. The path defines the section **origin** trajectory; the section stays perpendicular to the path tangent.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `orient` | no | enum | `frenet` | Section attitude: `frenet` (parallel transport along path) \| `fixed` (IFC FixedReference: `refDir` projected as section-local +X) \| `parallel` (`refDir` projected as section-local +Y / “up”) |
-| `refDir` | conditional | vector | — | Reference for `orient=fixed` / `parallel`. Prefer a direction with a sufficient angle to the path tangent (an in-plane bend bisector readily becomes parallel to the tangent and singular); when parallel to the tangent, use previous-frame parallel transport and keep frame handedness continuous |
+| `refDir` | no | vector | — | Optional. When set, IFC FixedReference: at each station project `refDir` onto the tangent normal plane as section-local **+X** to suppress banking; when nearly parallel to the tangent, fall back to previous-frame parallel transport and warn. Prefer a direction with a sufficient angle to the tangent |
 | `solid` | no | boolean | `true` | Whether a closed section produces a solid |
 | `outerCorner` | no | enum | `round` | **Outer corner** (convex side of the bend); see below |
 | `innerCorner` | no | enum | `round` | **Inner corner** (concave side of the bend); see below |
@@ -657,7 +678,32 @@ Aligned with STEP `surface_curve_swept_area_solid`, IFC `IfcFixedReferenceSweptA
 | `innerCornerRadius` | conditional | number | `50` | Fillet radius when the inner type is `round`; omit → same default policy |
 | `miterLimit` | no | number | `4` | Miter limit (below); must be `≥ 1`; applies when either side is `miter` |
 
-Children: exactly one `<s3dx:section>`, plus a **required** trajectory child `<s3dx:path>`. The 2D profile is interpreted in each path frame’s local \((u,v)\) (attitude from `orient`).
+Children: exactly one `<s3dx:section>`, plus a **required** trajectory child `<s3dx:path>`. The 2D profile is interpreted in each path frame’s local \((u,v)\).
+
+**Roles (Follow Path)**
+
+- **Section**: real profile + `s3dx:transform` (omit = identity; do **not** rewrite the document). At the start, the section plane must be **perpendicular** to the path start tangent (section normal ∥ start tangent) so the first station matches the posed section.
+- **Path**: trajectory of the section **origin**; the profile stays normal to the tangent at each station.
+
+**Section vs path angle**
+
+Let \(n\) be the section-plane normal (`s3dx:transform` local +Z) and \(t\) the path start tangent (both in sweep-local space). Let \(\alpha = |n \cdot t|\):
+
+| Condition | Behavior |
+|---|---|
+| \(\alpha < 10^{-3}\) (coplanar: tangent lies in the section plane) | **Do not** build the sweep mesh; warn |
+| \(10^{-3} \le \alpha < \cos(30°)\) (clearly not perpendicular) | May still build, but **must** warn |
+| \(\alpha \ge \cos(30°)\) | Build normally |
+
+**Section attitude (when building is allowed)**
+
+1. **Initial**: project section-local **+X** onto the start-tangent normal plane as profile **+u**; if nearly parallel to the tangent, use section **+Y**. Profile **+v** = tangent × +u (right-handed). Do not replace section axes with an unrelated world-axis heuristic.
+2. **No `refDir` (default)**: **parallel transport** along the path. At polyline kinks, rotate about \(t_{\mathrm{in}} \times t_{\mathrm{out}}\); skip when collinear. On arcs, transport in the osculating plane.
+3. **With `refDir`**: FixedReference at each station (sweep-local `refDir` → profile +X); on singularity, fall back to parallel transport.
+
+If a non-normative `orient` attribute is present on read-in: warn and ignore. Hosts **must not** inject or rewrite `s3dx:transform` / `refDir` because of defaults.
+
+Authoring tip: when the path starts along body +X, write an explicit section `s3dx:transform` mapping section XY → YZ (see `draft-0.2-sweep.svg3dx`); or start the path along +Z so an identity section (XY) is already perpendicular.
 
 **Two layers**
 
@@ -666,7 +712,7 @@ Children: exactly one `<s3dx:section>`, plus a **required** trajectory child `<s
 | **Trajectory** | `<s3dx:path>` `points` / `line` / `arc` | The centerline itself: where the polyline goes, how curve segments bend |
 | **Corner joining** | Outer / inner corner (+ radii when `round`) | At trajectory **kink vertices**, how the swept **outer and inner** faces round / bevel / miter; **generated from those attributes at evaluation** |
 
-An `arc` inside `path` means “this trajectory segment *is* an arc”; outer/inner `round` means “at a polyline kink, join that side of the sweep as a round corner.” The former is path definition; the latter is sweep construction.
+An `arc` inside `path` means “this trajectory segment *is* an arc”; outer/inner `round` means “at a polyline kink, join that side of the sweep as a round corner.” The former is path definition; the latter is sweep construction. Section attitude is independent of corner joining.
 
 **Outer vs inner corner (same split as common CAD / SVG `stroke-linejoin` / Blender Bevel outer·inner)**
 
@@ -711,11 +757,10 @@ Path shaping vs profile joining:
 - Corner joining applies only at kinks whose deflection meets the implementation threshold.
 - When a radius exceeds available adjacent edge length, shrink to fit and warn.
 - Where the trajectory segment is already a smooth curve (e.g. interior samples of a path-child `arc`), tangent stays continuous and the path remains smooth; corner joining applies only at kink vertices with discontinuous tangent.
-- `orient` controls section attitude and is independent of corner joining.
 
 ```xml
-<!-- Same type on both sides -->
-<s3dx:sweep orient="frenet" solid="true"
+<!-- Same type on both sides; default parallel transport -->
+<s3dx:sweep solid="true"
             outerCorner="round" innerCorner="round"
             outerCornerRadius="50" innerCornerRadius="50">
   <s3dx:section>
@@ -724,8 +769,8 @@ Path shaping vs profile joining:
   <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 100"/>
 </s3dx:sweep>
 
-<!-- Different states: miter outside, bevel inside -->
-<s3dx:sweep orient="frenet" solid="true" outerCorner="miter" innerCorner="bevel">
+<!-- Miter outside, bevel inside; refDir suppresses banking -->
+<s3dx:sweep solid="true" refDir="0 0 1" outerCorner="miter" innerCorner="bevel">
   <s3dx:section>
     <path d="M -20 -10 L 20 -10 L 20 10 L -20 10 Z"/>
   </s3dx:section>
@@ -736,8 +781,7 @@ Path shaping vs profile joining:
 Constraints:
 
 - Polyline paths need at least two segments (≥3 points); corners follow outer / inner; implementations should produce non-self-intersecting geometry and warn when that cannot be guaranteed.
-- When `orient` exceeds current kernel capability: evaluate as `frenet` and warn.
-- The 0.1 core covers single-section sweeps; multi-section variation along a path (SolidWorks guides / IFC SectionedSolid) may be approximated with `loft`, or deferred to later extensions.
+- Single-section sweeps; multi-section variation along a path uses `loft` + optional path, or is deferred to later extensions.
 
 ##### `s3dx:pipe` (Swept disk / round pipe)
 
@@ -842,8 +886,8 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 | `path` | one side per form | form=`polyline` (points) \| `segments` (children: `line` / `arc`) |
 | `extrude` | length | dir; exactly 1 × `<s3dx:section>` |
 | `revolve` | — | angle, solid; exactly 1 × `<s3dx:section>` (pose via section transform / default XOZ; CCW about body +Z) |
-| `loft` | — | solid, blend; ≥2 × `<s3dx:section>` (each section’s transform) |
-| `sweep` | — | orient, refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; 1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
+| `loft` | — | solid, blend; ≥2 × `<s3dx:section>` (each section’s transform); optional 1 × `<s3dx:path>` |
+| `sweep` | — | refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; 1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
 | `pipe` | radius + trajectory | form=`inline`\|`child`; innerRadius, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; path / `<s3dx:path>` |
 | `gltf` | href | (drawable: fill, material, opacity, s3dx:transform) |
 
@@ -1297,7 +1341,7 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
    - Whether `path` gains spline / helix child segments (`spline` / `helix`).
    - (Settled) `arc form="three"` three-point arcs; semicircle via `three` or `angles`; full circle via `angles` only; no separate `s3dx:circle`; `ends` major arcs use `major`.
    - Compliance level for `A`/`C`/`Q` in `<path d>` inside `section`.
-   - Whether multi-section-along-path `sweep` (guides / IFC SectionedSolid) enters the core.
+   - Whether multi-section-along-path `sweep` (IFC SectionedSolid) enters the core (varying section on a bent centerline is already covered by `loft` + path).
    - Whether sector-torus sweep start orientation gains `refDir`.
    - Whether open `revolve` profiles produce a shell or auto-cap.
    - Whether `loft` supports pointed sections (apex instead of `section`).
@@ -1322,7 +1366,7 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-arc.svg3dx](../samples/draft-0.2/draft-0.2-arc.svg3dx) | `s3dx:arc`: `angles` (incl. semi/full), `ends` (minor/`major`), `three` (from/mid/to) |
 | [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
 | [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | Curves + `pipe` along a curve |
-| [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + pose / composite trajectory |
+| [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [loft-path](../samples/draft-0.2/draft-0.2-loft-path.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + pose / composite trajectory / loft centerline |
 | [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
 | [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
 | [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | Extended PBR scalars: transmission glass, clearcoat, emissive |

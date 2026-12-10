@@ -43,7 +43,6 @@
     "pipe.form": ["inline", "child"],
     "model.mode": ["solid", "wireframe", "hidden-line"],
     "loft.blend": ["linear", "sine", "cosine", "tan", "cotan"],
-    "sweep.orient": ["frenet", "fixed", "parallel"],
     "sweep.outerCorner": ["round", "bevel", "miter"],
     "sweep.innerCorner": ["round", "bevel", "miter"],
     "pipe.outerCorner": ["round", "bevel", "miter"],
