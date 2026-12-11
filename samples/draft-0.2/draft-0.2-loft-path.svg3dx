@@ -5,7 +5,9 @@
      xmlns:s3dx="urn:s3dx:draft:0.2">
 
   <style>
-    :root { --gap: 220; }
+    <!-- XZ elbow: long runs + large R so the arc guide is obvious vs polyline kinks -->
+    <!-- polyRun ≫ section r so auto-fillet R stays outside the tube -->
+    :root { --gap: 320; --run: 90; --arcR: 180; --polyRun: 140; --polyUp: 140; }
   </style>
 
   <defs>
@@ -21,28 +23,55 @@
         </s3dx:section>
       </s3dx:loft>
 
-      <!-- Bent reducer: path guides origin travel; orientation from section poses -->
+      <!--
+        Polyline bend: start ⊥ +X, end ⊥ +Z. Path frames + residual roll;
+        sharp corners are auto-filleted like sweep (raw miter reads as pinch).
+      -->
       <s3dx:loft solid="true" blend="linear"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 var(--gap) 0 0)">
-        <s3dx:section>
-          <circle cx="0" cy="0" r="40"/>
+        <s3dx:section s3dx:transform="matrix(0 1 0  0 0 1  1 0 0  0 0 0)">
+          <circle cx="0" cy="0" r="24"/>
         </s3dx:section>
-        <s3dx:section s3dx:transform="translate(100 0 80)">
-          <circle cx="0" cy="0" r="18"/>
+        <s3dx:section s3dx:transform="matrix(0 1 0  -1 0 0  0 0 1  var(--polyRun) 0 var(--polyUp))">
+          <circle cx="0" cy="0" r="12"/>
         </s3dx:section>
-        <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 80"/>
+        <s3dx:path form="polyline" points="0 0 0  var(--polyRun) 0 0  var(--polyRun) 0 var(--polyUp)"/>
       </s3dx:loft>
 
-      <!-- Square-to-round along a bent centerline -->
+      <!-- Square→circle elbow: same path frames + ends ⊥ path -->
       <s3dx:loft solid="true" blend="cosine"
                  s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--gap) * 2) 0 0)">
-        <s3dx:section>
-          <path d="M -36 -36 L 36 -36 L 36 36 L -36 36 Z"/>
+        <s3dx:section s3dx:transform="matrix(0 1 0  0 0 1  1 0 0  0 0 0)">
+          <path d="M -20 -20 L 20 -20 L 20 20 L -20 20 Z"/>
         </s3dx:section>
-        <s3dx:section s3dx:transform="translate(100 0 80)">
-          <circle cx="0" cy="0" r="22"/>
+        <s3dx:section s3dx:transform="matrix(0 1 0  -1 0 0  0 0 1  var(--polyRun) 0 var(--polyUp))">
+          <circle cx="0" cy="0" r="14"/>
         </s3dx:section>
-        <s3dx:path form="polyline" points="0 0 0  100 0 0  100 0 80"/>
+        <s3dx:path form="polyline" points="0 0 0  var(--polyRun) 0 0  var(--polyRun) 0 var(--polyUp)"/>
+      </s3dx:loft>
+
+      <!--
+        Elbow reducer: line + 90° arc + line (XZ, Z-up).
+        Start ⊥ +X, end ⊥ +Z. Path frames + residual roll; UV morph only.
+      -->
+      <s3dx:loft solid="true" blend="sine"
+                 s3dx:transform="matrix(1 0 0 0 1 0 0 0 1 calc(var(--gap) * 3) 0 0)">
+        <s3dx:section s3dx:transform="matrix(0 1 0  0 0 1  1 0 0  0 0 0)">
+          <circle cx="0" cy="0" r="40"/>
+        </s3dx:section>
+        <s3dx:section s3dx:transform="matrix(0 1 0  -1 0 0  0 0 1  calc(var(--run) + var(--arcR)) 0 calc(var(--run) + var(--arcR)))">
+          <circle cx="0" cy="0" r="18"/>
+        </s3dx:section>
+        <s3dx:path form="segments">
+          <s3dx:line form="ends" from="0 0 0" to="var(--run) 0 0"/>
+          <s3dx:arc form="ends"
+                    center="var(--run) 0 var(--arcR)"
+                    from="var(--run) 0 0"
+                    to="calc(var(--run) + var(--arcR)) 0 var(--arcR)"/>
+          <s3dx:line form="ends"
+                     from="calc(var(--run) + var(--arcR)) 0 var(--arcR)"
+                     to="calc(var(--run) + var(--arcR)) 0 calc(var(--run) + var(--arcR))"/>
+        </s3dx:path>
       </s3dx:loft>
     </g>
   </defs>
@@ -52,15 +81,18 @@
   </s3dx:model>
 
   <g fill="#2563eb" font-family="sans-serif" font-size="12" text-anchor="middle">
-    <text x="220" y="-50" font-size="16">loft + path</text>
+    <text x="420" y="-50" font-size="16">loft + path</text>
 
     <text x="0" y="-28">no path</text>
     <text x="0" y="-44" font-size="9">straight frustum</text>
 
-    <text x="220" y="-28">path polyline</text>
-    <text x="220" y="-44" font-size="9">bent circle→circle</text>
+    <text x="280" y="-28">path polyline</text>
+    <text x="280" y="-44" font-size="9">circle elbow · ends ⊥ path</text>
 
-    <text x="440" y="-28">path + cosine</text>
-    <text x="440" y="-44" font-size="9">bent square→circle</text>
+    <text x="560" y="-28">path + cosine</text>
+    <text x="560" y="-44" font-size="9">square→circle · ends ⊥ path</text>
+
+    <text x="900" y="-28">path line+arc+line</text>
+    <text x="900" y="-44" font-size="9">elbow · ends ⊥ path</text>
   </g>
 </svg>
