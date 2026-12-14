@@ -25,13 +25,13 @@
 
   <!-- Host / appearance attrs common to drawable s3dx geometry and many containers -->
   <shared name="drawable">
-    <attr name="id" type="string" use="optional" title="id" title-zh="标识"/>
-    <attr name="class" type="string" use="optional" title="class" title-zh="分类"/>
-    <attr name="fill" type="color" use="optional" title="fill" title-zh="填充"/>
-    <attr name="material" type="string" use="optional" title="material" title-zh="材质"/>
-    <attr name="opacity" type="number" use="optional" title="opacity" title-zh="不透明度"/>
+    <attr name="id" type="string" use="optional" title="id" title-zh="标识" description="Document-unique XML id for addressing and references." description-zh="文档内唯一标识，用于定位与引用。"/>
+    <attr name="class" type="string" use="optional" title="class" title-zh="分类" description="Space-separated style class names; may set appearance via CSS custom properties." description-zh="空格分隔的样式类名；可通过 CSS 自定义属性影响外观。"/>
+    <attr name="fill" type="color" use="optional" title="fill" title-zh="填充" description="Element presentation color (SVG fill / RGBA). Multiplied with material base color." description-zh="图元着色色（SVG fill / RGBA）；与材质底色相乘。"/>
+    <attr name="material" type="string" use="optional" title="material" title-zh="材质" description="Built-in keyword (steel, glass, …) or url(#id) document material. Bare id is not a document ref." description-zh="内置关键词（steel、glass…）或 url(#id) 文档材质；裸 id 不表示文档材质。"/>
+    <attr name="opacity" type="number" use="optional" title="opacity" title-zh="不透明度" description="Opacity from 0 to 1; multiplies with fill alpha when present." description-zh="不透明度 0～1；若有 fill 的 A 则再相乘。"/>
     <attr name="s3dx:transform" type="matrix12" use="optional"
-          title="transform" title-zh="变换"/>
+          title="transform" title-zh="变换" description="Local 3D pose (12-number matrix or TRS). Not SVG transform; applied before parent transforms." description-zh="局部三维位姿（12 数矩阵或 TRS）；不是 SVG 的 transform；先于父级变换应用。"/>
   </shared>
 
   <!-- ===== Solids (local XYZ extents; pose via s3dx:transform) ===== -->
@@ -42,85 +42,85 @@
   -->
   <element name="box" title="Box" title-zh="长方体"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="length" type="number" use="required" default="100" title-zh="长度"/>
-    <attr name="width" type="number" use="required" default="100" title-zh="宽度"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
+    <attr name="length" type="number" use="required" default="100" title-zh="长度" description="Edge length along +X." description-zh="沿 +X 的边长。"/>
+    <attr name="width" type="number" use="required" default="100" title-zh="宽度" description="Edge length along +Y." description-zh="沿 +Y 的边长。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Edge length along +Z." description-zh="沿 +Z 的边长。"/>
   </element>
 
   <element name="cylinder" title="Cylinder" title-zh="圆柱"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="diameter" type="number" use="required" default="100" title-zh="直径"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
+    <attr name="diameter" type="number" use="required" default="100" title-zh="直径" description="Cylinder diameter." description-zh="圆柱直径。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Axial height along +Z." description-zh="沿 +Z 的轴向高度。"/>
   </element>
 
   <element name="sphere" title="Sphere" title-zh="球体"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="radius" type="number" use="required" default="50" title-zh="半径"/>
+    <attr name="radius" type="number" use="required" default="50" title-zh="半径" description="Radius (diameter on the order of 100); center at the origin." description-zh="半径（直径约 100 量级）；球心在原点。"/>
   </element>
 
   <element name="cone" title="Cone" title-zh="圆锥"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="bottomDiameter" type="number" use="required" default="100" title-zh="底面直径"/>
-    <attr name="topDiameter" type="number" use="required" default="40" title-zh="顶面直径"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
+    <attr name="bottomDiameter" type="number" use="required" default="100" title-zh="底面直径" description="Bottom-face diameter." description-zh="底面直径。"/>
+    <attr name="topDiameter" type="number" use="required" default="40" title-zh="顶面直径" description="Top-face diameter; 0 means a pointed tip." description-zh="顶面直径；0 表示尖顶。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Axial height along +Z." description-zh="沿 +Z 的轴向高度。"/>
   </element>
 
   <element name="torus" title="Torus" title-zh="圆环"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="diameter1" type="number" use="required" default="100" title-zh="主直径"/>
-    <attr name="diameter2" type="number" use="required" default="25" title-zh="圆管直径"/>
-    <attr name="angle" type="number" use="optional" default="360" title-zh="角度"/>
+    <attr name="diameter1" type="number" use="required" default="100" title-zh="主直径" description="Major diameter = 2 × (center to tube centerline)." description-zh="主直径 = 2 ×（环心到圆管中心）。"/>
+    <attr name="diameter2" type="number" use="required" default="25" title-zh="圆管直径" description="Tube cross-section diameter." description-zh="圆管截面直径。"/>
+    <attr name="angle" type="number" use="optional" default="360" title-zh="角度" description="Sweep about the ring in degrees; under 360 is a sector torus." description-zh="环向扫掠角（度）；小于 360 为扇环。"/>
   </element>
 
   <element name="wedge" title="Wedge" title-zh="楔体"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="length" type="number" use="required" default="100" title-zh="长度"/>
-    <attr name="width" type="number" use="required" default="100" title-zh="宽度"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
-    <attr name="topLength" type="number" use="optional" default="0" title-zh="顶边长度"/>
+    <attr name="length" type="number" use="required" default="100" title-zh="长度" description="Bottom length (taper along +X)." description-zh="底面长度（楔形倾斜沿 +X）。"/>
+    <attr name="width" type="number" use="required" default="100" title-zh="宽度" description="Bottom width along +Y." description-zh="底面宽度（沿 +Y）。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Height at the thick end along +Z." description-zh="厚端高度（沿 +Z）。"/>
+    <attr name="topLength" type="number" use="optional" default="0" title-zh="顶边长度" description="Top-edge length at the thin end; 0 is a sharp wedge." description-zh="薄端顶边长度；0 为尖楔。"/>
   </element>
 
   <element name="pyramid" title="Pyramid" title-zh="棱锥"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="length" type="number" use="required" default="100" title-zh="长度"/>
-    <attr name="width" type="number" use="required" default="100" title-zh="宽度"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
-    <attr name="topLength" type="number" use="optional" default="0" title-zh="顶边长度"/>
-    <attr name="topWidth" type="number" use="optional" title-zh="顶边宽度"/>
+    <attr name="length" type="number" use="required" default="100" title-zh="长度" description="Base edge length along +X." description-zh="底面沿 +X 的边长。"/>
+    <attr name="width" type="number" use="required" default="100" title-zh="宽度" description="Base edge width along +Y." description-zh="底面沿 +Y 的边宽。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Height along +Z." description-zh="沿 +Z 的高度。"/>
+    <attr name="topLength" type="number" use="optional" default="0" title-zh="顶边长度" description="Top edge length along +X; 0 is a pointed pyramid." description-zh="顶面沿 +X 的边长；0 为尖顶棱锥。"/>
+    <attr name="topWidth" type="number" use="optional" title-zh="顶边宽度" description="Top edge width along +Y; defaults to topLength when omitted." description-zh="顶面沿 +Y 的边宽；省略时等于 topLength。"/>
   </element>
 
   <element name="prism" title="Prism" title-zh="棱柱"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="sides" type="number" use="required" default="6" title-zh="棱数"/>
-    <attr name="radius" type="number" use="required" default="50" title-zh="外接圆半径"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
+    <attr name="sides" type="number" use="required" default="6" title-zh="棱数" description="Number of base sides (edges); must be ≥ 3." description-zh="底面边数（棱数），须 ≥ 3。"/>
+    <attr name="radius" type="number" use="required" default="50" title-zh="外接圆半径" description="Circumradius of the base (must be positive)." description-zh="底面外接圆半径（须为正）。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Extrusion height along +Z." description-zh="沿 +Z 的挤出高度。"/>
   </element>
 
   <element name="sector-cylinder" title="Sector cylinder" title-zh="扇形柱"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="diameter" type="number" use="required" default="100" title-zh="直径"/>
-    <attr name="height" type="number" use="required" default="100" title-zh="高度"/>
-    <attr name="angle" type="number" use="optional" default="360" title-zh="角度"/>
+    <attr name="diameter" type="number" use="required" default="100" title-zh="直径" description="Diameter." description-zh="直径。"/>
+    <attr name="height" type="number" use="required" default="100" title-zh="高度" description="Axial height along +Z." description-zh="沿 +Z 的轴向高度。"/>
+    <attr name="angle" type="number" use="optional" default="360" title-zh="角度" description="Sweep about +Z in degrees; 360 equals a full cylinder." description-zh="绕 +Z 的扫掠角（度）；360 等价于 cylinder。"/>
   </element>
 
   <!-- ===== Curves ===== -->
   <element name="line" title="Line" title-zh="直线"
            mount="#assembly path" children="none" extends="drawable">
     <attr name="form" type="enum" use="optional" enum="length ends" default="length"
-          enum-display="Fixed length Endpoints" enum-display-zh="定长 起终点" title-zh="形式"/>
-    <attr name="length" type="number" use="optional" default="100" title-zh="长度"/>
-    <attr name="from" type="point" use="optional" default="0 0 0" title-zh="起点"/>
-    <attr name="to" type="point" use="optional" default="100 0 0" title-zh="终点"/>
+          enum-display="Fixed length Endpoints" enum-display-zh="定长 起终点" title-zh="形式" description="Parameter form: length (fixed length) or ends (from/to)." description-zh="参数形式：length（定长）或 ends（起终点）。"/>
+    <attr name="length" type="number" use="optional" default="100" title-zh="长度" description="length form only: extent along local +X; must be > 0. Not used under ends." description-zh="仅 length 形：沿局部 +X 的长度，须 > 0。ends 形不使用。"/>
+    <attr name="from" type="point" use="optional" default="0 0 0" title-zh="起点" description="ends form only: start point. Path child may omit to join previous end." description-zh="仅 ends 形：起点。作为 path 子段时可省略以接上一段终点。"/>
+    <attr name="to" type="point" use="optional" default="100 0 0" title-zh="终点" description="ends form only: end point; must not coincide with start." description-zh="仅 ends 形：终点；不得与起点重合。"/>
   </element>
 
   <element name="arc" title="Arc" title-zh="圆弧"
            mount="#assembly path" children="none" extends="drawable">
     <attr name="form" type="enum" use="optional" enum="angles ends three" default="angles"
           enum-display="Angles Endpoints Three-point"
-          enum-display-zh="角参数 起终点 三点" title-zh="形式"/>
-    <attr name="radius" type="number" use="optional" default="100" title-zh="半径"/>
-    <attr name="startAngle" type="number" use="optional" default="0" title-zh="起始角"/>
-    <attr name="angle" type="number" use="optional" default="90" title-zh="角度"/>
+          enum-display-zh="角参数 起终点 三点" title-zh="形式" description="Parameter form: angles | ends | three." description-zh="参数形式：angles（角参数）| ends（起终点）| three（三点）。"/>
+    <attr name="radius" type="number" use="optional" default="100" title-zh="半径" description="angles form only: radius. Not used under ends / three." description-zh="仅 angles 形：半径。ends / three 不使用。"/>
+    <attr name="startAngle" type="number" use="optional" default="0" title-zh="起始角" description="angles form only: start angle; 0° = +X." description-zh="仅 angles 形：起点角；0° = +X。"/>
+    <attr name="angle" type="number" use="optional" default="90" title-zh="角度" description="angles form only: sweep angle (may be negative)." description-zh="仅 angles 形：扫掠角（可负）。"/>
     <!--
       Form-side required (editors seed defaults when the form is active):
       angles → radius/startAngle/angle (100/0/90)
@@ -128,18 +128,18 @@
       three  → from/mid/to (100 0 0 / 70.710678 70.710678 0 / 0 100 0)
       The three recommended points match angles 0°→90° at r=100 and ends from/to.
     -->
-    <attr name="center" type="point" use="optional" default="0 0 0" title-zh="圆心"/>
-    <attr name="from" type="point" use="optional" default="100 0 0" title-zh="起点"/>
-    <attr name="mid" type="point" use="optional" default="70.710678 70.710678 0" title-zh="弧上点"/>
-    <attr name="to" type="point" use="optional" default="0 100 0" title-zh="终点"/>
-    <attr name="major" type="boolean" use="optional" default="false" title-zh="优弧"/>
+    <attr name="center" type="point" use="optional" default="0 0 0" title-zh="圆心" description="ends form only: circle center; omit = 0 0 0." description-zh="仅 ends 形：圆心；省略 = 0 0 0。"/>
+    <attr name="from" type="point" use="optional" default="100 0 0" title-zh="起点" description="ends / three: start point." description-zh="ends / three：起点。"/>
+    <attr name="mid" type="point" use="optional" default="70.710678 70.710678 0" title-zh="弧上点" description="three form only: a point on the arc (not collinear with ends)." description-zh="仅 three 形：弧上一点（须异于起终点且三点不共线）。"/>
+    <attr name="to" type="point" use="optional" default="0 100 0" title-zh="终点" description="ends / three: end point." description-zh="ends / three：终点。"/>
+    <attr name="major" type="boolean" use="optional" default="false" title-zh="优弧" description="ends form only: true = major arc; false/omit = minor arc." description-zh="仅 ends 形：true 取优弧；省略 / false 取劣弧。"/>
   </element>
 
   <element name="path" title="Path" title-zh="路径"
            mount="#assembly sweep pipe" children="none" extends="drawable">
-    <attr name="form" type="enum" use="optional" enum="polyline segments" title-zh="形式"/>
+    <attr name="form" type="enum" use="optional" enum="polyline segments" title-zh="形式" description="Parameter form: polyline (point list) or segments (line/arc children)." description-zh="参数形式：polyline（折线点列）或 segments（曲线段子元素）。"/>
     <attr name="points" type="string" use="optional"
-          default="0 0 0  100 0 0  100 0 100" title-zh="点列"/>
+          default="0 0 0  100 0 0  100 0 100" title-zh="点列" description="polyline form: XYZ triplets (≥2 points)." description-zh="polyline 形：折线点列（≥2 点，XYZ 三元组）。"/>
     <children when-attr="form" when-value="segments">line arc</children>
     <children when-attr="form" when-value="polyline">none</children>
   </element>
@@ -152,56 +152,56 @@
 
   <element name="extrude" title="Extrude" title-zh="拉伸体"
            mount="#assembly" children="section" extends="drawable">
-    <attr name="length" type="number" use="required" default="100" title-zh="长度"/>
-    <attr name="dir" type="vector" use="optional" default="0 0 1" title-zh="方向"/>
+    <attr name="length" type="number" use="required" default="100" title-zh="长度" description="Extrusion length." description-zh="拉伸长度。"/>
+    <attr name="dir" type="vector" use="optional" default="0 0 1" title-zh="方向" description="Extrusion direction (may be oblique); default +Z." description-zh="拉伸方向（可斜挤）；缺省沿 +Z。"/>
   </element>
 
   <element name="revolve" title="Revolve" title-zh="旋转体"
            mount="#assembly" children="section" extends="drawable">
-    <attr name="angle" type="number" use="optional" default="360" title-zh="角度"/>
-    <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体"/>
+    <attr name="angle" type="number" use="optional" default="360" title-zh="角度" description="Revolution angle in degrees (positive = CCW about +Z)." description-zh="旋转角（度；正值 = 绕 +Z 逆时针）。"/>
+    <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体" description="When true, try to close into a solid (end caps when angle &lt; 360 on closed profiles)." description-zh="为 true 时尝试封成实体（角小于 360° 时对闭合轮廓补盖板）。"/>
   </element>
 
   <element name="loft" title="Loft" title-zh="放样体"
            mount="#assembly" children="section path" extends="drawable">
-    <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体"/>
+    <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体" description="Whether to close into a solid." description-zh="是否封成实体。"/>
     <attr name="blend" type="enum" use="optional" default="linear"
-          enum="linear sine cosine tan cotan" title="Approach law" title-zh="趋近律"/>
+          enum="linear sine cosine tan cotan" title="Approach law" title-zh="趋近律" description="Approach law for profile morph between sections (does not change side normals)." description-zh="截面间变形的趋近律（不改变侧面顶点法向）。"/>
   </element>
 
   <element name="sweep" title="Sweep" title-zh="扫掠体"
            mount="#assembly" children="section path" extends="drawable">
-    <attr name="refDir" type="vector" use="optional" title-zh="参考方向"/>
-    <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体"/>
+    <attr name="refDir" type="vector" use="optional" title-zh="参考方向" description="Optional FixedReference vector in sweep-local space for profile +X." description-zh="可选参考方向（扫掠体局部）；用于固定截面 +X。"/>
+    <attr name="solid" type="boolean" use="optional" default="true" title-zh="实体" description="Whether to close into a solid." description-zh="是否封成实体。"/>
     <attr name="outerCorner" type="enum" use="optional" default="round"
-          enum="round bevel miter" title-zh="外角"/>
+          enum="round bevel miter" title-zh="外角" description="Outer corner join: round | bevel | miter." description-zh="外角衔接：round | bevel | miter。"/>
     <attr name="innerCorner" type="enum" use="optional" default="round"
-          enum="round bevel miter" title-zh="内角"/>
-    <attr name="outerCornerRadius" type="number" use="optional" default="50" title-zh="外角半径"/>
-    <attr name="innerCornerRadius" type="number" use="optional" default="50" title-zh="内角半径"/>
-    <attr name="miterLimit" type="number" use="optional" default="4" title-zh="斜接极限"/>
+          enum="round bevel miter" title-zh="内角" description="Inner corner join: round | bevel | miter." description-zh="内角衔接：round | bevel | miter。"/>
+    <attr name="outerCornerRadius" type="number" use="optional" default="50" title-zh="外角半径" description="Outer corner radius when outerCorner=round." description-zh="外角为 round 时的外角半径。"/>
+    <attr name="innerCornerRadius" type="number" use="optional" default="50" title-zh="内角半径" description="Inner corner radius when innerCorner=round." description-zh="内角为 round 时的内角半径。"/>
+    <attr name="miterLimit" type="number" use="optional" default="4" title-zh="斜接极限" description="Miter limit when corner join is miter." description-zh="斜接（miter）时的斜接极限。"/>
   </element>
 
   <element name="pipe" title="Pipe" title-zh="圆管"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="form" type="enum" use="optional" enum="inline child" title-zh="形式"/>
-    <attr name="radius" type="number" use="required" default="20" title-zh="半径"/>
-    <attr name="innerRadius" type="number" use="optional" title-zh="内半径"/>
+    <attr name="form" type="enum" use="optional" enum="inline child" title-zh="形式" description="Path source: inline (path attr) or child (child s3dx:path)." description-zh="路径来源：inline（path 属性）或 child（子元素 path）。"/>
+    <attr name="radius" type="number" use="required" default="20" title-zh="半径" description="Outer tube radius." description-zh="外半径。"/>
+    <attr name="innerRadius" type="number" use="optional" title-zh="内半径" description="Inner radius for a hollow pipe; omit for solid tube." description-zh="空心管内半径；省略则为实心圆管。"/>
     <attr name="outerCorner" type="enum" use="optional" default="round"
-          enum="round bevel miter" title-zh="外角"/>
+          enum="round bevel miter" title-zh="外角" description="Outer corner join: round | bevel | miter." description-zh="外角衔接：round | bevel | miter。"/>
     <attr name="innerCorner" type="enum" use="optional" default="round"
-          enum="round bevel miter" title-zh="内角"/>
-    <attr name="outerCornerRadius" type="number" use="optional" default="50" title-zh="外角半径"/>
-    <attr name="innerCornerRadius" type="number" use="optional" default="50" title-zh="内角半径"/>
-    <attr name="miterLimit" type="number" use="optional" default="4" title-zh="斜接极限"/>
-    <attr name="path" type="string" use="optional" title-zh="路径"/>
+          enum="round bevel miter" title-zh="内角" description="Inner corner join: round | bevel | miter." description-zh="内角衔接：round | bevel | miter。"/>
+    <attr name="outerCornerRadius" type="number" use="optional" default="50" title-zh="外角半径" description="Outer corner radius when outerCorner=round." description-zh="外角为 round 时的外角半径。"/>
+    <attr name="innerCornerRadius" type="number" use="optional" default="50" title-zh="内角半径" description="Inner corner radius when innerCorner=round." description-zh="内角为 round 时的内角半径。"/>
+    <attr name="miterLimit" type="number" use="optional" default="4" title-zh="斜接极限" description="Miter limit when corner join is miter." description-zh="斜接（miter）时的斜接极限。"/>
+    <attr name="path" type="string" use="optional" title-zh="路径" description="inline form: space-separated XYZ triplets for the centerline." description-zh="inline 形：中心线点列（空格分隔 XYZ 三元组）。"/>
     <children when-attr="form" when-value="child">path</children>
     <children when-attr="form" when-value="inline">none</children>
   </element>
 
   <element name="gltf" title="glTF" title-zh="glTF 引用"
            mount="#assembly" children="none" extends="drawable">
-    <attr name="href" type="href" use="required" title-zh="引用"/>
+    <attr name="href" type="href" use="required" title-zh="引用" description="Document-relative path to a glTF/GLB asset." description-zh="相对文档的 glTF/GLB 资源路径。"/>
   </element>
 
   <!-- ===== Booleans / control / document ===== -->
@@ -214,126 +214,126 @@
 
   <element name="if" title="If" title-zh="如果"
            mount="#assembly" children="*" extends="drawable">
-    <attr name="test" type="string" use="required" default="true" title-zh="条件"/>
+    <attr name="test" type="string" use="required" default="true" title-zh="条件" description="Expression; children participate when true." description-zh="条件表达式；为真时子树参与求值。"/>
   </element>
   <element name="if-not" title="If not" title-zh="如果非"
            mount="#assembly" children="*" extends="drawable">
-    <attr name="test" type="string" use="required" default="false" title-zh="条件"/>
+    <attr name="test" type="string" use="required" default="false" title-zh="条件" description="Expression; children participate when false." description-zh="条件表达式；为假时子树参与求值。"/>
   </element>
   <element name="loop-points" title="Loop points" title-zh="点列循环"
            mount="#assembly" children="*" extends="drawable">
     <attr name="points" type="string" use="required"
-          default="0 0 0  100 0 0  100 100 0  0 100 0" title-zh="点列"/>
+          default="0 0 0  100 0 0  100 100 0  0 100 0" title-zh="点列" description="XYZ triplets; children repeat at each point." description-zh="点列（XYZ 三元组）；在每个点处重复子树。"/>
   </element>
   <element name="loop-range" title="Loop range" title-zh="范围循环"
            mount="#assembly" children="*" extends="drawable">
-    <attr name="start" type="number" use="required" default="0" title-zh="起点值"/>
-    <attr name="end" type="number" use="required" default="3" title-zh="终点值"/>
-    <attr name="step" type="number" use="optional" default="1" title-zh="步长"/>
+    <attr name="start" type="number" use="required" default="0" title-zh="起点值" description="Inclusive start of the loop range." description-zh="循环起点值（含）。"/>
+    <attr name="end" type="number" use="required" default="3" title-zh="终点值" description="Exclusive end of the loop range." description-zh="循环终点值（不含）。"/>
+    <attr name="step" type="number" use="optional" default="1" title-zh="步长" description="Increment per iteration." description-zh="每步增量。"/>
   </element>
 
   <element name="use" title="Use" title-zh="引用"
            mount="#assembly model" children="none" extends="drawable">
-    <attr name="href" type="href" use="required" title-zh="引用"/>
+    <attr name="href" type="href" use="required" title-zh="引用" description="Fragment reference to a defs group, e.g. #groupId." description-zh="指向 defs 下组的片段引用，如 #groupId。"/>
   </element>
   <element name="model" title="Model" title-zh="模型"
            mount="svg" children="use">
-    <attr name="id" type="string" use="required" title-zh="标识"/>
+    <attr name="id" type="string" use="required" title-zh="标识" description="Document-unique model id." description-zh="文档内唯一的模型标识。"/>
     <attr name="mode" type="enum" use="required" default="solid"
-          enum="solid wireframe hidden-line" title-zh="模式"/>
-    <attr name="active" type="boolean" use="optional" title-zh="激活"/>
-    <attr name="s3dx:transform" type="matrix12" use="optional" title-zh="变换"/>
+          enum="solid wireframe hidden-line" title-zh="模式" description="Display mode: solid | wireframe | hidden-line." description-zh="显示模式：solid | wireframe | hidden-line。"/>
+    <attr name="active" type="boolean" use="optional" title-zh="激活" description="Whether this model is the active view." description-zh="是否为当前激活的模型视图。"/>
+    <attr name="s3dx:transform" type="matrix12" use="optional" title-zh="变换" description="Model-level 3D pose." description-zh="模型级三维位姿。"/>
   </element>
   <element name="materials" title="Materials" title-zh="材质集"
            mount="svg svg:defs" children="material"/>
   <element name="material" title="Material" title-zh="材质"
            mount="materials" children="none">
-    <attr name="id" type="string" use="required" title-zh="标识"/>
-    <attr name="color" type="color" use="optional" title-zh="颜色"/>
-    <attr name="metalness" type="number" use="optional" title-zh="金属度"/>
-    <attr name="roughness" type="number" use="optional" title-zh="粗糙度"/>
-    <attr name="emissive" type="color" use="optional" title-zh="自发光"/>
-    <attr name="emissiveIntensity" type="number" use="optional" title-zh="自发光强度"/>
-    <attr name="ior" type="number" use="optional" title-zh="折射率"/>
-    <attr name="transmission" type="number" use="optional" title-zh="透射"/>
-    <attr name="thickness" type="number" use="optional" title-zh="厚度"/>
-    <attr name="clearcoat" type="number" use="optional" title-zh="清漆"/>
-    <attr name="clearcoatRoughness" type="number" use="optional" title-zh="清漆粗糙度"/>
-    <attr name="occlusion" type="number" use="optional" title-zh="遮蔽"/>
-    <attr name="normalScale" type="string" use="optional" title-zh="法线强度"/>
-    <attr name="colorMap" type="string" use="optional" title-zh="颜色贴图"/>
-    <attr name="metalnessMap" type="string" use="optional" title-zh="金属度贴图"/>
-    <attr name="roughnessMap" type="string" use="optional" title-zh="粗糙度贴图"/>
-    <attr name="emissiveMap" type="string" use="optional" title-zh="自发光贴图"/>
-    <attr name="normalMap" type="string" use="optional" title-zh="法线贴图"/>
-    <attr name="occlusionMap" type="string" use="optional" title-zh="遮蔽贴图"/>
-    <attr name="ormMap" type="string" use="optional" title-zh="ORM贴图"/>
+    <attr name="id" type="string" use="required" title-zh="标识" description="Document-unique material id." description-zh="文档内唯一的材质标识。"/>
+    <attr name="color" type="color" use="optional" title-zh="颜色" description="Base color as RGBA floats in 0..1 (or SVG color)." description-zh="底色：0～1 的 RGBA 浮点（或 SVG 颜色）。"/>
+    <attr name="metalness" type="number" use="optional" title-zh="金属度" description="Metalness factor 0..1." description-zh="金属度 0～1。"/>
+    <attr name="roughness" type="number" use="optional" title-zh="粗糙度" description="Roughness factor 0..1." description-zh="粗糙度 0～1。"/>
+    <attr name="emissive" type="color" use="optional" title-zh="自发光" description="Emissive RGB color." description-zh="自发光 RGB 颜色。"/>
+    <attr name="emissiveIntensity" type="number" use="optional" title-zh="自发光强度" description="Emissive intensity scale." description-zh="自发光强度系数。"/>
+    <attr name="ior" type="number" use="optional" title-zh="折射率" description="Index of refraction." description-zh="折射率。"/>
+    <attr name="transmission" type="number" use="optional" title-zh="透射" description="Transmission 0..1." description-zh="透射 0～1。"/>
+    <attr name="thickness" type="number" use="optional" title-zh="厚度" description="Volume thickness for transmission." description-zh="透射体积厚度。"/>
+    <attr name="clearcoat" type="number" use="optional" title-zh="清漆" description="Clearcoat weight 0..1." description-zh="清漆权重 0～1。"/>
+    <attr name="clearcoatRoughness" type="number" use="optional" title-zh="清漆粗糙度" description="Clearcoat roughness 0..1." description-zh="清漆粗糙度 0～1。"/>
+    <attr name="occlusion" type="number" use="optional" title-zh="遮蔽" description="Ambient occlusion factor." description-zh="环境光遮蔽系数。"/>
+    <attr name="normalScale" type="string" use="optional" title-zh="法线强度" description="Normal-map strength." description-zh="法线贴图强度。"/>
+    <attr name="colorMap" type="string" use="optional" title-zh="颜色贴图" description="Base-color map: url(#textureId)." description-zh="颜色贴图：url(#贴图id)。"/>
+    <attr name="metalnessMap" type="string" use="optional" title-zh="金属度贴图" description="Metalness map: url(#textureId)." description-zh="金属度贴图：url(#贴图id)。"/>
+    <attr name="roughnessMap" type="string" use="optional" title-zh="粗糙度贴图" description="Roughness map: url(#textureId)." description-zh="粗糙度贴图：url(#贴图id)。"/>
+    <attr name="emissiveMap" type="string" use="optional" title-zh="自发光贴图" description="Emissive map: url(#textureId)." description-zh="自发光贴图：url(#贴图id)。"/>
+    <attr name="normalMap" type="string" use="optional" title-zh="法线贴图" description="Tangent-space normal map: url(#textureId)." description-zh="切线空间法线贴图：url(#贴图id)。"/>
+    <attr name="occlusionMap" type="string" use="optional" title-zh="遮蔽贴图" description="Occlusion map: url(#textureId)." description-zh="遮蔽贴图：url(#贴图id)。"/>
+    <attr name="ormMap" type="string" use="optional" title-zh="ORM贴图" description="Packed ORM map (R=occlusion, G=roughness, B=metalness): url(#textureId)." description-zh="打包 ORM 贴图（R=遮蔽、G=粗糙度、B=金属度）：url(#贴图id)。"/>
   </element>
 
   <element name="textures" title="Textures" title-zh="贴图集"
            mount="svg svg:defs" children="texture"/>
   <element name="texture" title="Texture" title-zh="贴图"
            mount="textures" children="none">
-    <attr name="id" type="string" use="required" title-zh="标识"/>
+    <attr name="id" type="string" use="required" title-zh="标识" description="Document-unique texture id." description-zh="文档内唯一的贴图标识。"/>
     <attr name="fn" type="enum" use="required"
           enum="noise checker stripes gradient dots normal-from-height constant image"
-          title-zh="函数"/>
-    <attr name="href" type="href" use="optional" title-zh="引用"/>
-    <attr name="resolution" type="number" use="optional" title-zh="分辨率"/>
-    <attr name="wrap" type="enum" use="optional" enum="repeat clamp mirror" title-zh="环绕"/>
-    <attr name="offset" type="string" use="optional" title-zh="偏移"/>
-    <attr name="repeat" type="string" use="optional" title-zh="重复"/>
-    <attr name="rotation" type="number" use="optional" title-zh="旋转"/>
-    <attr name="colorSpace" type="enum" use="optional" enum="srgb linear" title-zh="颜色空间"/>
-    <attr name="scale" type="number" use="optional" title-zh="缩放"/>
-    <attr name="octaves" type="number" use="optional" title-zh="倍频"/>
-    <attr name="persistence" type="number" use="optional" title-zh="持续度"/>
-    <attr name="lacunarity" type="number" use="optional" title-zh="间隙度"/>
-    <attr name="seed" type="number" use="optional" title-zh="种子"/>
-    <attr name="contrast" type="number" use="optional" title-zh="对比度"/>
-    <attr name="colorA" type="color" use="optional" title-zh="颜色A"/>
-    <attr name="colorB" type="color" use="optional" title-zh="颜色B"/>
-    <attr name="color" type="color" use="optional" title-zh="常量色"/>
-    <attr name="axis" type="enum" use="optional" enum="u v" title-zh="轴向"/>
-    <attr name="duty" type="number" use="optional" title-zh="占空比"/>
-    <attr name="ease" type="enum" use="optional" enum="linear smooth" title-zh="缓动"/>
-    <attr name="radius" type="number" use="optional" title-zh="半径"/>
-    <attr name="source" type="string" use="optional" title-zh="高度源"/>
-    <attr name="strength" type="number" use="optional" title-zh="强度"/>
+          title-zh="函数" description="Texture function: noise | checker | stripes | gradient | dots | normal-from-height | constant | image." description-zh="贴图函数：noise | checker | stripes | gradient | dots | normal-from-height | constant | image。"/>
+    <attr name="href" type="href" use="optional" title-zh="引用" description="Required for fn=image: package- or document-relative image path." description-zh="fn=image 时必填：相对包或文档的图像路径。"/>
+    <attr name="resolution" type="number" use="optional" title-zh="分辨率" description="Procedural texture resolution in pixels." description-zh="程序贴图分辨率（像素）。"/>
+    <attr name="wrap" type="enum" use="optional" enum="repeat clamp mirror" title-zh="环绕" description="Wrap mode: repeat | clamp | mirror." description-zh="环绕模式：repeat | clamp | mirror。"/>
+    <attr name="offset" type="string" use="optional" title-zh="偏移" description="UV offset." description-zh="UV 偏移。"/>
+    <attr name="repeat" type="string" use="optional" title-zh="重复" description="UV repeat scale." description-zh="UV 重复缩放。"/>
+    <attr name="rotation" type="number" use="optional" title-zh="旋转" description="UV rotation in degrees." description-zh="UV 旋转角（度）。"/>
+    <attr name="colorSpace" type="enum" use="optional" enum="srgb linear" title-zh="颜色空间" description="Color space: srgb | linear." description-zh="颜色空间：srgb | linear。"/>
+    <attr name="scale" type="number" use="optional" title-zh="缩放" description="Procedural pattern scale." description-zh="程序图案缩放。"/>
+    <attr name="octaves" type="number" use="optional" title-zh="倍频" description="Noise octave count." description-zh="噪声倍频数。"/>
+    <attr name="persistence" type="number" use="optional" title-zh="持续度" description="Noise persistence." description-zh="噪声持续度。"/>
+    <attr name="lacunarity" type="number" use="optional" title-zh="间隙度" description="Noise lacunarity." description-zh="噪声间隙度。"/>
+    <attr name="seed" type="number" use="optional" title-zh="种子" description="Random seed." description-zh="随机种子。"/>
+    <attr name="contrast" type="number" use="optional" title-zh="对比度" description="Contrast of the procedural result." description-zh="程序结果对比度。"/>
+    <attr name="colorA" type="color" use="optional" title-zh="颜色A" description="Primary color for two-tone patterns." description-zh="双色图案的主色。"/>
+    <attr name="colorB" type="color" use="optional" title-zh="颜色B" description="Secondary color for two-tone patterns." description-zh="双色图案的辅色。"/>
+    <attr name="color" type="color" use="optional" title-zh="常量色" description="Constant color when fn=constant." description-zh="fn=constant 时的常量色。"/>
+    <attr name="axis" type="enum" use="optional" enum="u v" title-zh="轴向" description="Pattern axis: u | v." description-zh="图案轴向：u | v。"/>
+    <attr name="duty" type="number" use="optional" title-zh="占空比" description="Duty cycle for stripes/dots (0..1)." description-zh="条纹/点阵占空比（0～1）。"/>
+    <attr name="ease" type="enum" use="optional" enum="linear smooth" title-zh="缓动" description="Gradient ease: linear | smooth." description-zh="渐变缓动：linear | smooth。"/>
+    <attr name="radius" type="number" use="optional" title-zh="半径" description="Dot radius for fn=dots." description-zh="fn=dots 时的点半径。"/>
+    <attr name="source" type="string" use="optional" title-zh="高度源" description="Height source for normal-from-height: url(#textureId)." description-zh="normal-from-height 的高度源：url(#贴图id)。"/>
+    <attr name="strength" type="number" use="optional" title-zh="强度" description="Normal-from-height strength." description-zh="由高度生成法线的强度。"/>
   </element>
 
   <!-- Animation (SMIL-shaped subset); mount only — not structural children -->
   <shared name="animTiming">
-    <attr name="from" type="string" use="required" default="0" title="from" title-zh="起始值"/>
-    <attr name="to" type="string" use="required" default="100" title="to" title-zh="终止值"/>
-    <attr name="dur" type="string" use="required" default="2s" title="dur" title-zh="时长"/>
-    <attr name="repeat" type="string" use="optional" default="1" title="repeat" title-zh="重复"/>
+    <attr name="from" type="string" use="required" default="0" title="from" title-zh="起始值" description="Animation start value." description-zh="动画起始值。"/>
+    <attr name="to" type="string" use="required" default="100" title="to" title-zh="终止值" description="Animation end value." description-zh="动画终止值。"/>
+    <attr name="dur" type="string" use="required" default="2s" title="dur" title-zh="时长" description="One-cycle duration (e.g. 2s, 500ms)." description-zh="单周期时长（如 2s、500ms）。"/>
+    <attr name="repeat" type="string" use="optional" default="1" title="repeat" title-zh="重复" description="Play count; 0 = indefinite. Omit for one play." description-zh="播放次数；0 为无限循环。省略则播一次。"/>
     <attr name="fill" type="enum" use="optional" enum="freeze remove" default="remove"
-          title="fill" title-zh="结束后"/>
-    <attr name="begin" type="string" use="optional" default="0s" title="begin" title-zh="开始时间"/>
+          title="fill" title-zh="结束后" description="End behavior: freeze keeps end value; remove clears the override." description-zh="结束后行为：freeze 保持终止值；remove 取消覆盖。"/>
+    <attr name="begin" type="string" use="optional" default="0s" title="begin" title-zh="开始时间" description="Start offset from document clock zero (same syntax as dur)." description-zh="相对文档时钟零点的开始偏移（写法同 dur）。"/>
     <attr name="calcMode" type="enum" use="optional" default="linear"
           enum="linear sine cosine tan cotan"
-          title="calcMode" title-zh="计算模式"/>
+          title="calcMode" title-zh="计算模式" description="Interpolation approach law: linear | sine | cosine | tan | cotan." description-zh="插值趋近律：linear | sine | cosine | tan | cotan。"/>
     <attr name="ease" type="enum" use="optional" default="in"
           enum="in out inOut"
-          title="ease" title-zh="缓动方向"/>
+          title="ease" title-zh="缓动方向" description="Ease direction on calcMode: in | out | inOut." description-zh="缓动方向：in | out | inOut。"/>
   </shared>
 
   <element name="animate" title="Animate" title-zh="动画"
            mount="#anim-host" children="none" extends="animTiming">
     <attr name="attributeName" type="string" use="required" default="--H"
-          title="attributeName" title-zh="属性名"/>
+          title="attributeName" title-zh="属性名" description="Host CSS custom property with leading -- (e.g. --H)." description-zh="宿主 CSS 自定义属性名（须带 --，如 --H）。"/>
   </element>
   <element name="animateTransform" title="Animate transform" title-zh="变换动画"
            mount="#anim-host" children="none" extends="animTiming">
     <attr name="attributeName" type="string" use="optional" default="transform"
-          title="attributeName" title-zh="属性名"/>
+          title="attributeName" title-zh="属性名" description="Fixed as transform (means s3dx:transform, not SVG 2D transform)." description-zh="固定为 transform（指 s3dx:transform，非 SVG 二维 transform）。"/>
     <attr name="type" type="enum" use="required" default="rotate"
-          enum="translate rotate scale" title="type" title-zh="类型"/>
+          enum="translate rotate scale" title="type" title-zh="类型" description="Transform channel: translate | rotate | scale." description-zh="变换通道：translate | rotate | scale。"/>
     <attr name="from" type="string" use="required" default="0 0 0"
-          title="from" title-zh="起始值"/>
+          title="from" title-zh="起始值" description="Start triple (rotate in degrees)." description-zh="起始三元组（旋转单位为度）。"/>
     <attr name="to" type="string" use="required" default="0 0 90"
-          title="to" title-zh="终止值"/>
+          title="to" title-zh="终止值" description="End triple (rotate in degrees)." description-zh="终止三元组（旋转单位为度）。"/>
   </element>
 
 </nsdef>
