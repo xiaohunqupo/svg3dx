@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1"
+     viewBox="0 0 800 600"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.1">
+
+  <!-- Intentionally draft 0.1 NS — parent 0.2 nesting must skip + warn -->
+  <defs>
+    <g id="part">
+      <s3dx:box length="40" width="40" height="40"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="solid-view" mode="solid" active="true">
+    <s3dx:use href="#part"/>
+  </s3dx:model>
+</svg>

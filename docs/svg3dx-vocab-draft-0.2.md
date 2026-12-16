@@ -27,6 +27,7 @@
 | `sweep` | 扫掠体 | Sweep |
 | `pipe` | 圆管 | Pipe |
 | `gltf` | glTF 引用 | glTF |
+| `svg3dx` | 嵌套配方 | Nested svg3dx |
 | `section` | 截面 | Section |
 | `bool-union` | 并集 | Union |
 | `bool-subtract` | 差集 | Subtract |
@@ -57,6 +58,7 @@
 | `type` | 类型 | type |
 | `form` | 形式 | form |
 | `href` | 引用 | href |
+| `params` | 参数表 | params |
 | `mode` | 模式 | mode |
 | `test` | 条件 | test |
 | `active` | 激活 | active |

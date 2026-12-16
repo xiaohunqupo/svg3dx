@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1"
+     viewBox="0 0 800 600"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2">
+
+  <!-- Nested child recipe: parametric cylinder; models for solid / wireframe -->
+  <style>
+    :root { --D: 60; --H: 100; }
+  </style>
+
+  <defs>
+    <g id="part">
+      <s3dx:cylinder diameter="var(--D)" height="var(--H)" fill="0.35 0.55 0.85 1"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="solid-view" mode="solid" active="true">
+    <s3dx:use href="#part"/>
+  </s3dx:model>
+  <s3dx:model id="wire-view" mode="wireframe">
+    <s3dx:use href="#part"/>
+  </s3dx:model>
+</svg>

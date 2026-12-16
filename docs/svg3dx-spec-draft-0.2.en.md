@@ -26,8 +26,8 @@
 ### 1.2 Namespace
 
 - 3D elements use namespace `urn:s3dx:draft:0.2`, recommended prefix `s3dx`.
-- 3D **elements** enter the namespace: core primitives are listed in §3.2 (`box`, `cylinder`, `sphere`, `cone`, `torus`, `wedge`, `pyramid`, `prism`, `sector-cylinder`, `line`, `arc`, `path`, `extrude`, `revolve`, `loft`, `sweep`, `pipe`, `gltf`); child `<s3dx:section>` (and `<s3dx:path>` when used as a trajectory container); plus `<s3dx:if>`, `<s3dx:if-not>`, `<s3dx:loop-points>`, `<s3dx:loop-range>`, `<s3dx:bool-union>`, `<s3dx:bool-subtract>`, `<s3dx:bool-intersect>`, `<s3dx:use>`, `<s3dx:model>`, `<s3dx:materials>`, `<s3dx:material>`, `<s3dx:textures>`, `<s3dx:texture>`, `<s3dx:animate>`, `<s3dx:animateTransform>`. A machine-readable element/attribute catalog is [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml), registered in [`namespaces/registry.xml`](../namespaces/registry.xml); **evaluation and semantics remain defined by this document**.
-- **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `ease` / `type` plus `fill` on animation elements (§10).
+- 3D **elements** enter the namespace: core primitives are listed in §3.2 (`box`, `cylinder`, `sphere`, `cone`, `torus`, `wedge`, `pyramid`, `prism`, `sector-cylinder`, `line`, `arc`, `path`, `extrude`, `revolve`, `loft`, `sweep`, `pipe`, `gltf`, `svg3dx`); child `<s3dx:section>` (and `<s3dx:path>` when used as a trajectory container); plus `<s3dx:if>`, `<s3dx:if-not>`, `<s3dx:loop-points>`, `<s3dx:loop-range>`, `<s3dx:bool-union>`, `<s3dx:bool-subtract>`, `<s3dx:bool-intersect>`, `<s3dx:use>`, `<s3dx:model>`, `<s3dx:materials>`, `<s3dx:material>`, `<s3dx:textures>`, `<s3dx:texture>`, `<s3dx:animate>`, `<s3dx:animateTransform>`. A machine-readable element/attribute catalog is [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml), registered in [`namespaces/registry.xml`](../namespaces/registry.xml); **evaluation and semantics remain defined by this document**.
+- **Unprefixed attributes** (null namespace): geometry attrs (lowerCamelCase, see §3.2), plus `href`, `mode`, `test`, `points`, `start`, `end`, `step`, `active`, `params` (see §3.2.7), appearance `fill` / `material` / `opacity` (§8), and animation `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `ease` / `type` plus `fill` on animation elements (§10). On nested-recipe elements, `model` is a bare model `id` (see §3.2.7), which is a different layer from the host external parameter name that switches the active model of the current document (§7.2).
 - **Namespaced attributes**: 3D transform uses `s3dx:transform` (see §3.4), **not** the SVG presentation attribute `transform`, to avoid clashing with the 2D 6-number `matrix`.
 - Standard SVG parsers keep unknown-namespace elements in the DOM without rendering or further processing. This format relies on that behavior for 2D compatibility.
 - **Foreign namespaces and metadata (mandatory)**: When parsing, implementations must place foreign-namespace elements/attributes fully into the DOM; official round-trips and optimize must keep those nodes intact. Geometry evaluation covers only this format’s `s3dx` semantics plus SVG grouping/style scope (see §12); foreign namespaces and the standard SVG [`<metadata>`](https://www.w3.org/TR/SVG11/metadata.html) subtree remain in the DOM for hosts and domain tools (see §9). Animation elements remain in the DOM and are interpreted by hosts that implement an animation clock (see §10).
@@ -225,8 +225,8 @@ Layered convention (stay close to CSS; comparison / logic are filled in by this 
   - **Exception**: `<s3dx:path>` may directly contain `<s3dx:line>` / `<s3dx:arc>` as curve segments (aligned with STEP `composite_curve` / OCC `Wire`)
   - `<s3dx:animateTransform>` (transform animation; not part of the geometry operation graph; see §10)
 - Primitive attribute tables are maintained in this section and the appendix; adding rows does not change document syntax. Attributes not listed must be ignored with a warning.
-- Local → parent → world accumulation: local geometry defined by primitive attributes first applies the element’s own `s3dx:transform`, then accumulates `s3dx:transform` along ancestor **3D assembly containers** (`<g>`, `<s3dx:use>`, `<s3dx:if>` / `<s3dx:if-not>`, `<s3dx:loop-*>`, `<s3dx:bool-*>`, etc.). 2D profile children inside `<s3dx:section>` belong to section composition and do not enter that 3D transform chain.
-- **Layering principle**: the core layer only accepts generic solids, curves, and referenced triangle assets (via `gltf`) that vendors can map; industry-specific shapes (duct fittings, heads, etc.) stay out of the core — see Appendix §13.3 (expressible via `loft` / `revolve` / boolean combinations).
+- Local → parent → world accumulation: local geometry defined by primitive attributes first applies the element’s own `s3dx:transform`, then accumulates `s3dx:transform` along ancestor **3D assembly containers** (`<g>`, `<s3dx:use>`, `<s3dx:svg3dx>`, `<s3dx:if>` / `<s3dx:if-not>`, `<s3dx:loop-*>`, `<s3dx:bool-*>`, etc.). 2D profile children inside `<s3dx:section>` belong to section composition and do not enter that 3D transform chain.
+- **Layering principle**: the core layer only accepts generic solids, curves, triangle assets referenced via `gltf`, and nested recipes referenced via `svg3dx`; industry-specific shapes (duct fittings, heads, etc.) stay out of the core — see Appendix §13.3 (expressible via `loft` / `revolve` / boolean combinations).
 
 ### 3.2 Primitive attribute tables (draft 0.2)
 
@@ -868,7 +868,53 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 </s3dx:if>
 ```
 
-#### 3.2.7 Core-layer quick reference
+#### 3.2.7 Nested recipe (`s3dx:svg3dx`)
+
+##### `s3dx:svg3dx` (Referenced svg3dx recipe)
+
+Mounts another parametric recipe as a **reference node** in the current assembly. Symmetric with `s3dx:gltf` (leaf triangle asset): cross-document external `href`; within-document reuse uses only `<s3dx:use href="#id">`.
+
+| Attribute | Required | Type | Default | Notes |
+|---|---|---|---|---|
+| `href` | yes | IRI | — | Recipe document (`.svg3dx`, or `.svg` with 3D namespace enabled). Relative references resolve against the **document base URL**. Must **not** be a bare fragment `#id` (`s3dx:use` semantics). Must **not** be a `data:` URI; **must not** target `.svg3dxz` |
+| `model` | yes | string | — | Bare `id` of a `<s3dx:model>` in the child document (not `#id` / `url(#id)`). If missing, empty, or no matching `id` in the child document, skip that instance and warn. Does **not** fall back to child `active` / “first model” |
+| `params` | no | declaration list | — | External overrides injected into the child document root scope. CSS declaration-list syntax: semicolon-separated `--name: value`; values are evaluated in the **parent** scope before injection. Example: `params="--D:80; --H:var(--ParentH)"`. Invalid entries warn and are ignored; if the whole attribute is unparseable, ignore all injected parameters and warn. Unknown keys follow §2.5 external parameters |
+| `s3dx:transform` / `fill` / `material` / `opacity` | no | (drawable) | — | Same as other drawables; appearance multiply rules align with `gltf` (optional multiply into child result; hosts that cannot composite MUST keep child-document materials and MAY warn) |
+
+**Paths and failure.** Relative-path boundaries, package paths relative to the package root, absolute / remote IRIs, and load-failure handling are the **same rules** as §3.2.6 `s3dx:gltf`. Permitted targets are recipe documents only; `href` pointing at `.svg3dxz` → skip that instance + warning.
+
+**Child document constraints.**
+
+- The child root MUST bind the **same** 3D namespace URI as the parent (this edition: `urn:s3dx:draft:0.2`). If 3D semantics are not enabled or the URI differs → skip + warning.
+- Relative `href`s inside the child (its `gltf`, textures, further nested `svg3dx`) resolve against the **child document** base URL (and its delivery root), not the parent.
+- Evaluate only the `<s3dx:use>` reachability chain of the selected `<s3dx:model>` (aligned with §12.3); that model’s `s3dx:transform` / `mode` apply inside the child assembly.
+- The child has an independent parameter space, material/texture libraries, and `id` space; parent `url(#…)` does not penetrate the child. Child 2D content is not composited onto the parent canvas.
+
+**Reference node (normative).** Evaluation produces **one reference node** in the parent geometry operation graph (same level as an `<s3dx:use>` instance node). On the parent side only that reference node is shown; **do not** expand internal nodes of the child document / selected model, so the open-document node tree stays compact. Child assembly geometry is resolved by the implementation behind the reference for rendering and booleans; child DOM is not merged into parent DOM.
+
+**Transform.**
+
+\[
+M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot M_{\mathrm{childRoot}}
+\]
+
+No glTF axis conversion. Parent-editable transform applies only on that reference node.
+
+**Parameter priority (within that nested instance, high → low):** this instance’s `params` (treated as external parameters for that child evaluation) → child-document animation sampling (if the host implements a clock) → child-document DOM declarations. Keys pinned by instance `params` are not driven by child `s3dx:animate`.
+
+**Resource reuse (normative).** Within one parent evaluation session, each normalized child-recipe URL is **loaded and parsed once**; multiple instances with the same `href` reuse the same child DOM. Per-instance differences (`model` / `params` / instance transform) are applied on the parsed document. If `href` + `model` + evaluated `params` yield the same fingerprint, implementations **should** reuse the same child geometry evaluation (when only instance transform / style differ, share geometry and fork reference nodes).
+
+**Cycles and depth (normative).** Reference cycles are forbidden keyed by normalized child-recipe document URL (re-entering the same URL on the evaluation stack is a cycle; same URL with different `params` is not a cycle). Maximum nesting depth is **8**; beyond that, skip that instance + warning.
+
+**Mounting.** Same as `gltf`: may appear inside 3D assembly containers (`<g>`, `<defs>`, conditionals / loops / booleans, etc.); enters a parent `<s3dx:model>` via parent-document `<g>` + `<s3dx:use>`.
+
+```xml
+<s3dx:svg3dx href="parts/nested-child.svg3dx" model="solid-view"
+             params="--D:80; --H:var(--ParentH)"
+             s3dx:transform="translate(100 0 200)"/>
+```
+
+#### 3.2.8 Core-layer quick reference
 
 | Primitive | Required | Optional / children |
 |---|---|---|
@@ -890,8 +936,9 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 | `sweep` | — | refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; 1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
 | `pipe` | radius + trajectory | form=`inline`\|`child`; innerRadius, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit; path / `<s3dx:path>` |
 | `gltf` | href | (drawable: fill, material, opacity, s3dx:transform) |
+| `svg3dx` | href, model | params; (drawable: fill, material, opacity, s3dx:transform) |
 
-#### 3.2.8 Reference sources (non-normative)
+#### 3.2.9 Reference sources (non-normative)
 
 - STEP ISO 10303-42: `composite_curve`, `trimmed_curve`, `circle`, `extruded/revolved/surface_curve_swept_area_solid`, `swept_disk_solid`, CSG primitives.
 - IFC: `IfcCompositeCurve`, `IfcIndexedPolyCurve`, `IfcTrimmedCurve`, `IfcExtrudedAreaSolid`, `IfcRevolvedAreaSolid`, `IfcSweptDiskSolid`, `IfcFixedReferenceSweptAreaSolid`, `IfcCsgPrimitive3D`, `IfcTriangulatedFaceSet`.
@@ -900,13 +947,14 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 - AutoCAD / OCC: solid primitives and `MakePrism` / `MakeRevol` / `MakePipeShell` / `ThruSections`; curves `Edge` / `Wire`.
 - Blender / 3ds Max: Extrude, Spin, Curve Bevel / Sweep modifiers; triangle assets via glTF/GLB.
 - Triangle assets: glTF 2.0 (referenced by `s3dx:gltf`), aligned with SVG external resource references.
+- Nested recipes: another svg3dx document (referenced by `s3dx:svg3dx`), see §3.2.7.
 
-### 3.3 glTF notes
+### 3.3 glTF and package notes
 
 - Evaluation emits a `gltf` primitive instruction with resolved `href` (and styles / transform). Loading and decoding the asset is a **host / render-stage** concern; the core evaluator does not meshing-decode glTF.
 - Boolean operands may be `gltf` if the kernel supports mesh booleans on the loaded triangles; otherwise skip + warning.
 - Recommended pattern for product families with non-uniform tessellated variants: `s3dx:if` + multiple `s3dx:gltf` hrefs (see §3.2.5).
-- **Package format `.svg3dxz`**: a ZIP (store / deflate). The package extension is only `.svg3dxz`. The package root MUST contain entry file **`main.svg3dx`** (XML recipe; that name is the entry inside the package); sidecar assets (e.g. `.glb` / `.gltf`) live in the same package. Relative `href`s resolve against the package root (i.e. relative to `main.svg3dx`). Implementations SHOULD provide **byte-level** open / write for packages (`&[u8]` ↔ `{ main.svg3dx text, path→bytes sidecars }`); the host obtains and persists those bytes. glTF mesh decode remains a render-host concern. An unpackaged recipe file uses either `.svg` or `.svg3dx`.
+- **Package format `.svg3dxz`**: a ZIP (store / deflate). The package extension is only `.svg3dxz`. The package root MUST contain entry file **`main.svg3dx`** (XML recipe; that name is the entry inside the package); sidecar assets (e.g. `.glb` / `.gltf`, child recipe `.svg3dx` files referenced by `s3dx:svg3dx`) live in the same package. Relative `href`s resolve against the package root (i.e. relative to `main.svg3dx`). `s3dx:svg3dx` `href` **must not** target `.svg3dxz` (see §3.2.7). Implementations SHOULD provide **byte-level** open / write for packages (`&[u8]` ↔ `{ main.svg3dx text, path→bytes sidecars }`); the host obtains and persists those bytes. glTF mesh decode remains a render-host concern. An unpackaged recipe file uses either `.svg` or `.svg3dx`.
 
 ### 3.4 3D transform (`s3dx:transform`)
 
@@ -959,7 +1007,7 @@ Authored transforms are interpreted in **svg3dx space after** \(C\) (asset stand
 - Nesting is allowed: inner results evaluate first and become one operand of the outer.
 - Empty element: skip entirely; no geometry; no error.
 - Single child: emit that child as-is; no boolean is performed.
-- Operands may be `<s3dx:use>`; the boolean applies to the referenced geometry set, not the element itself.
+- Operands may be `<s3dx:use>` or `<s3dx:svg3dx>`; the boolean applies to the referenced geometry set, not the element itself. If the kernel does not support booleans on nested-recipe geometry, skip that operand + warning.
 - `<g role="locator">` must not be a boolean solid operand; if present, skip that operand and warn.
 
 ## 5. Conditionals
@@ -975,7 +1023,7 @@ Conditionals are independent control-flow elements, alongside booleans and loops
 
 - Attribute `test` is required; values support expressions (see §2.6).
 - May appear inside `<g>`, `<defs>`, `<s3dx:model>`, `<s3dx:loop-*>`, `<s3dx:bool-*>`, and nested `s3dx:if` / `s3dx:if-not`.
-- Allowed children match `<g>` under 3D evaluation: primitives, `<s3dx:use>`, nested `if` / `if-not` / `loop-*` / `bool-*`, and inner `<g>`.
+- Allowed children match `<g>` under 3D evaluation: primitives, `<s3dx:use>`, `<s3dx:svg3dx>`, nested `if` / `if-not` / `loop-*` / `bool-*`, and inner `<g>`.
 - As a 3D assembly container, may optionally carry `s3dx:transform` (applied to the subtree when evaluated, same as `<g>` / `loop-*` / `bool-*`); does not own naming/grouping (reusable named groups still use `<g id="...">`).
 - Failed condition evaluation (undefined parameter, syntax error, type mismatch): treat as false + warning.
 - No `else`; exclusive branches use a pair of `s3dx:if` + `s3dx:if-not` with the same `test`.
@@ -987,7 +1035,7 @@ Conditionals are independent control-flow elements, alongside booleans and loops
 
 - `<g>` owns named grouping and parameter scope; `<s3dx:if>` / `<s3dx:if-not>` own conditions; `<s3dx:loop-*>` owns repeated expansion.
 - Loop elements must live inside `<g>`, `<defs>`, `<s3dx:model>`, conditionals, or boolean elements.
-- Direct children may be primitives, `<s3dx:use>`, and nested `loop-*` / `bool-*` / `if` / `if-not`.
+- Direct children may be primitives, `<s3dx:use>`, `<s3dx:svg3dx>`, and nested `loop-*` / `bool-*` / `if` / `if-not`.
 
 ### 6.2 `s3dx:loop-points`
 
@@ -1254,6 +1302,8 @@ The following unprefixed attributes apply to both `<s3dx:animate>` and `<s3dx:an
 
 Interpolation: within the active interval, obtain normalized time \(t \in [0,1]\), then interpolate `from`→`to` (scalar or per-component) with weight \(s = E_{\mathrm{ease}}(f_{\mathrm{calcMode}}, t)\) (\(f\) matches loft `blend`; \(E\) as above). Clock source and playback controls are host-defined.
 
+**Nested recipes and shared clock (normative).** Child documents brought in via `<s3dx:svg3dx>` participate in the **same** host animation clock as the root document and the whole nested tree: one zero time and one current time \(t\). `begin` / `dur` / `repeat` inside a child document are interpreted relative to that shared zero, not a child-local clock and not offset by instance mount time. After parameter animation sampling writes into a child scope, that nested instance MUST be re-evaluated; transform animation updates only the child scene matrices, then applies the instance `s3dx:transform` in the parent assembly. Hosts without a clock evaluate the whole tree (including nested) statically (§10.4).
+
 ### 10.2 `<s3dx:animate>` (parameter timeline)
 
 - **Sole target**: CSS custom properties (`<dashed-ident>`).
@@ -1300,7 +1350,7 @@ Interpolation: within the active interval, obtain normalized time \(t \in [0,1]\
 - Attributes: `href` (required, references a definition target by `id`), `s3dx:transform` (optional, 12-number 3D matrix).
 - No `x`/`y`; 3D translation uses `tx/ty/tz` of `s3dx:transform`.
 - Used only in 3D context; standard `<use>` is only for 2D content — the two must not be mixed.
-- **Reference scope (normative)**: `href` may only reference a **first-level node** in the definition set (`<defs>`), i.e. a direct child of `<defs>` that has an `id`. Nested descendants are not allowed; referencing the **parent of the `<s3dx:use>` itself** is also not allowed. If either constraint is violated, the reference is invalid: **ignore** that `<s3dx:use>` node **and warn**.
+- **Reference scope (normative)**: `href` may only reference a **first-level node** in the definition set (`<defs>`), i.e. a direct child of `<defs>` that has an `id`. Nested descendants are not allowed; referencing the **parent of the `<s3dx:use>` itself** is also not allowed. If either constraint is violated, the reference is invalid: **ignore** that `<s3dx:use>` node **and warn**. Cross-document recipe references use `<s3dx:svg3dx>` (§3.2.7); this element’s `href` MUST NOT be extended to external files.
 - If `<s3dx:use>` references a pure-2D `<g>` (only 2D elements): skip + warning.
 - Transform accumulation: referenced group’s own `s3dx:transform` → `<s3dx:use>`’s `s3dx:transform` → parent `s3dx:transform`.
 
@@ -1311,15 +1361,15 @@ Interpolation: within the active interval, obtain normalized time \(t \in [0,1]\
 1. Parse the document tree
 2. Build parameter scopes
 3. Resolve external parameters
-4. Apply animation sample overrides (if the host implements the §10 clock; otherwise skip)
+4. Apply animation sample overrides (if the host implements the §10 clock; otherwise skip); nested child documents share this clock (§10.1)
 5. Expand `loop-*` (evaluate `loop-range` parameters)
 6. Evaluate `test` on `s3dx:if` / `s3dx:if-not` (each expanded copy judged independently)
 7. Evaluate expressions (primitive attributes, `s3dx:transform`, etc.)
-8. Build the geometry operation graph
+8. Build the geometry operation graph (including `<s3dx:svg3dx>` reference nodes; load/parse child recipes per session cache, see §3.2.7)
 9. Kernel evaluation → geometry set
 10. Filter/render by `<s3dx:model>` `mode`, materials / `fill`, and child `<s3dx:use>`; then composite `s3dx:animateTransform` scene matrices (if the host implements a clock)
 
-Key point: geometry evaluation is an **instantaneous snapshot** given the current parameter map and each node’s authored `s3dx:transform`; results are shared across models. The evaluation stage processes parameters, control flow, and geometry; `<s3dx:model>` and the material library apply at render time; SVG `<metadata>` and foreign-namespace payloads remain in the DOM for hosts (§9). Parameter animation triggers full re-evaluation via overrides; transform animation only updates scene matrices (§10).
+Key point: geometry evaluation is an **instantaneous snapshot** given the current parameter map and each node’s authored `s3dx:transform`; results are shared across models. The evaluation stage processes parameters, control flow, and geometry primitives; `<s3dx:model>` and the material library apply at render time; SVG `<metadata>` and foreign-namespace payloads remain in the DOM for hosts (§9). Parameter animation triggers full re-evaluation via overrides; transform animation only updates scene matrices (§10). `<s3dx:svg3dx>` is a reference node in the parent operation graph that does not expand internal child nodes; child geometry is supplied via sidecar / cache for rendering and booleans.
 
 ### 12.2 Error handling
 
@@ -1380,6 +1430,9 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-gltf-if.svg3dx](../samples/draft-0.2/draft-0.2-gltf-if.svg3dx) | `if` + Bunny LOD variants (`--LOD`) |
 | [draft-0.2-gltf.svg3dxz](../samples/draft-0.2/draft-0.2-gltf.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + `assets/bunny.glb` |
 | [draft-0.2-gltf-if.svg3dxz](../samples/draft-0.2/draft-0.2-gltf-if.svg3dxz) | `.svg3dxz` package: `main.svg3dx` + Bunny LOD `.glb`s |
+| [draft-0.2-nested-svg3dx.svg3dx](../samples/draft-0.2/draft-0.2-nested-svg3dx.svg3dx) | `s3dx:svg3dx` nested recipe (`parts/nested-child.svg3dx`) |
+| [draft-0.2-nested-animate.svg3dx](../samples/draft-0.2/draft-0.2-nested-animate.svg3dx) | Nested recipe + parent/child shared animation clock |
+| [draft-0.2-nested-svg3dx.svg3dxz](../samples/draft-0.2/draft-0.2-nested-svg3dx.svg3dxz) | Package with sidecar child recipe (not `href`→`.svg3dxz`) |
 | Other `draft-0.2-*.svg3dx` | Basic solids, conditionals and loops |
 
 ### 13.3 Domain extensions (non-core; not required)
@@ -1436,9 +1489,16 @@ Survey scope: STEP ISO 10303-42, IFC 4.x, SolidWorks, AVEVA PDMS/E3D, Smart 3D (
    - Animation subset `<s3dx:animate>` / `<s3dx:animateTransform>` (see §10)
    - CSS Values Level 4 math functions (`min` / `sin` / `clamp`, etc.; see §2.6); draft 0.1 had only `calc` arithmetic
    - Assembly: SVG `<g>` may carry `role`; core reserves `role="locator"` (pose socket; same evaluation as `<g>`, no mesh)
+   - Nested recipe `<s3dx:svg3dx>` (see §3.2.7): cross-document reference to another recipe; required `model`; optional `params`; `href` must not target `.svg3dxz`
 4. **Withdrawn early-0.2 constructs**: `<s3dx:point>` and `ref(#id)` in point attributes are not conforming 0.2; readers must ignore/warn; official optimize should remove them.
 5. **URI change alone is insufficient**: 0.1 documents with legacy vector/point pose attributes must be rewritten per item 2 before evaluation.
-6. **Implementation duty**: evaluators must accept both `urn:s3dx:draft:0.1` and `urn:s3dx:draft:0.2`. Warn when a 0.1-URI document still carries withdrawn constructs.
+6. **Implementation duty**: evaluators must accept both `urn:s3dx:draft:0.1` and `urn:s3dx:draft:0.2`. Warn when a 0.1-URI document still carries withdrawn constructs. Nested child recipes MUST use the same 3D namespace URI as the parent document.
 7. **`<s3dx:exp>`**: 0.2 does not use this element. Write expressions on primitive attributes (literals, `var(--*)`, math functions). Ignore `<s3dx:exp>` when reading 0.1 files.
 8. **Root attribute `svg3d`**: 0.2 does not use it. 3D semantics are enabled by a known `urn:s3dx:draft:*` namespace on the root. Remove root `svg3d` when upgrading; ignore it on read.
-9. **Official optimize**: must keep animation elements intact.
+9. **Official optimize**: must keep animation elements and `<s3dx:svg3dx>` intact.
+
+## 15. Amendments
+
+### 15.1 Draft 0.2
+
+- Add nested-recipe element `<s3dx:svg3dx>` (§3.2.7): external recipe reference, required `model`, optional `params`, reference node not expanded, shared animation clock, per-session resource reuse; forbid `href` targeting `.svg3dxz`.

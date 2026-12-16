@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1"
+     viewBox="0 0 800 600"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2">
+
+  <!-- Nested + shared animation clock: parent Spin and child H share the same host t -->
+  <style>
+    :root { --Spin: 0; }
+  </style>
+  <s3dx:animate attributeName="--Spin" from="0" to="360"
+                dur="4s" repeat="0"/>
+
+  <defs>
+    <g id="assembly" s3dx:transform="rotate(0 0 1 var(--Spin))">
+      <s3dx:svg3dx href="parts/nested-child-animate.svg3dx" model="solid-view"
+                   s3dx:transform="translate(0 0 0)"/>
+    </g>
+  </defs>
+
+  <s3dx:model id="solid-view" mode="solid" active="true">
+    <s3dx:use href="#assembly"/>
+  </s3dx:model>
+</svg>

@@ -21,7 +21,7 @@
 
   <!-- Hosts that may carry SMIL-shaped animation children (not structural children). -->
   <parent-set name="anim-host"
-              parents="svg:g svg box cylinder sphere cone torus wedge pyramid prism sector-cylinder line arc path section extrude revolve loft sweep pipe gltf bool-union bool-subtract bool-intersect if if-not loop-points loop-range use"/>
+              parents="svg:g svg box cylinder sphere cone torus wedge pyramid prism sector-cylinder line arc path section extrude revolve loft sweep pipe gltf svg3dx bool-union bool-subtract bool-intersect if if-not loop-points loop-range use"/>
 
   <!-- Host / appearance attrs common to drawable s3dx geometry and many containers -->
   <shared name="drawable">
@@ -202,6 +202,19 @@
   <element name="gltf" title="glTF" title-zh="glTF 引用"
            mount="#assembly" children="none" extends="drawable">
     <attr name="href" type="href" use="required" title-zh="引用" description="Document-relative path to a glTF/GLB asset." description-zh="相对文档的 glTF/GLB 资源路径。"/>
+  </element>
+
+  <element name="svg3dx" title="Nested svg3dx" title-zh="嵌套配方"
+           mount="#assembly" children="none" extends="drawable">
+    <attr name="href" type="href" use="required" title-zh="引用"
+          description="Document-relative path to another .svg3dx (or 3D-enabled .svg) recipe. Must not be .svg3dxz, data:, or bare #id."
+          description-zh="相对文档的另一份 .svg3dx（或启用三维的 .svg）配方路径。不得为 .svg3dxz、data: 或仅 #id。"/>
+    <attr name="model" type="string" use="required" title-zh="模型"
+          description="Bare id of a &lt;s3dx:model&gt; in the child document (not #id / url(#id))."
+          description-zh="子文档中某个 &lt;s3dx:model&gt; 的裸 id（不是 #id / url(#id)）。"/>
+    <attr name="params" type="string" use="optional" title-zh="参数"
+          description="CSS-like custom-property declarations injected as child root overrides, e.g. --D:80; --H:var(--ParentH). Values evaluate in the parent scope."
+          description-zh="以 CSS 声明表向子文档根注入覆盖，如 --D:80; --H:var(--ParentH)。值在父作用域求值。"/>
   </element>
 
   <!-- ===== Booleans / control / document ===== -->

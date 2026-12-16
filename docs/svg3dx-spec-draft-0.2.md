@@ -26,8 +26,8 @@
 ### 1.2 命名空间
 
 - 三维元素使用命名空间 `urn:s3dx:draft:0.2`，推荐前缀 `s3dx`。
-- 三维**元素**进命名空间：核心图元见 3.2（`box`、`cylinder`、`sphere`、`cone`、`torus`、`wedge`、`pyramid`、`prism`、`sector-cylinder`、`line`、`arc`、`path`、`extrude`、`revolve`、`loft`、`sweep`、`pipe`、`gltf`）；子元 `<s3dx:section>`（以及作为轨迹容器时的 `<s3dx:path>`）；以及 `<s3dx:if>`、`<s3dx:if-not>`、`<s3dx:loop-points>`、`<s3dx:loop-range>`、`<s3dx:bool-union>`、`<s3dx:bool-subtract>`、`<s3dx:bool-intersect>`、`<s3dx:use>`、`<s3dx:model>`、`<s3dx:materials>`、`<s3dx:material>`、`<s3dx:textures>`、`<s3dx:texture>`、`<s3dx:animate>`、`<s3dx:animateTransform>`。可机读元素/属性目录见 [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)，并在 [`namespaces/registry.xml`](../namespaces/registry.xml) 登记；**求值与语义仍以本文为准**。
-- **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `ease` / `type` 以及动画元素上的 `fill`（见第 10 节）等。
+- 三维**元素**进命名空间：核心图元见 3.2（`box`、`cylinder`、`sphere`、`cone`、`torus`、`wedge`、`pyramid`、`prism`、`sector-cylinder`、`line`、`arc`、`path`、`extrude`、`revolve`、`loft`、`sweep`、`pipe`、`gltf`、`svg3dx`）；子元 `<s3dx:section>`（以及作为轨迹容器时的 `<s3dx:path>`）；以及 `<s3dx:if>`、`<s3dx:if-not>`、`<s3dx:loop-points>`、`<s3dx:loop-range>`、`<s3dx:bool-union>`、`<s3dx:bool-subtract>`、`<s3dx:bool-intersect>`、`<s3dx:use>`、`<s3dx:model>`、`<s3dx:materials>`、`<s3dx:material>`、`<s3dx:textures>`、`<s3dx:texture>`、`<s3dx:animate>`、`<s3dx:animateTransform>`。可机读元素/属性目录见 [`namespaces/svg3dx/svg3dx.draft.0.2.xml`](../namespaces/svg3dx/svg3dx.draft.0.2.xml)，并在 [`namespaces/registry.xml`](../namespaces/registry.xml) 登记；**求值与语义仍以本文为准**。
+- **无前缀属性**（null 命名空间）：图元几何属性（lowerCamelCase，见 3.2）、以及 `href`、`mode`、`test`、`points`、`start`、`end`、`step`、`active`、`params`（见 §3.2.7）、三维着色相关的 `fill` / `material` / `opacity`（见第 8 节）、动画相关的 `attributeName` / `from` / `to` / `dur` / `repeat` / `begin` / `calcMode` / `ease` / `type` 以及动画元素上的 `fill`（见第 10 节）等。嵌套配方元素上的 `model` 为裸 model `id`（见 §3.2.7），与宿主切换当前文档生效 model 的外部参数名（§7.2）不同层。
 - **带命名空间的属性**：三维变换使用 `s3dx:transform`（见 3.4），**不**占用 SVG 标准的 `transform` 表现属性，以免与二维 6 数 `matrix` 冲突。
 - 标准 SVG 解析器对未知命名空间元素的处理：包含在 DOM 中，不渲染，不进一步处理。本格式依赖此行为实现二维兼容。
 - **外挂命名空间与元数据（强制）**：实现解析时须将外国命名空间元素/属性完整纳入 DOM；官方往返与 optimize 须原样保留这些节点。几何求值范围仅包含本规范定义的 `s3dx` 语义与 SVG 分组/样式作用域（见第 12 节）；外国命名空间与标准 SVG [`<metadata>`](https://www.w3.org/TR/SVG11/metadata.html) 子树留在 DOM 中供宿主/领域工具读取（见第 9 节）。动画元素保留在 DOM 中，由实现动画时钟的宿主解释（见第 10 节）。
@@ -225,8 +225,8 @@
   - **例外**：`<s3dx:path>` 可直接包含 `<s3dx:line>` / `<s3dx:arc>` 作为曲线段（对齐 STEP `composite_curve` / OCC `Wire`）
   - `<s3dx:animateTransform>`（变换动画；不参与几何操作图，见第 10 节）
 - 图元属性表以本节与附录维护；属性表增补不改变文档格式语法。未在表中列出的属性，实现应忽略并警告。
-- 局部坐标 → 父级变换 → 世界坐标的累积规则：图元属性定义的局部几何，先应用图元自身 `s3dx:transform`，再沿祖先**三维组装容器**累积 `s3dx:transform`（`<g>`、`<s3dx:use>`、`<s3dx:if>` / `<s3dx:if-not>`、`<s3dx:loop-*>`、`<s3dx:bool-*>` 等）。`<s3dx:section>` 内的二维轮廓子节点属于截面组成，不进入该三维变换链。
-- **分层原则**：核心层只收各厂商都能映射的通用体元、曲线与经 `gltf` 引用的三角资产；行业专用形体（风管配件、封头等）不进核心，见附录 13.3（可用 `loft` / `revolve` / 布尔组合表达）。
+- 局部坐标 → 父级变换 → 世界坐标的累积规则：图元属性定义的局部几何，先应用图元自身 `s3dx:transform`，再沿祖先**三维组装容器**累积 `s3dx:transform`（`<g>`、`<s3dx:use>`、`<s3dx:svg3dx>`、`<s3dx:if>` / `<s3dx:if-not>`、`<s3dx:loop-*>`、`<s3dx:bool-*>` 等）。`<s3dx:section>` 内的二维轮廓子节点属于截面组成，不进入该三维变换链。
+- **分层原则**：核心层只收各厂商都能映射的通用体元、曲线、经 `gltf` 引用的三角资产，以及经 `svg3dx` 引用的嵌套配方；行业专用形体（风管配件、封头等）不进核心，见附录 13.3（可用 `loft` / `revolve` / 布尔组合表达）。
 
 ### 3.2 图元属性表（草案 0.2）
 
@@ -871,7 +871,53 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 </s3dx:if>
 ```
 
-#### 3.2.7 核心层总览速查
+#### 3.2.7 嵌套配方（`s3dx:svg3dx`）
+
+##### `s3dx:svg3dx`（引用另一份 svg3dx 配方）
+
+将另一份参数化配方作为装配中的**引用节点**挂入当前文档。与 `s3dx:gltf`（叶子三角资产）对称：跨文档用外部 `href`；同文档复用仍只用 `<s3dx:use href="#id">`。
+
+| 属性 | 必选 | 类型 | 默认 | 说明 |
+|---|---|---|---|---|
+| `href` | 是 | IRI | — | 指向配方文档（`.svg3dx`，或启用三维命名空间的 `.svg`）。相对引用相对**文档基 URL**解析。不得为仅片段 `#id`（那是 `s3dx:use`）。本草案不得使用 `data:` URI；**不得**指向 `.svg3dxz` |
+| `model` | 是 | 字符串 | — | 子文档中某个 `<s3dx:model>` 的**裸** `id`（不是 `#id` / `url(#id)`）。缺省、空值或子文档无对应 `id` 时，忽略该实例并警告。不沿用子文档的 `active` /「第一个 model」 |
+| `params` | 否 | 声明表 | — | 向子文档根作用域注入的外部覆盖。写法为 CSS 声明表：分号分隔的 `--名字: 值`；值在**父作用域**求值后再注入。例：`params="--D:80; --H:var(--ParentH)"`。非法项警告并忽略该项；整属性无法解析时忽略全部传参并警告。未知键按 §2.5 外部传参处理 |
+| `s3dx:transform` / `fill` / `material` / `opacity` | 否 | （drawable） | — | 与其它 drawable 相同；外观乘入规则对齐 `gltf`（可选乘入子结果；无法合成时保留子文档材质并可警告） |
+
+**路径与失败。** 相对路径边界、包内相对包根、绝对 / 远端 IRI、加载失败处理与 §3.2.6 `s3dx:gltf` **同一套规则**。目标介质仅限上述配方文档；`href` 指向 `.svg3dxz` → 跳过该实例 + 警告。
+
+**子文档约束。**
+
+- 子根须绑定**与父文档相同的**三维命名空间 URI（本版 `urn:s3dx:draft:0.2`）。未启用或不一致 → 跳过 + 警告。
+- 子文档内相对 `href`（其 `gltf`、贴图、再嵌套的 `svg3dx`）相对**子文档自身**基 URL（及其交付根）解析，不相对父文档。
+- 仅求值所选 `<s3dx:model>` 的 `<s3dx:use>` 可达链（对齐 §12.3）；该 model 的 `s3dx:transform` / `mode` 在子装配内生效。
+- 子文档独立参数、材质、纹理与 `id` 空间；父 `url(#…)` 不穿透子文档。不把子文档二维内容叠入父画布。
+
+**引用节点（强制）。** 求值在父文档几何操作图中产出**一个引用节点**（与 `<s3dx:use>` 的实例节点同级）。父侧只显示该引用节点本身，**不**展开子文档 / 所选 model 的内部子节点，以保持当前打开文档的节点树简洁。子装配几何由实现在引用背后解析，供渲染与布尔；不把子 DOM 合并进父 DOM。
+
+**变换。**
+
+\[
+M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot M_{\mathrm{childRoot}}
+\]
+
+无 glTF 轴转换。父侧可编辑变换只落在该引用节点上。
+
+**传参优先级（该嵌套实例内，高 → 低）：** 本实例 `params`（视为该子求值的外部传参）→ 子文档动画采样（若宿主实现时钟）→ 子文档 DOM 声明。实例 `params` 钉住的键不受子 `s3dx:animate` 驱动。
+
+**资源复用（强制）。** 同一父求值会话内，规范化后的子配方 URL **只加载与解析一次**；多实例指向同一 `href` 时复用同一份子 DOM。实例差异（`model` / `params` / 实例变换）在已解析文档上分别处理。若 `href` + `model` + 求值后 `params` 指纹相同，实现**应**复用同一次子几何求值（仅实例变换 / 样式不同则共享几何、分叉引用节点）。
+
+**环与深度（强制）。** 以规范化后的子配方文档 URL 为键禁止引用环（求值栈再入同一 URL 即环；同 URL 不同 `params` 不算环）。最大嵌套深度为 **8**；超出则跳过该实例 + 警告。
+
+**挂载。** 与 `gltf` 相同，出现在三维组装容器中（`<g>`、`<defs>`、条件 / 循环 / 布尔等）；经父文档 `<g>` + `<s3dx:use>` 进入父 `<s3dx:model>`。
+
+```xml
+<s3dx:svg3dx href="parts/nested-child.svg3dx" model="solid-view"
+             params="--D:80; --H:var(--ParentH)"
+             s3dx:transform="translate(100 0 200)"/>
+```
+
+#### 3.2.8 核心层总览速查
 
 | 图元 | 必选 | 可选 / 子元素 |
 |---|---|---|
@@ -893,8 +939,9 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 | `sweep` | — | refDir, solid, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；1 × `<s3dx:section>` + 1 × `<s3dx:path>` |
 | `pipe` | radius + 轨迹 | form=`inline`\|`child`；innerRadius, outerCorner, innerCorner, outerCornerRadius, innerCornerRadius, miterLimit；path / `<s3dx:path>` |
 | `gltf` | href | （drawable：fill、material、opacity、s3dx:transform） |
+| `svg3dx` | href, model | params；（drawable：fill、material、opacity、s3dx:transform） |
 
-#### 3.2.8 参考来源（非规范性）
+#### 3.2.9 参考来源（非规范性）
 
 - STEP ISO 10303-42：`composite_curve`、`trimmed_curve`、`circle`、`extruded/revolved/surface_curve_swept_area_solid`、`swept_disk_solid`、CSG 基本体。
 - IFC：`IfcCompositeCurve`、`IfcIndexedPolyCurve`、`IfcTrimmedCurve`、`IfcExtrudedAreaSolid`、`IfcRevolvedAreaSolid`、`IfcSweptDiskSolid`、`IfcFixedReferenceSweptAreaSolid`、`IfcCsgPrimitive3D`、`IfcTriangulatedFaceSet`。
@@ -903,13 +950,14 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 - AutoCAD / OCC：实体图元与 `MakePrism` / `MakeRevol` / `MakePipeShell` / `ThruSections`；曲线 `Edge` / `Wire`。
 - Blender / 3ds Max：Extrude、Spin、Curve Bevel / Sweep 修改器；三角资产经 glTF/GLB。
 - 三角资产：glTF 2.0（由 `s3dx:gltf` 引用），对齐 SVG 外部资源引用。
+- 嵌套配方：另一份 svg3dx 文档（由 `s3dx:svg3dx` 引用），见 §3.2.7。
 
-### 3.3 glTF 补充说明
+### 3.3 glTF 与包补充说明
 
 - 求值产出带已解析 `href`（以及样式 / 变换）的 `gltf` 图元指令。加载与解码资产属**宿主 / 渲染阶段**；核心求值器不对 glTF 做网格解码。
 - 布尔操作数可以是 `gltf`（若内核支持对已加载三角做网格布尔）；不支持时跳过 + 警告。
 - 非等比面片产品族的推荐写法：`s3dx:if` + 多个 `s3dx:gltf` href（见 §3.2.5）。
-- **包格式 `.svg3dxz`**：ZIP（store / deflate）。包扩展名只能是 `.svg3dxz`。包根必须含入口文件 **`main.svg3dx`**（XML 配方；这是包内文件名）；旁路资源（如 `.glb` / `.gltf`）与入口同包存放。相对 `href` 相对包根（即相对 `main.svg3dx`）解析。实现库应提供**字节级**打开 / 写出包的能力（`&[u8]` ↔ `{ main.svg3dx 文本, 旁路路径→字节 }`）；宿主负责获取与保存这些字节。glTF 网格解码仍属渲染宿主。未打包的配方文件用 `.svg` 或 `.svg3dx` 均可。
+- **包格式 `.svg3dxz`**：ZIP（store / deflate）。包扩展名只能是 `.svg3dxz`。包根必须含入口文件 **`main.svg3dx`**（XML 配方；这是包内文件名）；旁路资源（如 `.glb` / `.gltf`、被 `s3dx:svg3dx` 引用的子配方 `.svg3dx`）与入口同包存放。相对 `href` 相对包根（即相对 `main.svg3dx`）解析。`s3dx:svg3dx` 的 `href` **不得**指向 `.svg3dxz`（见 §3.2.7）。实现库应提供**字节级**打开 / 写出包的能力（`&[u8]` ↔ `{ main.svg3dx 文本, 旁路路径→字节 }`）；宿主负责获取与保存这些字节。glTF 网格解码仍属渲染宿主。未打包的配方文件用 `.svg` 或 `.svg3dx` 均可。
 
 ### 3.4 三维变换（`s3dx:transform`）
 
@@ -962,7 +1010,7 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 - 允许嵌套：内层先求值，结果作为外层一个操作数。
 - 空元素：整个元素跳过，不产生几何，不报错。
 - 单子元素：该子元素原样输出，不执行布尔运算。
-- 操作数可以是 `<s3dx:use>`，布尔作用于其引用的几何体集合，而非元素本身。
+- 操作数可以是 `<s3dx:use>` 或 `<s3dx:svg3dx>`，布尔作用于其引用的几何体集合，而非元素本身；内核不支持对嵌套配方几何做布尔时，跳过该操作数 + 警告。
 - `role="locator"` 的 `<g>` 不得作为布尔实体操作数；若出现则跳过该操作数并警告。
 
 ## 5. 条件逻辑
@@ -978,7 +1026,7 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 
 - 属性 `test` 必选；值支持表达式（见 2.6）。
 - 可出现在 `<g>`、`<defs>`、`<s3dx:model>`、`<s3dx:loop-*>`、`<s3dx:bool-*>`、以及嵌套的 `s3dx:if` / `s3dx:if-not` 内。
-- 允许的子元素与 `<g>` 在三维求值中相同：图元、`<s3dx:use>`、嵌套的 `if` / `if-not` / `loop-*` / `bool-*`、以及内层 `<g>`。
+- 允许的子元素与 `<g>` 在三维求值中相同：图元、`<s3dx:use>`、`<s3dx:svg3dx>`、嵌套的 `if` / `if-not` / `loop-*` / `bool-*`、以及内层 `<g>`。
 - 作为三维组装容器，可选携带 `s3dx:transform`（求值时作用于子树，与 `<g>` / `loop-*` / `bool-*` 相同）；不承担命名分组职责（可复用的命名组仍用带 `id` 的 `<g>`）。
 - 条件求值失败（未定义参数、语法错误、类型不匹配）：视为假 + 警告。
 - 不支持 `else`；互斥分支用一对 `s3dx:if` + `s3dx:if-not`（同一 `test`）表达。
@@ -990,7 +1038,7 @@ M_{\mathrm{world}} = M_{\mathrm{parents}} \cdot M_{\mathrm{element}} \cdot C \cd
 
 - `<g>` 负责命名分组与参数作用域；`<s3dx:if>` / `<s3dx:if-not>` 负责条件；`<s3dx:loop-*>` 负责重复展开。
 - 循环元素必须位于 `<g>`、`<defs>`、`<s3dx:model>`、条件元素或布尔元素内。
-- 允许直接写图元、`<s3dx:use>`、嵌套 `loop-*` / `bool-*` / `if` / `if-not` 作为子元素。
+- 允许直接写图元、`<s3dx:use>`、`<s3dx:svg3dx>`、嵌套 `loop-*` / `bool-*` / `if` / `if-not` 作为子元素。
 
 ### 6.2 `s3dx:loop-points`
 
@@ -1271,6 +1319,8 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 
 插值：在有效区间内先得归一化时间 \(t \in [0,1]\)，再以 \(s = E_{\mathrm{ease}}(f_{\mathrm{calcMode}}, t)\) 对 `from`→`to` 做标量或分量插值（\(f\) 同 loft `blend`；\(E\) 见上表）。时钟源与播放控制由宿主决定。
 
+**嵌套配方与共享时钟（强制）。** 经 `<s3dx:svg3dx>` 引入的子文档参与**同一**宿主动画时钟：与根文档及整棵嵌套树共用零点与当前时刻 \(t\)。子文档内 `begin` / `dur` / `repeat` 相对该共享零点解释，不另开子文档本地时钟，也不按实例挂载时刻偏移。参数类动画采样写入该子文档作用域后，须重求值该嵌套实例；变换类动画只更新子文档场景矩阵，再经实例 `s3dx:transform` 挂到父装配。未实现时钟的宿主对整树（含嵌套）按静态求值（§10.4）。
+
 ### 10.2 `<s3dx:animate>`（参数时间轴）
 
 - **唯一目标**：CSS 自定义属性（`<dashed-ident>`）。
@@ -1317,7 +1367,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 - 属性：`href`（必选，引用定义目标的 `id`）、`s3dx:transform`（可选，12 数三维矩阵）。
 - 不设 `x`/`y`；三维平移用 `s3dx:transform` 的 `tx/ty/tz`。
 - 仅用于三维上下文；标准 `<use>` 仅用于二维内容，两者不得混用。
-- **引用范围（强制）**：`href` 仅允许引用定义集（`<defs>`）中的**第一层节点**（`<defs>` 的直接子元素，且带 `id`）。不得引用更深层嵌套的节点；也不得引用该 `<s3dx:use>` **自身的父节点**。违反上述任一约束时，该引用无效，**忽略**该 `<s3dx:use>` 节点并警告。
+- **引用范围（强制）**：`href` 仅允许引用定义集（`<defs>`）中的**第一层节点**（`<defs>` 的直接子元素，且带 `id`）。不得引用更深层嵌套的节点；也不得引用该 `<s3dx:use>` **自身的父节点**。违反上述任一约束时，该引用无效，**忽略**该 `<s3dx:use>` 节点并警告。跨文档配方引用使用 `<s3dx:svg3dx>`（§3.2.7），不得扩展本元素的 `href` 去指向外部文件。
 - `<s3dx:use>` 引用纯二维 `<g>`（只含二维元素）时：跳过 + 警告。
 - 变换累积：被引用组自身 `s3dx:transform` → `<s3dx:use>` 的 `s3dx:transform` → 父级 `s3dx:transform`。
 
@@ -1328,15 +1378,15 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 1. 解析文档树
 2. 建立参数作用域
 3. 解析外部参数
-4. 应用动画采样覆盖（若宿主实现第 10 节时钟；否则跳过）
+4. 应用动画采样覆盖（若宿主实现第 10 节时钟；否则跳过）；嵌套子文档与根共用此时钟（§10.1）
 5. 展开 `loop-*`（求值 `loop-range` 参数）
 6. 求值 `s3dx:if` / `s3dx:if-not` 的 `test`（展开后每个副本独立判断）
 7. 求值表达式（图元属性、`s3dx:transform` 等）
-8. 生成几何操作图
+8. 生成几何操作图（含 `<s3dx:svg3dx>` 引用节点；按会话缓存加载 / 解析子配方，见 §3.2.7）
 9. 内核求值，得到几何体集合
 10. 按 `<s3dx:model>` 的 `mode`、材质 / `fill` 与子 `<s3dx:use>` 过滤/渲染；再合成 `s3dx:animateTransform` 的场景矩阵（若宿主实现时钟）
 
-关键：几何求值是给定当前参数映射与各节点作者 `s3dx:transform` 的**瞬时快照**；多模型共享同一次几何结果。求值阶段处理参数、控制流与几何图元；`<s3dx:model>` 与材质库在渲染阶段生效；SVG `<metadata>` 与外国命名空间载荷保留在 DOM 中供宿主读取（第 9 节）。参数类动画通过覆盖触发完整求值；变换类动画只改场景矩阵（第 10 节）。
+关键：几何求值是给定当前参数映射与各节点作者 `s3dx:transform` 的**瞬时快照**；多模型共享同一次几何结果。求值阶段处理参数、控制流与几何图元；`<s3dx:model>` 与材质库在渲染阶段生效；SVG `<metadata>` 与外国命名空间载荷保留在 DOM 中供宿主读取（第 9 节）。参数类动画通过覆盖触发完整求值；变换类动画只改场景矩阵（第 10 节）。`<s3dx:svg3dx>` 在父操作图中为不展开内部子节点的引用节点；子几何经侧车 / 缓存供渲染与布尔。
 
 ### 12.2 错误处理
 
@@ -1397,6 +1447,9 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | [draft-0.2-gltf-if.svg3dx](../samples/draft-0.2/draft-0.2-gltf-if.svg3dx) | `if` + Bunny LOD 变体（`--LOD`） |
 | [draft-0.2-gltf.svg3dxz](../samples/draft-0.2/draft-0.2-gltf.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + `assets/bunny.glb` |
 | [draft-0.2-gltf-if.svg3dxz](../samples/draft-0.2/draft-0.2-gltf-if.svg3dxz) | `.svg3dxz` 包：`main.svg3dx` + Bunny LOD `.glb` |
+| [draft-0.2-nested-svg3dx.svg3dx](../samples/draft-0.2/draft-0.2-nested-svg3dx.svg3dx) | `s3dx:svg3dx` 嵌套配方（`parts/nested-child.svg3dx`） |
+| [draft-0.2-nested-animate.svg3dx](../samples/draft-0.2/draft-0.2-nested-animate.svg3dx) | 嵌套 + 父/子共享动画时钟 |
+| [draft-0.2-nested-svg3dx.svg3dxz](../samples/draft-0.2/draft-0.2-nested-svg3dx.svg3dxz) | 包内旁路子配方（非 `href`→`.svg3dxz`） |
 | 其余 `draft-0.2-*.svg3dx` | 基本体、条件与循环 |
 
 ### 13.3 领域扩展（非核心，不要求实现）
@@ -1453,9 +1506,16 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
    - 动画子集 `<s3dx:animate>` / `<s3dx:animateTransform>`（见第 10 节）
    - CSS Values Level 4 数学函数（`min` / `sin` / `clamp` 等，见 2.6）；0.1 仅有 `calc` 四则运算
    - 组装：`svg` `<g>` 可选 `role`；核心保留 `role="locator"`（位姿插座，与 `<g>` 同求值语义、无网格）
+   - 嵌套配方 `<s3dx:svg3dx>`（见 §3.2.7）：跨文档引用另一份配方；必选 `model`；可选 `params`；禁止 `href` 指向 `.svg3dxz`
 4. **移除的 0.2 试水写法**：`<s3dx:point>` 与点属性中的 `ref(#id)` 不属于合规 0.2；读入时须忽略 / 警告，官方 optimize 应删除。
 5. **仅改 URI 不足**：0.1 文档仍带旧向量/点姿态属性时，升级须按本条第 2 点改写后方可求值。
-6. **实现义务**：求值器须兼读 `urn:s3dx:draft:0.1` 与 `urn:s3dx:draft:0.2`。0.1 URI 文档中带过时属性时，实现宜警告并提示按迁移改写。
+6. **实现义务**：求值器须兼读 `urn:s3dx:draft:0.1` 与 `urn:s3dx:draft:0.2`。0.1 URI 文档中带过时属性时，实现宜警告并提示按迁移改写。嵌套子配方须与父文档使用相同三维命名空间 URI。
 7. **`<s3dx:exp>`**：0.2 不使用该元素。表达式直接写在图元属性上（字面量、`var(--*)`、数学函数）。读取 0.1 文件时忽略 `<s3dx:exp>` 节点。
 8. **根属性 `svg3d`**：0.2 不使用。三维语义由根上绑定的 `urn:s3dx:draft:*` 命名空间启用。升级时删除根上的 `svg3d`；读入时若仍带该属性，实现须忽略。
-9. **官方 optimize**：须原样保留动画元素。
+9. **官方 optimize**：须原样保留动画元素与 `<s3dx:svg3dx>`。
+
+## 15. 修改
+
+### 15.1 草案 0.2
+
+- 增加嵌套配方元素 `<s3dx:svg3dx>`（§3.2.7）：外部配方引用、必选 `model`、可选 `params`、引用节点不展开、共享动画时钟、会话内资源复用；禁止 `href` 指向 `.svg3dxz`。

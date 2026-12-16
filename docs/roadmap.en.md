@@ -49,6 +49,7 @@ Each trial ships with a sample and a removal condition written down first. A tri
 - CSS Values Level 4 math functions (`min` / `max` / `clamp` / `sin` / `cos`, etc.; unitless angles as degrees)
 - `s3dx:gltf` and the `.svg3dxz` package
 - Extended material scalars, function textures, and external image `href` (embedding pixels in the document is forbidden)
+- Nested recipe `s3dx:svg3dx` (required `model`, optional `params`, opaque reference node, shared animation clock, per-session resource reuse; `href` → `.svg3dxz` forbidden)
 
 ### Removed
 
@@ -65,8 +66,9 @@ Each trial ships with a sample and a removal condition written down first. A tri
 | Fillet or chamfer, one of the two first | Whether a modifier belongs in the core, or booleans / `gltf` remain the approximation |
 | One more pass of a vendor profile through the existing registry | Whether a foreign namespace can carry enterprise fields. The field tables themselves wait until 0.3 |
 | Math functions in real recipes | Whether unitless-as-degrees is enough; any gaps beyond `atan2` |
+| Nested-recipe cycle detection, depth limit, and boolean operands | Whether multi-instance reuse and kernel booleans diverge across implementations |
 
-Cameras, IFC export, the permanent namespace URI, and embedding pixels in XML stay outside this round. Extended scalars, function textures, and external image `href` are already in this draft.
+Cameras, IFC export, the permanent namespace URI, and embedding pixels in XML stay outside this round. Extended scalars, function textures, external image `href`, and nested recipes are already in this draft.
 
 ### Exit
 
