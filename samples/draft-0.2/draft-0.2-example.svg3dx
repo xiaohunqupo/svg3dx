@@ -10,7 +10,7 @@
     .tanks    { --D: 200; --R: 50; }
     .windows  { --W: 20;  --L: 200; }
     .door     { --W: 50;  --T: 20; }
-    .example  { --W: 50; --T: 20; --R: 20; --D1: 20; --A: 90; }
+    .example  { --W: 50; --T: 20; --R: 20; --D1: 80; --A: 90; }
   </style>
 
   <defs>
@@ -68,7 +68,7 @@
     <!-- 示例组：多种图元 -->
     <g id="group-3" class="example">
       <s3dx:sphere radius="var(--R)"/>
-      <s3dx:torus diameter1="var(--D1)" diameter2="60" angle="var(--A)"/>
+      <s3dx:torus diameter1="var(--D1)" diameter2="20" angle="var(--A)"/>
       <s3dx:box length="var(--W)" width="var(--W)" height="var(--H)"/>
       <s3dx:cone bottomDiameter="var(--D1)" topDiameter="30" height="80"/>
       <s3dx:extrude length="60">
