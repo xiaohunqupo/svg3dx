@@ -525,26 +525,29 @@ Section-local **XY** → parent-local (`extrude` / `loft` / `sweep` / `revolve`)
 
 `revolve` constraint: after transform, the section plane must be **parallel to the revolve body’s +Z**; otherwise the section is **invalid**. With only identity transform, default XY is perpendicular to body Z → invalid.
 
-##### `<s3dx:section>` (Section; not a standalone primitive)
+##### `<s3dx:section>` (Section / planar face)
 
-Only a child of `extrude` / `revolve` / `loft` / `sweep`. Constructed solids hang profiles under exactly one `<s3dx:section>` (`loft`: several) so the tree stays consistent; profile complexity lives inside the section.
+One contour model, two uses:
+
+1. **Construct child**: hang profiles under `extrude` / `revolve` / `loft` / `sweep` (`loft`: several); the parent holds the profile via section rather than listing 2D children directly.
+2. **Standalone drawable**: may also appear under an assembly container (e.g. `<g>` / `#assembly`). **Closed** contours become a **zero-thickness planar face** (outer + holes triangulated); **open** curves become stroke wires (same class as `s3dx:line` / `s3dx:path`). `fill` / `material` / `opacity`: face color when closed; the same paint colors open wires. Pose still uses this element’s `s3dx:transform`.
 
 | Attribute | Required | Type | Default | Notes |
 |---|---|---|---|---|
-| `s3dx:transform` | no | 12-number matrix | identity | Section pose: 2D profile in local **XY**, then this transform into parent-construct local space |
+| `s3dx:transform` | no | 12-number matrix | identity | Section pose: 2D profile in local **XY**, then this transform into parent local space (construct parent or assembly ancestors) |
 
 Allowed children in draft 0.2 (at least one; **2D shapes only** — bool / conditional / loop not supported yet):
 
 | Child | Notes |
 |---|---|
-| `<path d="…">` | SVG path; must support `M`/`L`/`H`/`V`/`Z` (and relative forms); `C`/`S`/`Q`/`T`/`A` are recommended (flattened to polylines for solid construction) |
-| `<circle cx cy r>` | Circle |
-| `<ellipse cx cy rx ry>` | Ellipse |
-| `<polygon points="x1 y1 …">` | Closed polyline (2D point list) |
-| `<polyline points="…">` | Polyline (may be open) |
-| `<rect x y width height>` | Axis-aligned rectangle |
+| `<path d="…">` | SVG path; must support `M`/`L`/`H`/`V`/`Z` (and relative forms); `C`/`S`/`Q`/`T`/`A` are recommended (flattened). Multiple **closed** subpaths in one `d` plus SVG **`fill-rule`** (`nonzero` \| `evenodd`, default `nonzero`) form **one holed profile** (outer + holes); **open** subpaths do not contribute faces / solid sides and stroke as ordinary wires (standalone section and construct children alike) |
+| `<circle cx cy r>` | Closed circle → profile / planar face |
+| `<ellipse cx cy rx ry>` | Closed ellipse → profile / planar face |
+| `<polygon points="x1 y1 …">` | Closed polyline → profile / planar face |
+| `<polyline points="…">` | Polyline; **open** → wire, **coincident ends** → profile / planar face |
+| `<rect x y width height>` | Axis-aligned rectangle → profile / planar face |
 
-With multiple 2D shapes: each participates **independently** in the parent construct (for `revolve`, all are revolved together). Do not union / boolean them; evaluate each in document order.
+With multiple **sibling** 2D shapes: each **closed** shape is an independent profile island (for `revolve`, all are revolved together); each **open** shape strokes on its own. Do not union / boolean them; evaluate each in document order. Multiple closed subpaths **inside one `path`** form a holed profile per the table above — **not** separate islands.
 
 **Profile side shading (`extrude` / `revolve` / `loft`)**: vertex normals along the extruded / revolved / lofted side follow path-segment type — smooth within one curve run (`circle` / `ellipse`, consecutive `A` arcs, and consecutive `C`/`S` or `Q`/`T`); hard at joins between a curve run and a line edge, and at corners between distinct line edges. Caps (when present) meet the side with a hard rim. This constrains shading continuity only; it does not change profile geometry.
 
@@ -1417,6 +1420,7 @@ Key point: geometry evaluation is an **instantaneous snapshot** given the curren
 | [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path` (`points` and `line`/`arc` segments) |
 | [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | Curves + `pipe` along a curve |
 | [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [loft-path](../samples/draft-0.2/draft-0.2-loft-path.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + pose / composite trajectory / loft centerline |
+| [draft-0.2-section-holes.svg3dx](../samples/draft-0.2/draft-0.2-section-holes.svg3dx) | Section holes: path subpaths + `fill-rule`; extruded plate, loft tunnel, standalone planar face with hole |
 | [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | Built-in presets: boxes on top row, spheres below |
 | [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | Custom `<s3dx:materials>` + box |
 | [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | Extended PBR scalars: transmission glass, clearcoat, emissive |

@@ -528,26 +528,29 @@
 
 `revolve` 约束：变换后的截面平面必须与旋转体局部 **+Z 平行**；否则该 section **无效**。section 仅用单位变换时，缺省 XY 截面垂直于体 Z → 无效。
 
-##### `<s3dx:section>`（截面，非独立图元）
+##### `<s3dx:section>`（截面 / 平面片）
 
-仅作为 `extrude` / `revolve` / `loft` / `sweep` 的子元素。为与造型体元树形结构一致，各构造体元通过恰好一个（`loft` 为多个）`<s3dx:section>` 挂接轮廓，而不是把二维子节点直接写在父体下。
+两种用法，同一轮廓模型：
+
+1. **构造子元**：作为 `extrude` / `revolve` / `loft` / `sweep` 的子元素挂接轮廓（`loft` 为多个）；父体通过 section 持有剖面，而不是把二维子节点直接写在父体下。
+2. **独立图元**：也可直接出现在组装容器（如 `<g>` / `#assembly`）下；**闭合**轮廓求值为**零厚度平面片**（外环 + 洞三角化），**开放**曲线求值为描边导线（与 `s3dx:line` / `s3dx:path` 同类）。`fill` / `material` / `opacity`：有面时作面色；开放导线用同一套着色作线色。位姿仍用本元素的 `s3dx:transform`。
 
 | 属性 | 必选 | 类型 | 默认 | 说明 |
 |---|---|---|---|---|
-| `s3dx:transform` | 否 | 12 数矩阵 | 单位 | 截面位姿：二维轮廓在局部 **XY**，再乘本变换进入父构造体局部系 |
+| `s3dx:transform` | 否 | 12 数矩阵 | 单位 | 截面位姿：二维轮廓在局部 **XY**，再乘本变换进入父局部系（构造父或组装祖先） |
 
 草案 0.2 允许的子元素（至少一个；**仅二维体元**，布尔 / 逻辑 / 循环暂不支持）：
 
 | 子元素 | 说明 |
 |---|---|
-| `<path d="…">` | SVG path；须支持 `M`/`L`/`H`/`V`/`Z`（及相对形式）；`C`/`S`/`Q`/`T`/`A` 推荐实现（构造体元时折成折线） |
-| `<circle cx cy r>` | 圆 |
-| `<ellipse cx cy rx ry>` | 椭圆 |
-| `<polygon points="x1 y1 …">` | 封闭折线（二维点列） |
-| `<polyline points="…">` | 折线（可开放） |
-| `<rect x y width height>` | 轴对齐矩形 |
+| `<path d="…">` | SVG path；须支持 `M`/`L`/`H`/`V`/`Z`（及相对形式）；`C`/`S`/`Q`/`T`/`A` 推荐实现（折成折线）。同一 `d` 内多个**闭合**子路径 + SVG **`fill-rule`**（`nonzero` \| `evenodd`，缺省 `nonzero`）构成**一个带洞剖面**（外环 + 内环）；**开放**子路径不参与铺面 / 实体侧面，按普通导线描边（独立 section 与构造子元均同） |
+| `<circle cx cy r>` | 闭合圆 → 剖面 / 平面片 |
+| `<ellipse cx cy rx ry>` | 闭合椭圆 → 剖面 / 平面片 |
+| `<polygon points="x1 y1 …">` | 封闭折线（二维点列）→ 剖面 / 平面片 |
+| `<polyline points="…">` | 折线；**开放**→ 导线，**首尾重合视为闭合**→ 剖面 / 平面片 |
+| `<rect x y width height>` | 轴对齐矩形 → 剖面 / 平面片 |
 
-多个二维体元时：**各自独立参与**父构造（对 `revolve` 即同时旋转），不做并集 / 布尔；求值按文档顺序处理每一个。
+多个**兄弟**二维体元时：**闭合**者各自独立成剖面岛（对 `revolve` 即同时旋转），不做并集 / 布尔；**开放**者各自描边。求值按文档顺序处理每一个。同一 `path` 内的多闭合子路径按上表合成带洞剖面，**不是**多个岛。
 
 **轮廓侧面着色（`extrude` / `revolve` / `loft`）**：沿截面轮廓的侧面顶点法向按路径段类型衔接——同一曲线行程（`circle` / `ellipse`、连续的 `A` 弧、以及连续的 `C`/`S` 或 `Q`/`T`）内平滑；直线边与曲线行程的衔接、以及不同直线边之间的折角处保持硬边。盖板（若有）与侧面硬接。该规则只约束着色连续性，不改变轮廓几何。
 
@@ -1434,6 +1437,7 @@ occlusion' = material.occlusion * sampleR(occlusionMap)
 | [draft-0.2-path.svg3dx](../samples/draft-0.2/draft-0.2-path.svg3dx) | `s3dx:path`（`points` 与 `line`/`arc` 子段） |
 | [draft-0.2-curves.svg3dx](../samples/draft-0.2/draft-0.2-curves.svg3dx) | 曲线 + 沿曲线 `pipe` |
 | [draft-0.2-extrude.svg3dx](../samples/draft-0.2/draft-0.2-extrude.svg3dx) / [revolve](../samples/draft-0.2/draft-0.2-revolve.svg3dx) / [loft](../samples/draft-0.2/draft-0.2-loft.svg3dx) / [loft-path](../samples/draft-0.2/draft-0.2-loft-path.svg3dx) / [sweep](../samples/draft-0.2/draft-0.2-sweep.svg3dx) / [pipe](../samples/draft-0.2/draft-0.2-pipe.svg3dx) | `section` + 位姿 / 复合轨迹 / loft 中心线 |
+| [draft-0.2-section-holes.svg3dx](../samples/draft-0.2/draft-0.2-section-holes.svg3dx) | section 洞：`path` 多子路径 + `fill-rule`；挤出孔板、loft 隧道、带洞独立平面片 |
 | [draft-0.2-materials.svg3dx](../samples/draft-0.2/draft-0.2-materials.svg3dx) | 内置预设：上排 box、下排 sphere |
 | [draft-0.2-materials-custom.svg3dx](../samples/draft-0.2/draft-0.2-materials-custom.svg3dx) | `<s3dx:materials>` 自定义材质 + box |
 | [draft-0.2-materials-pbr.svg3dx](../samples/draft-0.2/draft-0.2-materials-pbr.svg3dx) | 扩展 PBR 标量：透射玻璃、清漆、自发光 |

@@ -146,9 +146,11 @@
 
   <!-- ===== Constructs (section pose = s3dx:transform only) ===== -->
   <element name="section" title="Section" title-zh="截面"
-           mount="extrude revolve loft sweep"
-           children="svg:path svg:circle svg:rect svg:ellipse svg:polygon"
-           extends="drawable"/>
+           mount="#assembly extrude revolve loft sweep"
+           children="svg:path svg:circle svg:rect svg:ellipse svg:polygon svg:polyline"
+           extends="drawable"
+           description="Profile container: construct child (extrude/revolve/loft/sweep) or standalone. Closed SVG shapes → face/solid profile (holes: fill-rule on path). Open shapes → stroke wires (same in standalone and constructs)."
+           description-zh="轮廓容器：构造子元（挤出/旋转/放样/扫掠）或独立图元。闭合 SVG → 平面片/实体剖面（带洞：fill-rule 写在 path 上）；开放形状 → 描边导线（独立与构造内一致）。"/>
 
   <element name="extrude" title="Extrude" title-zh="拉伸体"
            mount="#assembly" children="section" extends="drawable">

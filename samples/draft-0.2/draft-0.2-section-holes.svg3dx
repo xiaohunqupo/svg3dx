@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1"
+     viewBox="0 0 800 600"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:s3dx="urn:s3dx:draft:0.2">
+
+  <defs>
+    <g id="main">
+      <!-- 1. Extruded plate: path multi-subpath + evenodd hole -->
+      <s3dx:extrude dir="0 0 1" length="30" fill="0.53 0.67 0.80 1"
+                    s3dx:transform="translate(0 0 0)">
+        <s3dx:section>
+          <path fill-rule="evenodd"
+                d="M -60 -60 H 60 V 60 H -60 Z M -20 -20 H 20 V 20 H -20 Z"/>
+        </s3dx:section>
+      </s3dx:extrude>
+
+      <!-- 2. Loft tunnel: matching holes on two sections -->
+      <s3dx:loft solid="true" blend="linear" fill="0.45 0.62 0.55 1"
+                 s3dx:transform="translate(180 0 0)">
+        <s3dx:section>
+          <path fill-rule="evenodd"
+                d="M -50 -50 H 50 V 50 H -50 Z M -18 -18 H 18 V 18 H -18 Z"/>
+        </s3dx:section>
+        <s3dx:section s3dx:transform="translate(0 0 120)">
+          <path fill-rule="evenodd"
+                d="M -40 -40 H 40 V 40 H -40 Z M -14 -14 H 14 V 14 H -14 Z"/>
+        </s3dx:section>
+      </s3dx:loft>
+
+      <!-- 3. Standalone section: closed face with hole + open stroke wire -->
+      <s3dx:section fill="0.75 0.35 0.2 1"
+                    s3dx:transform="translate(-140 0 40)">
+        <path fill-rule="evenodd"
+              d="M -40 -40 H 40 V 40 H -40 Z M -16 -16 H 16 V 16 H -16 Z"/>
+        <polyline points="-50 0  50 0"/>
+      </s3dx:section>
+    </g>
+  </defs>
+
+  <s3dx:model id="solid-view" mode="solid" active="true">
+    <s3dx:use href="#main"/>
+  </s3dx:model>
+</svg>
